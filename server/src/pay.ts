@@ -29,6 +29,7 @@ const ms = (v: unknown) => (v && typeof v === 'object' && typeof (v as { __t?: n
 export const PLANS = ['trainer', 'pro', 'business'] as const
 export type PayPlan = (typeof PLANS)[number]
 export const MONTHS = [1, 3, 12] as const
+const RANK: readonly PayPlan[] = PLANS
 /** Standart aylıq qiymətlər (AZN) — admin "Qiymətlər" redaktorunda dəyişsə, oradakı rəqəm götürülür. */
 const DEFAULT_MONTHLY: Record<PayPlan, number> = { trainer: 15, pro: 35, business: 79 }
 /** İllik ödənişdə 2 ay pulsuz (12 ay = 10 aylıq qiymət). */
@@ -80,7 +81,7 @@ function addMonths(from: number, months: number) {
 /** Ödənişi Payriff-dən yoxlayır; APPROVED olanda lisenziyanı bir dəfə aktivləşdirir. */
 export async function verify(pid: string): Promise<Row | null> {
   const r0 = (await pool.query<Row>('select * from payments where id = $1', [pid])).rows[0]
-  if (!r0 || !r0.order_id || r0.status === 'PAID' || r0.status === 'FAILED') return r0 ?? null
+  if (!r0 || !r0.order_id || r0.status === 'PAID' || r0.status === 'FAILED' || r0.status === 'REVIEW') return r0 ?? null
   const info = await payriff<{ paymentStatus?: string; amount?: number }>('GET', `/api/v3/orders/${encodeURIComponent(r0.order_id)}`)
   const ps = String(info.paymentStatus ?? '').toUpperCase()
   if (ps === 'APPROVED' || ps === 'PAID') {
@@ -88,13 +89,14 @@ export async function verify(pid: string): Promise<Row | null> {
     if (info.amount != null && Math.abs(Number(info.amount) - Number(r0.amount)) > 0.009) {
       await pool.query("update payments set status = 'REVIEW', payriff_status = $2 where id = $1", [pid, `${ps}:amount-mismatch`])
       console.error('[pay] amount mismatch', pid, info.amount, r0.amount)
+      notifyAdmin('⚠️ Ödəniş yoxlanmalıdır (məbləğ uyğun gəlmir)', `${r0.email} (${r0.uid})\nSifariş: ${r0.order_id}\nGözlənilən: ${r0.amount} AZN, Payriff: ${info.amount} AZN\nLisenziya aktivləşdirilmədi — Konsol → Ödənişlər.`)
       return (await pool.query<Row>('select * from payments where id = $1', [pid])).rows[0]
     }
     await activate(pid, ps)
   } else if (['DECLINED', 'CANCELED', 'CANCELLED', 'EXPIRED', 'REVERSE', 'REFUNDED'].includes(ps)) {
-    await pool.query("update payments set status = 'FAILED', payriff_status = $2 where id = $1 and status in ('CREATED','PENDING')", [pid, ps])
+    await pool.query("update payments set status = 'FAILED', payriff_status = $2 where id = $1 and status in ('CREATED','PENDING','EXPIRED')", [pid, ps])
   } else if (ps) {
-    await pool.query("update payments set payriff_status = $2 where id = $1 and status in ('CREATED','PENDING')", [pid, ps])
+    await pool.query("update payments set payriff_status = $2 where id = $1 and status in ('CREATED','PENDING','EXPIRED')", [pid, ps])
   }
   return (await pool.query<Row>('select * from payments where id = $1', [pid])).rows[0]
 }
@@ -121,8 +123,14 @@ async function activate(pid: string, ps: string) {
     { op: 'set', path: `licenses/${row.id}`, data: { uid: row.uid, email: row.email, plan: row.plan, seats: Math.max(1, Number(adm?.seats) || 1), from: ts(Date.now()), until: ts(until), amount: Number(row.amount), currency: 'AZN', note: `Payriff · ${row.months} ay · ${row.order_id}`, by: 'payriff', at: ts(Date.now()) } },
   ])
   void receipt(row, until).catch((e) => console.error('[pay] receipt', e))
+  notifyAdmin(`✅ Ödəniş: ${PLAN_NAME[row.plan]} · ${row.months} ay · ${Number(row.amount).toFixed(2)} AZN`, `${row.email} (${row.uid})\nSifariş: ${row.order_id}\nLisenziya: ${new Date(until).toISOString().slice(0, 10)}-dək`)
 }
 
+/** Ödəniş haqqında adminə məlumat (ALERT_EMAIL; yoxdursa heç nə). */
+function notifyAdmin(subject: string, text: string) {
+  const to = process.env.ALERT_EMAIL
+  if (to) void sendMail(to, `${subject} — Jabr`, text, undefined, { tags: ['payment-admin'] }).catch(() => {})
+}
 const PLAN_NAME: Record<PayPlan, string> = { trainer: 'Trainer', pro: 'Pro', business: 'Business' }
 const R: Record<Lang, { subject: string; title: string; intro: string; plan: string; period: string; amount: string; until: string; order: string; cta: string; months: (n: number) => string }> = {
   az: { subject: 'Ödəniş qəbul edildi — Jabr', title: 'Təşəkkürlər, ödəniş qəbul edildi', intro: 'Planınız aktivləşdirildi. Bütün imkanlardan dərhal istifadə edə bilərsiniz.', plan: 'Plan', period: 'Müddət', amount: 'Məbləğ', until: 'Etibarlıdır', order: 'Sifariş', cta: 'Panelə keç', months: (n) => `${n} ay` },
@@ -160,6 +168,9 @@ export function payRoutes(app: FastifyInstance) {
     // yalnız öz qeydiyyatı ilə gələn təlimçi hesabları (komanda üzvləri təşkilatın lisenziyasındadır)
     const adm = await loadDoc(`admins/${auth.uid}`)
     if (!adm || adm.source !== 'signup' || adm.disabled === true) throw fail('pay/not-self-serve', 403)
+    // müəssisə lisenziyası kartla ödənilmir (təşkilatı pozardı); aktiv daha yüksək plan varkən aşağı plan alınmır (ödənilmiş günlər itərdi)
+    if (adm.plan === 'institution') throw fail('pay/not-self-serve', 403)
+    if (ms(adm.licenseUntil) > Date.now() && RANK.indexOf(adm.plan as PayPlan) > RANK.indexOf(plan)) throw fail('pay/downgrade', 409)
     const amount = Math.round((await monthlyPrice(plan)) * factor(months) * 100) / 100
     const id = randomBytes(12).toString('hex')
     const email = String(auth.token.email ?? adm.email ?? '')

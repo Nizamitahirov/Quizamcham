@@ -41,6 +41,18 @@ export async function migrateFiles() {
   await mkdir(DIR(), { recursive: true }).catch(() => {})
 }
 
+/** Hesab silinəndə: istifadəçinin yüklədiyi bütün sinif faylları. */
+export async function purgeFiles(owner: string) {
+  const r = await pool.query<{ id: string }>('delete from files where owner = $1 returning id', [owner])
+  await Promise.all(r.rows.map((f) => rm(path.join(DIR(), f.id), { force: true })))
+  return r.rowCount ?? 0
+}
+/** Silinmiş siniflərə aid fayllar (müəllim sinfi silib) — diskdə və cədvəldə qalmasın. */
+export async function purgeOrphanFiles() {
+  const r = await pool.query<{ id: string }>(`delete from files f where not exists (select 1 from docs d where d.path = 'classes/' || f.class_id) returning id`)
+  await Promise.all(r.rows.map((f) => rm(path.join(DIR(), f.id), { force: true })))
+  return r.rowCount ?? 0
+}
 async function who(req: FastifyRequest) {
   const { auth } = await authFrom(bearer(req), testHeader(req))
   if (!auth) throw fail('auth/unauthenticated', 401)

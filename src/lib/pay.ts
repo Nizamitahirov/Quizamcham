@@ -4,7 +4,8 @@ import { currentLang } from '../i18n/az'
 
 export type PayPlan = 'trainer' | 'pro' | 'business'
 export type PayMonths = 1 | 3 | 12
-export interface PayStatus { id: string; plan: PayPlan; months: number; amount: number; currency: string; status: 'CREATED' | 'PENDING' | 'PAID' | 'FAILED' | 'REVIEW'; licenseUntil: number | null }
+export type PayState = 'CREATED' | 'PENDING' | 'PAID' | 'FAILED' | 'REVIEW' | 'EXPIRED'
+export interface PayStatus { id: string; plan: PayPlan; months: number; amount: number; currency: string; status: PayState; licenseUntil: number | null }
 
 const enabled = import.meta.env.VITE_BACKEND === 'jabr'
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
@@ -25,3 +26,6 @@ export async function startCheckout(plan: PayPlan, months: PayMonths) {
   window.location.assign(r.paymentUrl)
 }
 export const payStatus = (id: string) => call<PayStatus>(`/api/pay/${encodeURIComponent(id)}`)
+/** Super admin: son ödənişlər (konsol). */
+export interface PayRow extends PayStatus { email: string; uid: string; createdAt: number; paidAt: number | null }
+export const payList = () => call<{ items: PayRow[]; configured?: boolean }>('/api/pay')

@@ -2,8 +2,9 @@ import { MailUserDialog, tplFor, type MailTarget } from '../../components/MailUs
 import { monitorStatus, type MonitorCheck } from '../../lib/ai'
 import { confirmDialog, alertDialog, toast } from '../../components/dialogs'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Award, Eye, EyeOff, MoreHorizontal, Trash2, BellRing, BookOpen, Briefcase, ChevronDown, Copy, Coins, Rocket, CalendarClock, Clock, Download, GraduationCap, Hourglass, Inbox, Mail, MessageCircle, Phone, RefreshCw, Save, Search, ShieldCheck, Tag, TrendingUp, UserPlus, Users } from 'lucide-react'
-import { t } from '../../i18n/az'
+import { Award, Eye, EyeOff, MoreHorizontal, Trash2, BellRing, BookOpen, Briefcase, ChevronDown, Copy, Coins, CreditCard, Rocket, CalendarClock, Clock, Download, GraduationCap, Hourglass, Inbox, Mail, MessageCircle, Phone, RefreshCw, Save, Search, ShieldCheck, Tag, TrendingUp, UserPlus, Users } from 'lucide-react'
+import { LOCALE, t } from '../../i18n/az'
+import { payList, type PayRow } from '../../lib/pay'
 import { fmtDate, fmtDateTime, fmtDayMonth } from '../../lib/format'
 import { toCsv, download } from '../../lib/csv'
 import { planInfo } from '../../lib/roles'
@@ -117,6 +118,7 @@ export default function Console() {
       </div>
 
       {admin.role === 'super' && <ServerHealth />}
+      {admin.role === 'super' && <Payments />}
       <ContactToday rows={rows} data={data} />
 
       <div className="mb-4 grid items-stretch gap-4 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
@@ -517,6 +519,39 @@ function MailTestButton() {
 }
 
 /** Server vəziyyəti (super admin): baza, disk, ehtiyat nüsxə, kənar nüsxə — monitorinqin son yoxlaması. */
+function Payments() {
+  const [d, setD] = useState<{ items: PayRow[]; configured?: boolean } | null>(null)
+  useEffect(() => { void payList().then(setD).catch(() => setD(null)) }, [])
+  if (!d || (!d.items.length && d.configured)) return null
+  const Y = t.pricing2.pay
+  const paid = d.items.filter((x) => x.status === 'PAID'), review = d.items.filter((x) => x.status === 'REVIEW').length
+  const sum = paid.reduce((a, x) => a + x.amount, 0)
+  const tone: Record<string, string> = { PAID: 'chip-ok', REVIEW: 'chip-bad', FAILED: 'chip-muted', EXPIRED: 'chip-muted' }
+  return (
+    <Section icon={CreditCard} title={Y.adminTitle} sub={Y.adminSub} className="mb-4"
+      actions={<span className={`chip ${review ? 'chip-bad' : 'chip-ok'}`}>{paid.length} · {sum.toFixed(2)} ₼{review ? ` · ${Y.st.REVIEW}: ${review}` : ''}</span>}>
+      {!d.configured && <p className="mb-2 text-sm text-amber-300">{Y.adminOff}</p>}
+      {!d.items.length ? <p className="text-sm text-fg2">{Y.adminEmpty}</p> : (
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-sm">
+            <tbody>
+              {d.items.slice(0, 20).map((x) => (
+                <tr key={x.id} className="border-t border-line first:border-0">
+                  <td className="py-2 pr-3 text-fg2">{new Date(x.createdAt).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}</td>
+                  <td className="py-2 pr-3 font-medium">{x.email}</td>
+                  <td className="py-2 pr-3">{t.acct.plans[x.plan].title} · {x.months === 1 ? Y.m1 : x.months === 3 ? Y.m3 : Y.m12}</td>
+                  <td className="py-2 pr-3 text-right font-semibold tabular-nums">{x.amount.toFixed(2)} ₼</td>
+                  <td className="py-2 text-right"><span className={`chip ${tone[x.status] ?? 'chip-warn'}`}>{Y.st[x.status]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </Section>
+  )
+}
+
 function ServerHealth() {
   const [checks, setChecks] = useState<MonitorCheck[] | null>(null)
   useEffect(() => { void monitorStatus().then((r) => setChecks(r.checks)).catch(() => setChecks([])) }, [])

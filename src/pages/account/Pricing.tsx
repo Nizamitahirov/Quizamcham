@@ -84,7 +84,7 @@ export default function Pricing() {
                       ? <button type="button" onClick={() => setPayFor(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`} data-pay={k}>{Y.cta}</button>
                       : <Link to="/start?next=/pricing" className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{Y.cta}</Link>)
                     : <a href="#request" onClick={() => setPlan(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{A.getLicense}</a>}
-                {k !== 'free' && <p className="text-center text-xs text-white/50">{A.freeTrial}</p>}
+                {k !== 'free' && (!user || profile?.type === 'student') && <p className="text-center text-xs text-white/50">{A.freeTrial}</p>}
               </div>
             )
           })}
@@ -161,7 +161,7 @@ function PayDialog({ plan, prices, onClose, onInvoice }: { plan: PayPlan; prices
     setBusy(true); setErr('')
     try { await startCheckout(plan, months) } catch (e) {
       const c = (e as { code?: string }).code
-      setErr(c === 'pay/not-self-serve' ? Y.notSelf : c === 'pay/not-configured' ? Y.off : t.app.error); setBusy(false)
+      setErr(c === 'pay/not-self-serve' ? Y.notSelf : c === 'pay/downgrade' ? Y.downgrade : c === 'pay/not-configured' ? Y.off : t.app.error); setBusy(false)
     }
   }
   const fmt = (n: number) => `${n.toFixed(2).replace(/\.00$/, '')} ₼`

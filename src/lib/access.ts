@@ -7,7 +7,7 @@ export const canManage = (admin: A, ownerUid?: string | null, orgId?: string | n
   admin.perms.allContent || (!!ownerUid && ownerUid === admin.user?.uid) || (admin.org?.role === 'owner' && !!orgId && orgId === admin.org.id)
   || (!!admin.user?.email && (editors ?? []).includes(admin.user.email.toLowerCase()))
 /** Quizin sahibidir (həmmüəllif yox) — silmək və həmmüəllifləri idarə etmək üçün. */
-export const isQuizOwner = (admin: A, ownerUid?: string | null, orgId?: string | null) => canManage(admin, ownerUid, orgId)
+export const isQuizOwner = (admin: A, ownerUid?: string | null, orgId?: string | null) => canManage(admin, ownerUid, orgId, [])
 
 /** "Bütün məzmun" yoxdursa — öz oyunları (müəssisə sahibi üçün təşkilatın oyunları da). */
 export const visibleGames = <T extends { hostUid?: string; orgId?: string }>(admin: A, games: T[]) =>

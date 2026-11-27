@@ -56,6 +56,15 @@ service cloud.firestore {
         : request.time < me().get('licenseUntil', timestamp.value(0)) ? tierCap(me().get('plan', 'pro'))
         : 200;
     }
+    // plan pilləsi: 0 free · 1 trainer · 2 pro · 3 business (server/src/rules.ts → tierRank ilə eyni)
+    function tierRank() {
+      return !selfServe() ? 3
+        : !planOk() ? 0
+        : me().get('source', 'team') == 'org' ? 3
+        : request.time < me().get('licenseUntil', timestamp.value(0))
+          ? (me().get('plan', 'pro') == 'trainer' ? 1 : me().get('plan', 'pro') in ['business', 'institution'] ? 3 : 2)
+        : 2;
+    }
     function can(p) {
       return isSuper() || (isAdmin() && me().get('perms', {}).get(p, rolePerm(p)) == true
         && (!(p in ['share', 'publish']) || !selfServe()));
@@ -361,7 +370,7 @@ service cloud.firestore {
     match /classes/{cid} {
       allow get: if classOwner(cid) || classMember(cid) || can('allContent');
       allow list: if (isAdmin() && resource.data.ownerUid == request.auth.uid) || can('allContent');
-      allow create: if isAdmin() && can('createQuiz') && request.resource.data.ownerUid == request.auth.uid
+      allow create: if isAdmin() && can('createQuiz') && request.resource.data.ownerUid == request.auth.uid && tierRank() >= 1
         && request.resource.data.keys().hasOnly(['ownerUid','name','code','createdAt','archived','ownerName'])
         && str(request.resource.data.name, 80) && request.resource.data.name.size() >= 2
         && request.resource.data.code is string && request.resource.data.code.size() == 6
@@ -452,7 +461,7 @@ service cloud.firestore {
     match /courses/{courseId} {
       allow read: if registered() || isAdmin();
       allow create, update: if isAdmin() && can('createQuiz') && request.resource.data.ownerUid == request.auth.uid
-        && (resource == null || resource.data.ownerUid == request.auth.uid)
+        && (resource == null ? tierRank() >= 2 : resource.data.ownerUid == request.auth.uid)
         && request.resource.data.keys().hasOnly(['ownerUid','ownerName','title','description','items','createdAt','updatedAt','coverEmoji','sequential','passPct'])
         && (!('sequential' in request.resource.data) || request.resource.data.sequential is bool)
         && (!('passPct' in request.resource.data) || (request.resource.data.passPct is int && request.resource.data.passPct >= 0 && request.resource.data.passPct <= 100))
