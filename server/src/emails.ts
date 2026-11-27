@@ -112,7 +112,7 @@ export function renderEmail(p: EmailParts, baseUrl: string): { html: string; tex
 }
 
 // ---------- konkret məktublar ----------
-const SIGN: Record<Lang, string> = { az: 'Hörmətlə, Jabr komandası', ru: 'С уважением, команда Jabr', en: 'Best regards, the Jabr team' }
+export const SIGN: Record<Lang, string> = { az: 'Hörmətlə, Jabr komandası', ru: 'С уважением, команда Jabr', en: 'Best regards, the Jabr team' }
 
 export function resetEmail(lang: Lang, url: string, base: string) {
   const T = {

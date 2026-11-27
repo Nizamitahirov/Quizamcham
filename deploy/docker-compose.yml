@@ -41,6 +41,9 @@ services:
       # monitorinq: disk, ehtiyat nüsxəsinin yaşı — problem olanda bu ünvana məktub (deploy/.env)
       ALERT_EMAIL: ${ALERT_EMAIL:-office@jabr.az}
       BACKUPS_DIR: /backups
+      # Payriff kartla ödəniş — secret key YALNIZ burada (deploy/.env ← GitHub Secrets), frontendə heç vaxt
+      PAYRIFF_SECRET_KEY: ${PAYRIFF_SECRET_KEY:-}
+      PAYRIFF_API: ${PAYRIFF_API:-https://api.payriff.com}
     volumes:
       - ../backups:/backups:ro
       - dkim:/dkim:ro

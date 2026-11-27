@@ -113,3 +113,20 @@ test('əlçatanlıq: disleksiya rejimi və böyük mətn tətbiq olunur, yadda q
   await page.reload()
   await expect.poll(attrs).toEqual(['dyslexic', true])
 })
+
+test('kartla ödəniş: dialoq, müddət və məbləğ, qayıdış bildirişi', async ({ page }) => {
+  const trainer = await makeUser('trainer', 'Payer')
+  await login(page, trainer)
+  await page.goto('/pricing')
+  await page.locator('[data-pay="trainer"]').click()
+  const dlg = page.getByRole('dialog')
+  await expect(dlg.getByRole('heading', { name: 'Kartla ödəniş' })).toBeVisible()
+  await expect(dlg.getByText('15 ₼').first()).toBeVisible()
+  await dlg.getByRole('radio', { name: /12 ay/ }).click()
+  await expect(dlg.locator('.font-display')).toHaveText('150 ₼')
+  await page.keyboard.press('Escape')
+  await expect(dlg).toBeHidden()
+  // naməlum ödəniş — uğursuz kimi göstərilir, lisenziya verilmir
+  await page.goto('/pricing?pay=000000000000000000000000')
+  await expect(page.locator('[data-pay-status]')).toContainText('Ödəniş tamamlanmadı', { timeout: 45_000 })
+})
