@@ -92,3 +92,6 @@ jobs:
           main="$(echo "${SITE_HOST:-$fallback}" | cut -d, -f1 | tr -d ' ')"
           curl -fsS -m 20 "https://$main/sitemap-quizzes.xml" | grep -q '<urlset' && echo "✅ quiz sitemap" || { echo "sitemap-quizzes.xml XML qaytarmır"; exit 1; }
           curl -fsS -m 20 "https://$main/pricing" | grep -q 'canonical" href="https://jabr.az/pricing"' && echo "✅ /pricing öz HTML-i" || { echo "/pricing öz HTML-ini qaytarmır"; exit 1; }
+          # kartla ödəniş: PAYRIFF_SECRET_KEY serverdə varmı (açarın özü göstərilmir)
+          if curl -fsS -m 20 "https://$main/api/pay/quote" | grep -q '"configured":true'; then echo "✅ Payriff ödənişi aktivdir"
+          else echo "::warning::Payriff qurulmayıb — PAYRIFF_SECRET_KEY secret-i əlavə edin"; fi
