@@ -37,4 +37,14 @@ describe('plan pillələri serverdə', () => {
     await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'admins', 'gPro'), { role: 'trainer', source: 'signup', email: 'x@x.az', createdAt: t(now - 30 * DAY), plan: 'pro', licenseUntil: t(now - DAY) }) })
     await assertSucceeds(setDoc(doc(env.authenticatedContext('gPro').firestore(), 'courses', 'cPro'), { ownerUid: 'gPro', ownerName: 'T', title: 'Kurs 2', items: [{ quizId: 'q1', title: 'Q' }], createdAt: serverTimestamp() }))
   })
+
+  it('təşkilat: lisenziyadakı yer sayından artıq təlimçi yaradılmır', async () => {
+    const own = `inst${Date.now().toString(36)}`
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'admins', own), { role: 'trainer', source: 'signup', email: 'o@x.az', plan: 'institution', seats: 1, licenseUntil: t(now + 10 * DAY), createdAt: t(now - DAY) })
+    })
+    const mk = (uid: string) => setDoc(doc(env.authenticatedContext(own).firestore(), 'admins', uid), { email: `${uid}@x.az`, name: 'M', role: 'trainer', source: 'org', orgId: own, createdAt: serverTimestamp(), createdBy: own, disabled: false, mustChangePassword: true })
+    await assertSucceeds(mk(`${own}m1`))
+    await assertFails(mk(`${own}m2`))
+  })
 })

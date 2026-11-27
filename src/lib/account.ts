@@ -246,6 +246,13 @@ export async function loadCatalogItem(id: string): Promise<CatalogItem | null> {
 
 export interface Attempt { id: string; uid: string; quizId: string; quizTitle: string; correct: number; total: number; score: number; durationMs: number; at?: Timestamp }
 
+/** Jabr serveri: məşq cavabları serverdə qiymətləndirilir (cəhd, sinif nəticəsi, kurs irəliləyişi orada yazılır). */
+export async function submitAttempt(body: { quizId: string; durationMs: number; answers: { qi: number; value: unknown; ms: number }[]; classId?: string; taskId?: string; courseId?: string; name?: string; flags?: Record<string, number> }) {
+  const tk = await auth.currentUser?.getIdToken().catch(() => '')
+  const r = await fetch('/api/learn/attempt', { method: 'POST', headers: { 'content-type': 'application/json', ...(tk ? { authorization: `Bearer ${tk}` } : {}) }, body: JSON.stringify(body) })
+  if (!r.ok) throw new Error(String(r.status))
+  return (await r.json()) as { correct: number; total: number; score: number; pct: number; course: { ok: boolean; need: number; done: string[]; complete: boolean } | null }
+}
 export const saveAttempt = (a: Omit<Attempt, 'id' | 'at' | 'uid'>) => {
   void track('practice_complete', { quiz: a.quizId, pct: a.total ? Math.round((a.correct / a.total) * 100) : 0 })
   return addDoc(collection(db, 'attempts'), { ...a, uid: auth.currentUser?.uid ?? '', at: serverTimestamp() })

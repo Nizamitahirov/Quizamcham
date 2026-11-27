@@ -168,7 +168,7 @@ export function authRoutes(app: FastifyInstance) {
   })
 
   // Google: Google Identity Services ID tokeni yoxlanılır
-  app.post<{ Body: { idToken: string } }>('/api/auth/google', async (req) => {
+  app.post<{ Body: { idToken: string } }>('/api/auth/google', { preHandler: limit('google', 60, 600_000) }, async (req) => {
     const clientId = process.env.GOOGLE_CLIENT_ID
     if (!clientId) throw err('auth/operation-not-allowed', 503)
     const { OAuth2Client } = await import('google-auth-library')
@@ -230,7 +230,8 @@ export function authRoutes(app: FastifyInstance) {
       const { resetEmail, pickLang } = await import('./emails.js')
       const base = process.env.PUBLIC_URL ?? ''
       const m = resetEmail(pickLang(req.body?.lang), `${base}/reset?token=${token}`, base)
-      await sendMail(email, m.subject, m.text, m.html)
+      // göndərmə xətası cavabı dəyişməməlidir (əks halda hesabın varlığı bilinərdi)
+      await sendMail(email, m.subject, m.text, m.html).catch((e) => console.error('[auth] reset mail', e))
     }
     return { ok: true } // e-poçtun mövcudluğu açıqlanmır
   })

@@ -56,9 +56,11 @@ export async function loadDoc(path: string, client: pg.Pool | pg.PoolClient = po
 // ---------- oxu ----------
 export interface Caller { auth: Auth | null; bypass?: boolean }
 
+const orgMembers = async (orgId: string) =>
+  Number((await pool.query<{ n: string }>("select count(*) n from docs where parent = 'admins' and data->>'orgId' = $1 and data->>'source' = 'org'", [orgId])).rows[0].n)
 async function check(caller: Caller, op: Op, path: string, resource: Doc | null, next: Doc | null, time: number, load: (p: string) => Promise<Doc | null> = (p) => loadDoc(p)) {
   if (caller.bypass) return
-  const ok = await allowed({ op, path: splitPath(path), resource, next, auth: caller.auth, time, load })
+  const ok = await allowed({ op, path: splitPath(path), resource, next, auth: caller.auth, time, load, orgMembers })
   if (!ok) throw new DbError('permission-denied', `Missing or insufficient permissions (${op} ${path})`)
 }
 
@@ -233,7 +235,13 @@ function rateStats(quizId: string): Promise<void> {
   return next
 }
 async function rateStatsNow(quizId: string) {
-  const r = await pool.query<{ n: string; s: string }>("select count(*) n, coalesce(sum((data->>'stars')::int), 0) s from docs where parent = 'ratings' and data->>'quizId' = $1", [quizId])
+  // yalnız quizi həqiqətən keçmiş istifadəçilərin səsi sayılır; müəllifin öz quizinə verdiyi səs sayılmır
+  const r = await pool.query<{ n: string; s: string }>(
+    `select count(*) n, coalesce(sum((r.data->>'stars')::int), 0) s from docs r
+     left join docs c on c.path = 'catalog/' || $1
+     where r.parent = 'ratings' and r.data->>'quizId' = $1
+       and r.data->>'uid' is distinct from c.data->>'publishedBy'
+       and exists (select 1 from docs a where a.parent = 'attempts' and a.data->>'quizId' = $1 and a.data->>'uid' = r.data->>'uid')`, [quizId])
   const n = Number(r.rows[0].n), sum = Number(r.rows[0].s)
   await commit({ auth: null, bypass: true }, [{ op: 'set', path: `ratingStats/${quizId}`, data: { count: n, sum, avg: n ? Math.round((sum / n) * 10) / 10 : 0 } }])
 }

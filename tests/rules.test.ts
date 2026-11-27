@@ -6,6 +6,9 @@ import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
 import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, deleteDoc, where } from 'firebase/firestore'
+/** Jabr serverində məşq cəhdi, sinif nəticəsi və kurs irəliləyişi yalnız serverdə qiymətləndirilib yazılır (klient yaza bilmir). */
+const SERVER_GRADED = process.env.JABR_RULES === '1'
+const clientWrite = SERVER_GRADED ? assertFails : assertSucceeds
 
 let env: RulesTestEnvironment
 const OWNER = 'owner1', TRAINER = 'trainer1', TRAINER2 = 'trainer2', P1 = 'player1', P2 = 'player2'
@@ -492,7 +495,8 @@ describe('qeydiyyat, sınaq, kataloq, lisenziya', () => {
   it('məşq nəticəsi: öz adına, ağlabatan rəqəmlərlə; başqası oxuya bilmir', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'catalog', 'c1'), { title: 'K' }) })
     const att = (uid: string, extra = {}) => ({ uid, quizId: 'c1', quizTitle: 'K', correct: 3, total: 5, score: 3000, durationMs: 40000, at: serverTimestamp(), ...extra })
-    await assertSucceeds(setDoc(doc(google(S), 'attempts', 'a1'), att(S)))
+    await clientWrite(setDoc(doc(google(S), 'attempts', 'a1'), att(S)))
+    if (SERVER_GRADED) await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'attempts', 'a1'), att(S)) })
     await assertFails(setDoc(doc(google(S), 'attempts', 'a2'), att(S, { correct: 9 })))
     await assertFails(setDoc(doc(google(S), 'attempts', 'a3'), att(G)))
     await assertSucceeds(getDoc(doc(google(S), 'attempts', 'a1')))
@@ -692,8 +696,11 @@ describe('siniflər və kurslar', () => {
     for (const u of [S1, S2]) await setDoc(doc(stu(u), 'classes', 'c1', 'members', u), { uid: u, name: u, code: 'ABC123', joinedAt: serverTimestamp() })
     const r = (u: string, extra = {}) => setDoc(doc(stu(u), 'classes', 'c1', 'results', `${u}_t1`), { uid: u, name: u, taskId: 't1', score: 800, correct: 4, total: 5, pct: 80, at: serverTimestamp(), ...extra })
     await assertFails(r(S1, { correct: 9 }))
-    await assertSucceeds(r(S1))
-    await assertSucceeds(r(S2))
+    await clientWrite(r(S1))
+    await clientWrite(r(S2))
+    if (SERVER_GRADED) await env.withSecurityRulesDisabled(async (ctx) => {
+      for (const u of [S1, S2]) await setDoc(doc(ctx.firestore(), 'classes', 'c1', 'results', `${u}_t1`), { uid: u, name: u, taskId: 't1', score: 800, correct: 4, total: 5, pct: 80, at: serverTimestamp() })
+    })
     await assertFails(getDoc(doc(stu(S1), 'classes', 'c1', 'results', `${S2}_t1`)))
     await assertSucceeds(getDocs(collection(as(TRAINER), 'classes', 'c1', 'results')))
     await assertFails(getDocs(collection(as(TRAINER2), 'classes', 'c1', 'results')))
@@ -704,7 +711,8 @@ describe('siniflər və kurslar', () => {
     await assertSucceeds(setDoc(doc(as(TRAINER), 'courses', 'k1'), { ownerUid: TRAINER, title: 'Kurs', items, createdAt: serverTimestamp() }))
     await assertFails(updateDoc(doc(as(TRAINER2), 'courses', 'k1'), { title: 'Oğurlanmış', ownerUid: TRAINER2 }))
     await assertSucceeds(getDoc(doc(stu(S1), 'courses', 'k1')))
-    await assertSucceeds(setDoc(doc(stu(S1), 'courses', 'k1', 'progress', S1), { uid: S1, name: 'A', done: ['q1'], at: serverTimestamp() }))
+    await clientWrite(setDoc(doc(stu(S1), 'courses', 'k1', 'progress', S1), { uid: S1, name: 'A', done: ['q1'], at: serverTimestamp() }))
+    if (SERVER_GRADED) await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'courses', 'k1', 'progress', S1), { uid: S1, name: 'A', done: ['q1'], at: serverTimestamp() }) })
     await assertFails(setDoc(doc(stu(S2), 'courses', 'k1', 'progress', S1), { uid: S1, name: 'A', done: ['q1'], at: serverTimestamp() }))
     await assertSucceeds(getDoc(doc(as(TRAINER), 'courses', 'k1', 'progress', S1)))
     await assertFails(getDoc(doc(stu(S2), 'courses', 'k1', 'progress', S1)))
