@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs'
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest'
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, deleteDoc, where } from 'firebase/firestore'
+import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, deleteDoc, deleteField, where } from 'firebase/firestore'
 /** Jabr serverində məşq cəhdi, sinif nəticəsi və kurs irəliləyişi yalnız serverdə qiymətləndirilib yazılır (klient yaza bilmir). */
 const SERVER_GRADED = process.env.JABR_RULES === '1'
 const clientWrite = SERVER_GRADED ? assertFails : assertSucceeds
@@ -704,6 +704,23 @@ describe('siniflər və kurslar', () => {
     await assertFails(getDoc(doc(stu(S1), 'classes', 'c1', 'results', `${S2}_t1`)))
     await assertSucceeds(getDocs(collection(as(TRAINER), 'classes', 'c1', 'results')))
     await assertFails(getDocs(collection(as(TRAINER2), 'classes', 'c1', 'results')))
+  })
+  it('tapşırıq: qaytarılmış işi tələbə yalnız köhnə qiyməti silməklə yeniləyir (qiymət yeni variantda qalmır)', async () => {
+    await mkClass()
+    await setDoc(doc(as(TRAINER), 'classes', 'c1', 'tasks', 'a1'), { kind: 'assignment', title: 'Esse', points: 10, allowLate: true, createdAt: serverTimestamp() })
+    await setDoc(doc(stu(S1), 'classes', 'c1', 'members', S1), { uid: S1, name: S1, code: 'ABC123', joinedAt: serverTimestamp() })
+    const ref = (db: ReturnType<typeof stu>) => doc(db, 'classes', 'c1', 'submissions', `${S1}_a1`)
+    const work = (text: string) => ({ uid: S1, name: 'A', taskId: 'a1', text, files: [], status: 'submitted', submittedAt: serverTimestamp(), late: false, updatedAt: serverTimestamp() })
+    await assertSucceeds(setDoc(ref(stu(S1)), work('v1')))
+    await assertSucceeds(updateDoc(ref(as(TRAINER)), { grade: 8, feedback: 'Yaxşı', gradedAt: serverTimestamp(), status: 'returned' }))
+    // qiymət saxlanaraq yeniləmək olmur
+    await assertFails(updateDoc(ref(stu(S1)), { text: 'v2 (qiymətdən sonra)', status: 'submitted', submittedAt: serverTimestamp(), updatedAt: serverTimestamp() }))
+    // rəyi dəyişmək olmur
+    await assertFails(updateDoc(ref(stu(S1)), { text: 'v2', status: 'draft', grade: deleteField(), gradedAt: deleteField(), feedback: 'əla', updatedAt: serverTimestamp() }))
+    // köhnə qiymət silinərək yenidən təhvil
+    await assertSucceeds(updateDoc(ref(stu(S1)), { text: 'v2', status: 'submitted', submittedAt: serverTimestamp(), updatedAt: serverTimestamp(), grade: deleteField(), gradedAt: deleteField() }))
+    // indi (status 'submitted') qiymətə toxunmaq olmur
+    await assertFails(updateDoc(ref(stu(S1)), { grade: 10 }))
   })
   it('kurs: təlimçi öz adına yaradır; tələbə yalnız öz irəliləyişini yazır', async () => {
     const items = [{ quizId: 'q1', title: 'A' }]

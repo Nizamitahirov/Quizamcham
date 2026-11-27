@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from './rules-unit-testing'
 import {
-  arrayUnion, collection, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
+  arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
   getFirestore, type QuerySnapshot,
 } from '../../src/lib/jdb/firestore'
 import {
@@ -127,6 +127,15 @@ describe('moderasiya (yalnız Jabr serveri)', () => {
       const db = env.authenticatedContext(u, { email: `${u}@gmail.com`, firebase: { sign_in_provider: 'google.com' } }).firestore()
       await setDoc(doc(db, 'reports', `mq_${u}`), { uid: u, quizId: 'mq', reason: 'language', note: '', at: serverTimestamp() })
     }
+    let hidden = false
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await until(async () => { hidden = (await getDoc(doc(ctx.firestore(), 'catalog', 'mq'))).get('hidden') === true; return hidden }, 3000)
+    })
+    expect(hidden).toBe(true)
+  })
+  it('gizlədilmiş quizi silib yenidən dərc etmək şikayətlərdən qaçırmır', async () => {
+    await deleteDoc(doc(tr(), 'catalog', 'mq'))
+    await setDoc(doc(tr(), 'catalog', 'mq'), { title: 'Yaxşı başlıq', questions: q3(), publishedBy: 'mt1', status: 'live' })
     let hidden = false
     await env.withSecurityRulesDisabled(async (ctx) => {
       await until(async () => { hidden = (await getDoc(doc(ctx.firestore(), 'catalog', 'mq'))).get('hidden') === true; return hidden }, 3000)

@@ -398,6 +398,16 @@ export async function exportMyData(uid: string) {
     mine('attempts', uid), mine('plays', uid), mine('consents', uid), mine('licenseRequests', uid),
     getDocs(query(collection(db, 'quizzes'), where('ownerUid', '==', uid))).then((s) => s.docs, () => []),
   ])
+  // serverdə saxlananlar: sertifikatlar, kartla ödənişlər, kurs irəliləyişi; həmçinin sinif üzvlükləri
+  const api = async (path: string) => {
+    if (import.meta.env.VITE_BACKEND !== 'jabr') return null
+    const tk = await auth.currentUser?.getIdToken().catch(() => '')
+    const r = await fetch(path, { headers: tk ? { authorization: `Bearer ${tk}` } : {} }).catch(() => null)
+    return r?.ok ? ((await r.json()) as { items?: Record<string, unknown>[] }).items ?? [] : null
+  }
+  const [certificates, payments, courses, memberships] = await Promise.all([
+    api('/api/certs/mine'), api('/api/pay'), api('/api/learn/courses'), mine('memberships', uid),
+  ])
   const plain = (v: unknown): unknown => JSON.parse(JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && 'seconds' in x && 'nanoseconds' in x ? new Timestamp(x.seconds, x.nanoseconds).toDate().toISOString() : x)))
   void logAudit('data_exported')
   return plain({
@@ -407,6 +417,9 @@ export async function exportMyData(uid: string) {
     quizzes: quizzes.map((d) => ({ id: d.id, title: d.get('title') })),
     practiceAttempts: attempts.map((d) => d.data()), liveGames: plays.map((d) => d.data()),
     consents: consents.map((d) => d.data()), licenseRequests: leads.map((d) => d.data()),
+    classMemberships: memberships.map((d) => d.data()),
+    certificates, cardPayments: payments?.filter((p) => !p.uid || p.uid === uid) ?? null,
+    courseProgress: courses?.map((c) => ({ course: (c.course as { title?: string } | undefined)?.title ?? '', done: c.done, completed: c.completed })) ?? null,
   })
 }
 

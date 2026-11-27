@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 /**
  * Sənəd anbarı (PostgreSQL) — Firestore modeli: kolleksiya/sənəd yolları, JSON sənədlər, sorğular, atomik batch yazılar.
  * Hər oxu və yazı rules.ts ilə yoxlanılır (bypass yalnız server daxili işlər və testlər üçündür).
@@ -5,7 +6,7 @@
 import { EventEmitter } from 'node:events'
 import pg from 'pg'
 import { allowed, type Auth, type Op } from './rules.js'
-import { applyUpdate, isMap, mergeSet, resolve, type Doc, type J } from './values.js'
+import { applyUpdate, isMap, isTs, mergeSet, resolve, type Doc, type J } from './values.js'
 import { moderateQuiz, type QuizLike } from './moderation.js'
 
 export const pool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 20 })
@@ -143,6 +144,7 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
   const now = Date.now()
   const client = await pool.connect()
   const applied: { path: string; data: Doc | null }[] = []
+  const republished: string[] = []
   try {
     await client.query('begin')
     // eyni yol bir batch-da bir neçə dəfə yazıla bilər — ardıcıl tətbiq üçün yaddaşda saxlayırıq
@@ -194,6 +196,7 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
         [x.w.path, x.parent, x.id, JSON.stringify(x.after)],
       )
       applied.push({ path: x.w.path, data: x.after })
+      if (x.op === 'create' && x.parent === 'catalog') republished.push(x.id)
     }
     await client.query('commit')
   } catch (e) {
@@ -205,12 +208,35 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
   for (const a of applied) changes.emit('change', a)
   for (const a of applied) if (a.data && a.path.startsWith('reports/')) void autoHide(String(a.data.quizId ?? '')).catch(() => {})
   for (const a of applied) if (a.data && a.path.startsWith('ratings/')) void rateStats(String(a.data.quizId ?? '')).catch(() => {})
+  // silinib yenidən dərc edilən quiz şikayətlərdən qaçmasın — mövcud şikayətlər yenidən yoxlanılır
+  for (const id of republished) void autoHide(id).catch(() => {})
+  // sınaq yalnız bir dəfə: özünü qeydiyyatdan keçən təlimçi sənədi yenidən yaradılanda köhnə sınaq tarixi bərpa olunur
+  for (const a of applied) if (a.data && a.path.startsWith('admins/') && a.data.source === 'signup') void trialGuard(a.path.slice(7), a.data).catch(() => {})
   return { time: now }
 }
 
 /** Kolleksiyanı tamamilə təmizləmək (yalnız testlər üçün). */
 export async function clearAll() {
   await pool.query('truncate docs')
+}
+
+/**
+ * Sınaq sui-istifadəsinə qarşı: trialUsed/{e-poçtun hash-i} — yalnız server yazır/oxuyur (qaydalarda bu kolleksiya bağlıdır).
+ * Təlimçi admins sənədini silib yenidən yaratsa (və ya hesabı silib eyni e-poçtla qayıtsa) yeni 3 günlük sınaq almır.
+ */
+const TRIAL_MS = 3 * 86_400_000
+async function trialGuard(uid: string, d: Doc) {
+  const email = String(d.email ?? '').trim().toLowerCase()
+  if (!email) return
+  const key = `trialUsed/${createHash('sha256').update(email).digest('hex').slice(0, 40)}`
+  const tms = (v: J | undefined) => (isTs(v) ? v.__t : 0)
+  const created = tms(d.createdAt) || Date.now()
+  const marker = await loadDoc(key)
+  if (!marker) { await commit({ auth: null, bypass: true }, [{ op: 'set', path: key, data: { endsAt: { __t: created + TRIAL_MS } } }]); return }
+  const prevEnd = tms(marker.endsAt)
+  // artıq lisenziya və ya ayrıca sınaq tarixi varsa toxunulmur; əks halda köhnə sınaq bitmə tarixi yazılır
+  if (d.licenseUntil || d.trialEndsAt || !prevEnd || created + TRIAL_MS <= prevEnd) return
+  await commit({ auth: null, bypass: true }, [{ op: 'update', path: `admins/${uid}`, data: { trialEndsAt: { __t: prevEnd } } }])
 }
 
 /** 3 və ya daha çox şikayət → quiz kataloqda gizlədilir (super admin konsoldan bərpa edə və ya silə bilər). */

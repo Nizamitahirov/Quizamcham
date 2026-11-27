@@ -461,7 +461,10 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const files = g(d, 'files', [])
       if (!str(g(d, 'text', ''), 20000) || !isList(files) || files.length > 10 || !files.every((a) => fileRefOk(a))) return false
       if (!inList(f(d, 'status'), ['draft', 'submitted'])) return false
-      if (res && anyAffected(d, rd(), ['grade', 'feedback', 'gradedAt', 'uid', 'taskId'])) return false
+      // qaytarılmış işi yeniləmək olar, amma köhnə qiymət silinməlidir (müəllim yenidən qiymətləndirir); rəy saxlanılır
+      const reopening = res !== null && g(rd(), 'status', 'draft') === 'returned'
+      if (reopening && (has(d, 'grade') || has(d, 'gradedAt') || anyAffected(d, rd(), ['feedback', 'uid', 'taskId']))) return false
+      if (res && !reopening && anyAffected(d, rd(), ['grade', 'feedback', 'gradedAt', 'uid', 'taskId'])) return false
       if (!res && (has(d, 'grade') || has(d, 'feedback') || has(d, 'gradedAt'))) return false
       const due = g(task, 'dueAt', null)
       const late = isTs(due) && now > due.__t
