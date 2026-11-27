@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { ArrowRight, Building2, Check, GraduationCap, Mail, MessageCircle, Phone, Send, Sparkles } from 'lucide-react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowRight, Building2, Check, CreditCard, GraduationCap, Loader2, Lock, Mail, MessageCircle, Phone, Send, Sparkles, X } from 'lucide-react'
+import { payQuote, payStatus, startCheckout, type PayMonths, type PayPlan, type PayStatus } from '../../lib/pay'
 import { CONTACT, loadPricing, requestLicense, useAccount, type PricePlan } from '../../lib/account'
-import { t } from '../../i18n/az'
+import { LOCALE, t } from '../../i18n/az'
 import { FuturisticBg } from '../../components/FuturisticBg'
 import { Logo } from '../../components/Brand'
 import { LangSwitch } from '../../components/LangSwitch'
@@ -10,6 +11,7 @@ import { LangSwitch } from '../../components/LangSwitch'
 const A = t.acct
 type PlanKey = 'trainer' | 'pro' | 'business' | 'institution' | 'event' | 'custom'
 const P = t.pricing2
+const Y = P.pay
 
 /** Planlar, qiymətlər (konsoldan idarə olunur), lisenziya müraciəti və birbaşa əlaqə. */
 export default function Pricing() {
@@ -34,6 +36,11 @@ export default function Pricing() {
     try { await requestLicense({ email: user?.email ?? '', name: f.name.trim(), phone: f.phone.trim(), organization: f.organization.trim(), plan, seats: f.seats, message: f.message.trim() }); setDone(true) } catch { setErr(t.app.error) } finally { setBusy(false) }
   }
   const price = (k: string) => prices?.find((p) => p.key === k)
+  // ───── kartla ödəniş (Payriff)
+  const [quote, setQuote] = useState<Awaited<ReturnType<typeof payQuote>>>(null)
+  const [payFor, setPayFor] = useState<PayPlan | null>(null)
+  useEffect(() => { void payQuote().then(setQuote) }, [])
+  const canPay = !!quote?.configured && profile?.type !== 'student' && profile?.type !== 'institution'
 
   return (
     <div className="noise relative min-h-dvh overflow-hidden bg-night text-[#fff]">
@@ -46,6 +53,7 @@ export default function Pricing() {
         </div>
       </header>
       <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-8">
+        <PayResult />
         <div className="text-center">
           <h1 className="text-4xl font-black sm:text-5xl">{A.pricingTitle}</h1>
           <p className="mt-3 text-white/65">{A.pricingSub}</p>
@@ -71,6 +79,9 @@ export default function Pricing() {
                 {k === 'free'
                   ? <Link to={user ? '/admin' : '/start'} className="btn btn-ghost w-full">{A.start}</Link>
                   : <a href="#request" onClick={() => setPlan(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{A.getLicense}</a>}
+                {k !== 'free' && canPay && (user
+                  ? <button type="button" onClick={() => setPayFor(k)} className="btn btn-ghost w-full" data-pay={k}><CreditCard />{Y.cta}</button>
+                  : <Link to="/start?next=/pricing" className="btn btn-ghost w-full"><CreditCard />{Y.signIn}</Link>)}
                 {k !== 'free' && <p className="text-center text-xs text-white/50">{A.freeTrial}</p>}
               </div>
             )
@@ -134,6 +145,90 @@ export default function Pricing() {
           </div>
         </section>
       </main>
+      {payFor && quote && <PayDialog plan={payFor} prices={quote.prices[payFor]} onClose={() => setPayFor(null)} />}
+    </div>
+  )
+}
+
+function PayDialog({ plan, prices, onClose }: { plan: PayPlan; prices: Record<PayMonths, number>; onClose: () => void }) {
+  const [months, setMonths] = useState<PayMonths>(1)
+  const [busy, setBusy] = useState(false)
+  const [err, setErr] = useState('')
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [busy, onClose])
+  const go = async () => {
+    setBusy(true); setErr('')
+    try { await startCheckout(plan, months) } catch (e) {
+      const c = (e as { code?: string }).code
+      setErr(c === 'pay/not-self-serve' ? Y.notSelf : c === 'pay/not-configured' ? Y.off : t.app.error); setBusy(false)
+    }
+  }
+  const fmt = (n: number) => `${n.toFixed(2).replace(/\.00$/, '')} ₼`
+  return (
+    <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={() => !busy && onClose()} role="dialog" aria-modal="true" aria-labelledby="pay-title">
+      <div className="glass-strong w-full max-w-md rounded-t-3xl p-6 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-4 flex items-start justify-between gap-3">
+          <div>
+            <h2 id="pay-title" className="text-xl font-black">{Y.title}</h2>
+            <p className="text-sm text-white/60">{A.plans[plan].title}</p>
+          </div>
+          <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-sm" aria-label={t.app.close}><X /></button>
+        </div>
+        <span className="label-dark">{Y.period}</span>
+        <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label={Y.period}>
+          {([1, 3, 12] as PayMonths[]).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={months === m} onClick={() => setMonths(m)}
+              className={`flex flex-col items-center gap-0.5 rounded-xl border px-2 py-3 text-sm font-semibold ${months === m ? 'border-transparent' : 'border-white/15 bg-white/5 text-white/75'}`} style={months === m ? { background: 'var(--grad)' } : undefined}>
+              <span>{m === 1 ? Y.m1 : m === 3 ? Y.m3 : Y.m12}</span>
+              <span className="text-xs font-bold opacity-80">{fmt(prices[m])}</span>
+              {m === 12 && <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-200">{Y.save}</span>}
+            </button>
+          ))}
+        </div>
+        <div className="mt-5 flex items-baseline justify-between border-t border-white/10 pt-4">
+          <span className="text-white/65">{Y.total}</span>
+          <span className="font-display text-3xl font-black">{fmt(prices[months])}</span>
+        </div>
+        {err && <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-200" role="alert">{err}</p>}
+        <button type="button" onClick={go} disabled={busy} className="btn btn-primary btn-lg mt-4 w-full">{busy ? <Loader2 className="animate-spin" /> : <CreditCard />}{Y.go}</button>
+        <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-white/50"><Lock className="h-3.5 w-3.5" />{Y.secure}</p>
+      </div>
+    </div>
+  )
+}
+
+/** Payriff-dən qayıdanda (?pay=<id>) vəziyyəti göstərir; təsdiq gecikərsə bir neçə dəfə yenidən yoxlayır. */
+function PayResult() {
+  const [sp] = useSearchParams()
+  const id = sp.get('pay') ?? ''
+  const [st, setSt] = useState<PayStatus | null>(null)
+  const [state, setState] = useState<'idle' | 'checking' | 'done' | 'error'>(id ? 'checking' : 'idle')
+  useEffect(() => {
+    if (!id) return
+    let alive = true, n = 0
+    const tick = async () => {
+      let missing = false
+      const r = await payStatus(id).catch((e: { code?: string }) => { missing = e.code === 'pay/not-found'; return null })
+      if (!alive) return
+      if (missing) return setState('error')
+      if (r) setSt(r)
+      if (r && (r.status === 'PAID' || r.status === 'FAILED' || r.status === 'REVIEW')) return setState('done')
+      if (++n >= 10) return setState(r ? 'done' : 'error')
+      setTimeout(() => void tick(), 3000)
+    }
+    void tick()
+    return () => { alive = false }
+  }, [id])
+  if (state === 'idle') return null
+  const paid = st?.status === 'PAID', failed = st?.status === 'FAILED' || state === 'error'
+  const tone = paid ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-100' : failed ? 'border-red-500/30 bg-red-500/10 text-red-100' : 'border-white/15 bg-white/5 text-white/85'
+  return (
+    <div className={`flex flex-wrap items-center gap-3 rounded-2xl border p-4 ${tone}`} role="status" data-pay-status={st?.status ?? state}>
+      {state === 'checking' ? <Loader2 className="h-5 w-5 animate-spin" /> : paid ? <Check className="h-5 w-5" /> : <CreditCard className="h-5 w-5" />}
+      <span className="flex-1 font-semibold">
+        {state === 'checking' ? Y.checking : paid ? Y.ok : failed ? Y.fail : Y.pending}
+        {paid && st?.licenseUntil && <span className="block text-sm font-normal opacity-80">{Y.until}: {new Date(st.licenseUntil).toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })}</span>}
+      </span>
+      {paid && <Link to="/admin" className="btn btn-primary btn-sm">{Y.toPanel}</Link>}
     </div>
   )
 }

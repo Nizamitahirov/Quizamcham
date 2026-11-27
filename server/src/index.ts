@@ -16,6 +16,7 @@ import { publicPageRoutes } from './publicPages.js'
 import { mediaRoutes } from './media.js'
 import { certRoutes, migrateCerts } from './certs.js'
 import { monitorRoutes, startMonitor } from './monitor.js'
+import { migratePayments, payRoutes } from './pay.js'
 import { fileRoutes, migrateFiles } from './files.js'
 import { clearAll, commit, DbError, getDoc, migrate, pool, runQuery, type Query, type Write } from './store.js'
 
@@ -26,7 +27,7 @@ const startedAt = new Date()
 const STATUS: Record<string, number> = { 'permission-denied': 403, 'not-found': 404, 'invalid-argument': 400, 'failed-precondition': 412, unauthenticated: 401 }
 app.setErrorHandler((e: Error & { statusCode?: number; code?: string }, _req, reply: FastifyReply) => {
   if (e instanceof DbError) return reply.code(STATUS[e.code] ?? 400).send({ code: e.code, message: e.message })
-  if (e.code?.startsWith('auth/') || e.code?.startsWith('ai-') || e.code === 'plan-required') return reply.code(e.statusCode ?? 400).send({ code: e.code, message: e.message })
+  if (e.code?.startsWith('auth/') || e.code?.startsWith('ai-') || e.code?.startsWith('pay/') || e.code === 'plan-required') return reply.code(e.statusCode ?? 400).send({ code: e.code, message: e.message })
   if (e.code && e.statusCode && ['unauthenticated', 'permission-denied', 'invalid-argument'].includes(e.code)) return reply.code(e.statusCode).send({ code: e.code, message: e.message })
   if (e.statusCode && e.statusCode < 500) return reply.code(e.statusCode).send({ code: 'invalid-argument', message: e.message })
   app.log.error(e)
@@ -72,6 +73,7 @@ publicPageRoutes(app)
 mediaRoutes(app)
 certRoutes(app)
 monitorRoutes(app)
+payRoutes(app)
 fileRoutes(app)
 await realtimeRoutes(app)
 
@@ -84,5 +86,6 @@ await migrateAuth()
 await migrateAi()
 await migrateFiles()
 await migrateCerts()
+await migratePayments()
 startMonitor()
 await app.listen({ port: PORT, host: process.env.HOST ?? '0.0.0.0' })

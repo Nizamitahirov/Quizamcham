@@ -61,6 +61,9 @@ jobs:
           PORT: '3100'
           HOST: 127.0.0.1
           LOG_LEVEL: warn
+          # ödəniş testləri üçün saxta Payriff (tests/jabr/pay.test.ts özü qaldırır)
+          PAYRIFF_API: http://127.0.0.1:3199
+          PAYRIFF_SECRET_KEY: test-key
       - run: npm run test:jabr
       - if: failure()
         run: cat server.log
@@ -94,6 +97,9 @@ jobs:
           PORT: '3100'
           HOST: 127.0.0.1
           LOG_LEVEL: warn
+          # kartla ödəniş düyməsi görünsün (dialoq testi Payriff-ə müraciət etmir)
+          PAYRIFF_API: http://127.0.0.1:3199
+          PAYRIFF_SECRET_KEY: test-key
       - run: npx playwright test -c playwright.jabr.config.ts --trace off
       - if: failure()
         run: cat server.log
