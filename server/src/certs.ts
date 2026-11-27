@@ -148,6 +148,14 @@ export function certRoutes(app: FastifyInstance) {
     return issue(auth.uid, kind, ref)
   })
 
+  // şəxsi məlumatların surəti üçün: istifadəçinin öz sertifikatları
+  app.get('/api/certs/mine', async (req) => {
+    const { auth } = await authFrom(bearer(req), testHeader(req))
+    if (!auth) throw fail('auth/unauthenticated', 401)
+    const r = await pool.query<{ id: string; kind: string; ref: string; data: Doc; created_at: Date; revoked: boolean }>('select id, kind, ref, data, created_at, revoked from certificates where uid = $1 order by created_at desc limit 500', [auth.uid])
+    return { items: r.rows.map((x) => ({ id: x.id, kind: x.kind, ref: x.ref, title: x.data.title, name: x.data.name, issuedAt: x.created_at.toISOString(), revoked: x.revoked, url: `${SITE()}/verify/${x.id}` })) }
+  })
+
   app.get<{ Params: { id: string } }>('/verify/:id', { preHandler: limit('verify', 120, 60_000) }, async (req, reply) => {
     const T = L.az, id = String(req.params.id).toUpperCase()
     const r = ID.test(id) ? await pool.query<{ data: Issue; revoked: boolean; issuer: string }>('select data, revoked, issuer from certificates where id = $1', [id]) : null

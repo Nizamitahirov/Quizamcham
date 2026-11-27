@@ -15,6 +15,8 @@ export interface Request {
   auth: Auth | null
   time: number // request.time (ms) — serverTimestamp-lar da bu vaxta bərabərdir
   load: (path: string) => Promise<Doc | null> // get()/exists() üçün (yazıdan ƏVVƏLKİ vəziyyət)
+  /** Təşkilatın üzv (təlimçi) sayı — yer limiti üçün (Firestore-da yoxdur; serverdə SQL ilə). */
+  orgMembers?: (orgId: string) => Promise<number>
 }
 
 export const SUPER = 'ii98moHX58SDPcn9lA4SYHWanou1'
@@ -186,7 +188,9 @@ async function evaluate(c: Ctx): Promise<boolean> {
         && keysOnly(nd(), ['email', 'name', 'role', 'source', 'orgId', 'createdAt', 'createdBy', 'disabled', 'mustChangePassword'])
         && newRole() === 'trainer' && f(nd(), 'source') === 'org'
         && f(nd(), 'orgId') === c.uid && f(nd(), 'createdBy') === c.uid && isReq(f(nd(), 'createdAt'), now)
-        && f(nd(), 'disabled') === false && f(nd(), 'mustChangePassword') === true) return true
+        && f(nd(), 'disabled') === false && f(nd(), 'mustChangePassword') === true
+        // lisenziyadakı yer sayından artıq təlimçi yaradılmır
+        && (!c.r.orgMembers || (await c.r.orgMembers(c.uid)) < Math.max(1, Number(g(await c.me(), 'seats', 1)) || 1))) return true
       return false
     }
     if (op === 'update') {
@@ -387,15 +391,8 @@ async function evaluate(c: Ctx): Promise<boolean> {
   }
   if (col === 'attempts' && path.length === 2) {
     if (read) return (await ok(() => c.registered() && f(rd(), 'uid') === c.uid)) || c.can('console')
-    if (op === 'create') {
-      const d = nd()
-      return c.registered() && keysOnly(d, ['uid', 'quizId', 'quizTitle', 'correct', 'total', 'score', 'durationMs', 'at'])
-        && f(d, 'uid') === c.uid && isReq(f(d, 'at'), now)
-        && isInt(f(d, 'total')) && (f(d, 'total') as number) > 0 && (f(d, 'total') as number) <= 200
-        && isInt(f(d, 'correct')) && (f(d, 'correct') as number) >= 0 && (f(d, 'correct') as number) <= (f(d, 'total') as number)
-        && isInt(f(d, 'score')) && (f(d, 'score') as number) >= 0 && (f(d, 'score') as number) <= 1_000_000
-        && str(f(d, 'quizTitle'), 120) && c.exists(`catalog/${f(d, 'quizId')}`)
-    }
+    // cəhdlər yalnız serverdə qiymətləndirilib yazılır (POST /api/learn/attempt) — sertifikat buna əsaslanır
+    if (op === 'create') return false
     if (op === 'delete') return c.registered() && f(rd(), 'uid') === c.uid
     return false
   }
@@ -464,7 +461,10 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const files = g(d, 'files', [])
       if (!str(g(d, 'text', ''), 20000) || !isList(files) || files.length > 10 || !files.every((a) => fileRefOk(a))) return false
       if (!inList(f(d, 'status'), ['draft', 'submitted'])) return false
-      if (res && anyAffected(d, rd(), ['grade', 'feedback', 'gradedAt', 'uid', 'taskId'])) return false
+      // qaytarılmış işi yeniləmək olar, amma köhnə qiymət silinməlidir (müəllim yenidən qiymətləndirir); rəy saxlanılır
+      const reopening = res !== null && g(rd(), 'status', 'draft') === 'returned'
+      if (reopening && (has(d, 'grade') || has(d, 'gradedAt') || anyAffected(d, rd(), ['feedback', 'uid', 'taskId']))) return false
+      if (res && !reopening && anyAffected(d, rd(), ['grade', 'feedback', 'gradedAt', 'uid', 'taskId'])) return false
       if (!res && (has(d, 'grade') || has(d, 'feedback') || has(d, 'gradedAt'))) return false
       const due = g(task, 'dueAt', null)
       const late = isTs(due) && now > due.__t
@@ -477,16 +477,7 @@ async function evaluate(c: Ctx): Promise<boolean> {
     if (path.length === 4 && sub === 'results') {
       if (read) return (await classOwner(cid)) || (c.registered() && (await ok(() => f(rd(), 'uid') === c.uid)))
       if (op === 'delete') return classOwner(cid)
-      const d = nd()
-      const total = f(d, 'total'), correct = f(d, 'correct'), pct = f(d, 'pct')
-      return (await classMember(cid)) && subId === `${c.uid}_${f(d, 'taskId')}`
-        && keysOnly(d, ['uid', 'name', 'taskId', 'score', 'correct', 'total', 'pct', 'at', 'flags'])
-        && (!has(d, 'flags') || (keysOnly(f(d, 'flags'), ['tab', 'blur', 'paste', 'copy', 'dual', 'fast']) && Object.values(f(d, 'flags') as Doc).every((v) => isInt(v) && v >= 0 && v <= 1000)))
-        && f(d, 'uid') === c.uid && str(f(d, 'name'), 80)
-        && isInt(total) && (total as number) > 0 && (total as number) <= 200
-        && isInt(correct) && (correct as number) >= 0 && (correct as number) <= (total as number)
-        && isInt(pct) && (pct as number) >= 0 && (pct as number) <= 100
-        && isReq(f(d, 'at'), now) && (await c.exists(`classes/${cid}/tasks/${f(d, 'taskId')}`))
+      return false // nəticəni yalnız server yazır (POST /api/learn/attempt — serverdə qiymətləndirilir)
     }
     return false
   }
@@ -525,9 +516,7 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const uid = subId
       if (read) return (c.registered() && c.uid === uid) || ((await c.isAdmin()) && g(await c.get(`courses/${id}`), 'ownerUid', '') === c.uid)
       if (op === 'delete') return false
-      const d = nd(), done = f(d, 'done')
-      return c.registered() && c.uid === uid && keysOnly(d, ['uid', 'name', 'done', 'completedAt', 'at'])
-        && f(d, 'uid') === uid && Array.isArray(done) && done.length <= 50 && isReq(f(d, 'at'), now)
+      return false // kurs irəliləyişini yalnız server yazır (keçid faizi serverdə yoxlanılır)
     }
     return false
   }

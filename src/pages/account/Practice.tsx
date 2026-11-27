@@ -6,7 +6,7 @@ import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { useIntegrity } from '../../lib/integrity'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, ArrowRight, Award, Play, CheckCircle2, Clock, Flag, RotateCcw, Trophy, X, XCircle } from 'lucide-react'
-import { loadCatalogItem, reportQuiz, saveAttempt, useAccount, type CatalogItem, type ReportReason } from '../../lib/account'
+import { loadCatalogItem, reportQuiz, saveAttempt, submitAttempt, useAccount, type CatalogItem, type ReportReason } from '../../lib/account'
 import { toPublic } from '../../lib/gameEngine'
 import { evaluateAnswer, SCORED_TYPES } from '../../lib/scoring'
 import { LOCALE, t } from '../../i18n/az'
@@ -20,7 +20,7 @@ import { audio } from '../../audio/AudioEngine'
 import type { AnswerValue, Question } from '../../types'
 
 const A = t.acct
-interface Result { qi: number; correct: boolean; points: number; scored: boolean; timedOut: boolean }
+interface Result { qi: number; correct: boolean; points: number; scored: boolean; timedOut: boolean; v: AnswerValue | null; ms: number }
 
 /** İctimai quiz üzrə limitsiz məşq: hər sualdan sonra düzgün cavab və izah, sonda nəticə yadda saxlanılır. */
 export default function Practice() {
@@ -76,8 +76,9 @@ function Run({ item, uid, onRetry }: { item: CatalogItem; uid: string; onRetry: 
 
   const submit = useCallback((v: AnswerValue | null, timedOut = false) => {
     if (!q || answered) return
-    const ev = evaluateAnswer(q, v, Date.now() - qStart.current, 'speed')
-    const r = { qi: i, correct: ev.correct, points: ev.points, scored: ev.scored, timedOut }
+    const ms = Date.now() - qStart.current
+    const ev = evaluateAnswer(q, v, ms, 'speed')
+    const r = { qi: i, correct: ev.correct, points: ev.points, scored: ev.scored, timedOut, v, ms }
     setAnswered(r)
     setResults((x) => [...x, r])
     if (ev.scored) { if (ev.correct) { audio.correct(); burst(0.6) } else audio.wrong() }
@@ -108,6 +109,21 @@ function Run({ item, uid, onRetry }: { item: CatalogItem; uid: string; onRetry: 
     savedRef.current = true
     const durationMs = Date.now() - started.current
     setElapsed(durationMs)
+    // Jabr serveri: cavablar serverdə yenidən qiymətləndirilir və cəhd, sinif nəticəsi, kurs irəliləyişi orada yazılır
+    if (import.meta.env.VITE_BACKEND === 'jabr') {
+      void (async () => {
+        const r = await submitAttempt({ quizId: item.id, durationMs, answers: results.map((x) => ({ qi: x.qi, value: x.v, ms: x.ms })),
+          classId: ctx.classId ?? undefined, taskId: ctx.taskId ?? undefined, courseId: ctx.courseId ?? undefined, name: ctx.name, flags: ig.counts }).catch(() => null)
+        if (!ctx.courseId) return
+        if (!r?.course) return setCourseRes({ ok: false, need: 0, got: total ? Math.round((correct / total) * 100) : 0, next: null, complete: false })
+        const { loadCourse } = await import('../../lib/classes')
+        const c = await loadCourse(ctx.courseId).catch(() => null)
+        const nextItem = c?.items.find((x) => !r.course!.done.includes(x.quizId)) ?? null
+        setCourseRes({ ok: r.course.ok, need: r.course.need, got: r.pct, next: r.course.ok && nextItem ? { quizId: nextItem.quizId, title: nextItem.title } : null, complete: r.course.complete })
+      })()
+      if (correct / total >= 0.7) burst(1.2)
+      return
+    }
     void saveAttempt({ quizId: item.id, quizTitle: item.title.slice(0, 120), correct, total, score, durationMs }).catch(() => {})
     // sinif tapşırığı və ya kurs daxilində açılıbsa — nəticə müəllimə / irəliləyiş kursa
     void (async () => {

@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from './rules-unit-testing'
 import {
-  arrayUnion, collection, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
+  arrayUnion, collection, deleteDoc, deleteField, doc, getDoc, onSnapshot, orderBy, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch,
   getFirestore, type QuerySnapshot,
 } from '../../src/lib/jdb/firestore'
 import {
@@ -133,8 +133,24 @@ describe('moderasiya (yalnız Jabr serveri)', () => {
     })
     expect(hidden).toBe(true)
   })
+  it('gizlədilmiş quizi silib yenidən dərc etmək şikayətlərdən qaçırmır', async () => {
+    await deleteDoc(doc(tr(), 'catalog', 'mq'))
+    await setDoc(doc(tr(), 'catalog', 'mq'), { title: 'Yaxşı başlıq', questions: q3(), publishedBy: 'mt1', status: 'live' })
+    let hidden = false
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await until(async () => { hidden = (await getDoc(doc(ctx.firestore(), 'catalog', 'mq'))).get('hidden') === true; return hidden }, 3000)
+    })
+    expect(hidden).toBe(true)
+  })
   it('reytinqlər: server orta qiyməti hesablayır, təkrar qiymət dəyişir (artmır)', async () => {
     const rate = (u: string, stars: number) => setDoc(doc(env.authenticatedContext(u, { email: `${u}@gmail.com`, firebase: { sign_in_provider: 'google.com' } }).firestore(), 'ratings', `mq_${u}`), { uid: u, quizId: 'mq', stars, at: serverTimestamp() })
+    // yalnız quizi keçmiş istifadəçilərin səsi sayılır; müəllifin (publishedBy) və heç keçməyənin səsi sayılmır
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await updateDoc(doc(d, 'catalog', 'mq'), { publishedBy: 'auth1' })
+      for (const u of ['r1', 'r2', 'auth1']) await setDoc(doc(d, 'attempts', `mq-${u}`), { uid: u, quizId: 'mq', quizTitle: 'M', correct: 1, total: 1, score: 1, durationMs: 1, at: serverTimestamp() })
+    })
+    await rate('auth1', 5); await rate('ghost', 5)
     await rate('r1', 5); await rate('r2', 4); await rate('r2', 2)
     let stats: Record<string, unknown> | undefined
     await env.withSecurityRulesDisabled(async (ctx) => {

@@ -8,7 +8,7 @@
  *  memberships/{uid_cid}         — tələbənin öz sinifləri siyahısı
  *  courses/{id} (+ /progress/{uid}) — kurs və irəliləyiş
  */
-import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from 'firebase/firestore'
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where, writeBatch } from 'firebase/firestore'
 import { auth, db } from '../firebase/config'
 
 export interface ClassRow { id: string; ownerUid: string; name: string; code: string; archived?: boolean; ownerName?: string; createdAt?: Timestamp }
@@ -249,9 +249,13 @@ export async function mySubmission(cid: string, tid: string): Promise<Submission
 /** Tələbə: qaralama və ya təhvil (status 'submitted' — vaxt və gecikmə serverdə yoxlanılır). */
 export async function saveSubmission(cid: string, task: ClassTask, name: string, data: { text: string; files: FileRef[] }, status: 'draft' | 'submitted') {
   const late = !!task.dueAt && Date.now() > task.dueAt.toMillis()
+  // qaytarılmış iş yenilənirsə köhnə qiymət silinir — müəllim yeni variantı yenidən qiymətləndirir
+  const prev = await getDoc(subRef(cid, uid(), task.id)).catch(() => null)
+  const reopen = prev?.get('status') === 'returned'
   await setDoc(subRef(cid, uid(), task.id), {
     uid: uid(), name: name.slice(0, 80), taskId: task.id, text: data.text.slice(0, 20000), files: data.files.slice(0, 10), status,
     ...(status === 'submitted' ? { submittedAt: serverTimestamp(), late } : {}), updatedAt: serverTimestamp(),
+    ...(reopen ? { grade: deleteField(), gradedAt: deleteField() } : {}),
   }, { merge: true })
 }
 export async function mySubmissions(cid: string): Promise<Submission[]> {

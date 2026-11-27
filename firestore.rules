@@ -419,7 +419,11 @@ service cloud.firestore {
           && request.resource.data.status in ['draft', 'submitted']
           && (resource == null
               ? !('grade' in request.resource.data) && !('feedback' in request.resource.data) && !('gradedAt' in request.resource.data)
-              : !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade','feedback','gradedAt','uid','taskId']))
+              : resource.data.get('status', 'draft') == 'returned'
+                // qaytarılmış iş: köhnə qiymət silinməlidir, rəy saxlanılır
+                ? !('grade' in request.resource.data) && !('gradedAt' in request.resource.data)
+                  && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['feedback','uid','taskId'])
+                : !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade','feedback','gradedAt','uid','taskId']))
           && (request.resource.data.status != 'submitted' || (
               (!lateNow() || task().get('allowLate', true) == true)
               && request.resource.data.get('late', false) == lateNow()

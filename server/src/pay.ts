@@ -14,7 +14,7 @@ import type { FastifyInstance, FastifyRequest } from 'fastify'
 import { authFrom, bearer, testHeader } from './auth.js'
 import { renderEmail, pickLang, SIGN, type Lang } from './emails.js'
 import { sendMail } from './mailer.js'
-import { limit } from './ratelimit.js'
+import { byAccount, limit } from './ratelimit.js'
 import { SUPER } from './rules.js'
 import { commit, loadDoc, pool } from './store.js'
 import { ts } from './values.js'
@@ -160,7 +160,7 @@ export function payRoutes(app: FastifyInstance) {
     app.addContentTypeParser('application/x-www-form-urlencoded', { parseAs: 'string', bodyLimit: 8192 }, (_r, body, done) => done(null, body))
   }
 
-  app.post<{ Body: { plan?: string; months?: number; lang?: string } }>('/api/pay/checkout', { preHandler: limit('pay-checkout', 20, 600_000) }, async (req) => {
+  app.post<{ Body: { plan?: string; months?: number; lang?: string } }>('/api/pay/checkout', { preHandler: limit('pay-checkout', 20, 600_000, byAccount) }, async (req) => {
     const auth = await caller(req)
     const plan = PLANS.find((p) => p === req.body?.plan)
     const months = MONTHS.find((m) => m === Number(req.body?.months))
