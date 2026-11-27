@@ -268,6 +268,9 @@ export function authRoutes(app: FastifyInstance) {
     const { auth } = await authFrom(bearer(req))
     if (!auth) throw err('auth/unauthenticated', 401)
     await pool.query('delete from auth_users where uid = $1', [auth.uid])
+    // yüklənmiş fayllar: profil şəkli, loqo, imza və sinif faylları
+    const [{ purgeMedia }, { purgeFiles }] = await Promise.all([import('./media.js'), import('./files.js')])
+    await Promise.all([purgeMedia(auth.uid), purgeFiles(auth.uid)]).catch((e) => console.error('[auth] purge', e))
     return { ok: true }
   })
 }

@@ -46,6 +46,7 @@ beforeAll(async () => {
     await setDoc(doc(d, 'admins', 'payer'), { role: 'trainer', source: 'signup', email: 'payer@x.az', createdAt: Timestamp.fromMillis(now - 5 * DAY), trialEndsAt: Timestamp.fromMillis(now - DAY) })
     await setDoc(doc(d, 'admins', 'renew'), { role: 'trainer', source: 'signup', email: 'renew@x.az', plan: 'pro', seats: 1, licenseUntil: Timestamp.fromMillis(now + 10 * DAY) })
     await setDoc(doc(d, 'admins', 'member'), { role: 'trainer', source: 'org', orgId: 'o1', email: 'm@x.az' })
+    await setDoc(doc(d, 'admins', 'inst'), { role: 'trainer', source: 'signup', email: 'i@x.az', plan: 'institution', seats: 5, licenseUntil: Timestamp.fromMillis(now + 30 * DAY) })
   })
 })
 afterAll(() => new Promise<void>((r) => srv.close(() => r())))
@@ -127,15 +128,24 @@ describe('Payriff ödənişi', () => {
   })
 
   it('rədd edilən ödəniş FAILED olur; məbləğ uyğunsuzluğu aktivləşdirmir', async () => {
-    const c = await checkout('payer', { plan: 'trainer', months: 1 })
+    const c = await checkout('payer', { plan: 'pro', months: 1 })
     orders.get(orderOf(c.body.paymentUrl))!.status = 'DECLINED'
     expect((await status('payer', String(c.body.id))).body.status).toBe('FAILED')
 
     const before = ((await admin('payer')).licenseUntil as Timestamp).toMillis()
-    const d = await checkout('payer', { plan: 'trainer', months: 1 })
+    const d = await checkout('payer', { plan: 'pro', months: 1 })
     const o = orders.get(orderOf(d.body.paymentUrl))!
     o.status = 'APPROVED'; o.amount = 0.01
     expect((await status('payer', String(d.body.id))).body.status).toBe('REVIEW')
     expect(((await admin('payer')).licenseUntil as Timestamp).toMillis()).toBe(before)
+  })
+
+  it('müəssisə sahibi kartla ödəyə bilmir; aktiv yüksək planda aşağı plan alınmır, eyni/yüksək plan olar', async () => {
+    expect((await checkout('inst', { plan: 'business', months: 1 })).body.code).toBe('pay/not-self-serve')
+    // payer-in aktiv Pro lisenziyası var
+    const down = await checkout('payer', { plan: 'trainer', months: 1 })
+    expect(down.status).toBe(409)
+    expect(down.body.code).toBe('pay/downgrade')
+    expect((await checkout('payer', { plan: 'business', months: 1 })).status).toBe(200)
   })
 })

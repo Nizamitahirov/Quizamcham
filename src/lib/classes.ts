@@ -58,7 +58,7 @@ export async function loadClass(cid: string): Promise<ClassRow | null> {
 export const renameClass = (cid: string, name: string) => updateDoc(doc(db, 'classes', cid), { name: name.trim().slice(0, 80) })
 export const archiveClass = (cid: string, archived: boolean) => updateDoc(doc(db, 'classes', cid), { archived })
 export async function deleteClass(c: ClassRow) {
-  for (const sub of ['tasks', 'results', 'members'] as const) {
+  for (const sub of ['tasks', 'results', 'submissions', 'members'] as const) {
     const s = await getDocs(collection(db, 'classes', c.id, sub)).catch(() => null)
     for (const d of s?.docs ?? []) await deleteDoc(d.ref).catch(() => {})
   }
@@ -107,6 +107,13 @@ export async function joinClass(code: string, name: string, email: string): Prom
   await setDoc(doc(db, 'memberships', `${me}_${classId}`), { uid: me, classId, className: cls.name.slice(0, 80), joinedAt: serverTimestamp() }).catch(() => {})
   return { classId, name: cls.name }
 }
+/** Tələbə üçün: sinif hələ var və o, hələ üzvdür? 'gone' — sinif silinib və ya tələbə çıxarılıb; 'error' — şəbəkə və s. */
+export async function classAccess(cid: string): Promise<'ok' | 'gone' | 'error'> {
+  try { return (await getDoc(doc(db, 'classes', cid))).exists() ? 'ok' : 'gone' }
+  catch (e) { return (e as { code?: string }).code === 'permission-denied' ? 'gone' : 'error' }
+}
+/** Artıq mövcud olmayan sinfin qeydini tələbənin siyahısından silir. */
+export const dropMembership = (classId: string) => deleteDoc(doc(db, 'memberships', `${uid()}_${classId}`)).catch(() => {})
 export async function myMemberships(): Promise<Membership[]> {
   const s = await getDocs(query(collection(db, 'memberships'), where('uid', '==', uid())))
   return s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Membership, 'id'>) }))

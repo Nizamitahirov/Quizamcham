@@ -38,6 +38,8 @@ async function find(kind: Kind, uid: string) {
   return null
 }
 const clear = (kind: Kind, uid: string) => Promise.all(Object.keys(TYPES).map((ext) => rm(path.join(DIR(), `${kind}_${uid}.${ext}`), { force: true })))
+/** Hesab silinəndə: istifadəçinin şəkli, loqosu və imzası. */
+export const purgeMedia = (uid: string) => Promise.all(KINDS.map((k) => clear(k, uid)))
 
 async function who(req: FastifyRequest) {
   const { auth } = await authFrom(bearer(req), testHeader(req))

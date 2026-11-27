@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { BookOpen, CalendarClock, CheckCircle2, ClipboardList, FileText, Gamepad2, GraduationCap, LogIn, LogOut, Play } from 'lucide-react'
 import { t } from '../../i18n/az'
 import { fmtDate } from '../../lib/format'
-import { joinClass, leaveClass, listTasks, loadClass, myMemberships, myResults, mySubmissions, normCode, type ClassResult, type ClassTask, type Membership, type Submission } from '../../lib/classes'
+import { classAccess, dropMembership, joinClass, leaveClass, listTasks, loadClass, myMemberships, myResults, mySubmissions, normCode, type ClassResult, type ClassTask, type Membership, type Submission } from '../../lib/classes'
 import { confirmDialog, toast } from '../../components/dialogs'
 import { Progress } from '../../components/kit'
 import { SectionTitle } from '../../components/StudentShell'
@@ -24,7 +24,11 @@ export function MyClasses({ name, email }: { name: string; email: string }) {
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
   const reload = useCallback(async () => {
-    const m = await myMemberships().catch(() => [] as Membership[])
+    const all = await myMemberships().catch(() => [] as Membership[])
+    // silinmiş və ya tələbənin çıxarıldığı siniflər siyahıda qalmasın
+    const state = await Promise.all(all.map((x) => classAccess(x.classId)))
+    all.forEach((x, i) => { if (state[i] === 'gone') void dropMembership(x.classId) })
+    const m = all.filter((_, i) => state[i] !== 'gone')
     setRows(m)
     const tk: Record<string, ClassTask[]> = {}, rs: Record<string, ClassResult[]> = {}, nm: Record<string, string> = {}
     await Promise.all(m.map(async (x) => {

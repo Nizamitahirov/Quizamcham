@@ -110,6 +110,15 @@ class Ctx {
     if (this.time < ms(g(d, 'licenseUntil', { __t: 0 }))) { const p = g(d, 'plan', 'pro'); return p === 'trainer' ? 50 : inList(p, ['business', 'institution']) ? 1000 : 200 }
     return 200
   }
+  /** Plan pilləsi (0 free · 1 trainer · 2 pro · 3 business) — klientdəki planInfo və ai.tierOf ilə eyni məntiq. */
+  async tierRank() {
+    if (!(await this.selfServe())) return 3
+    if (!(await this.planOk())) return 0
+    const d = await this.me()
+    if (g(d, 'source', 'team') === 'org') return 3
+    if (this.time < ms(g(d, 'licenseUntil', { __t: 0 }))) { const p = g(d, 'plan', 'pro'); return p === 'trainer' ? 1 : inList(p, ['business', 'institution']) ? 3 : 2 }
+    return 2 // sınaq
+  }
   async can(p: string) {
     if (this.isSuper()) return true
     if (!(await this.isAdmin())) return false
@@ -400,7 +409,7 @@ async function evaluate(c: Ctx): Promise<boolean> {
       if (op === 'list') return ((await c.isAdmin()) && (await ok(() => f(rd(), 'ownerUid') === c.uid))) || c.can('allContent')
       if (op === 'create') {
         const d = nd()
-        return (await c.isAdmin()) && (await c.can('createQuiz')) && f(d, 'ownerUid') === c.uid
+        return (await c.isAdmin()) && (await c.can('createQuiz')) && f(d, 'ownerUid') === c.uid && (await c.tierRank()) >= 1 // siniflər: Təlimçi planı
           && keysOnly(d, ['ownerUid', 'name', 'code', 'createdAt', 'archived', 'ownerName'])
           && str(f(d, 'name'), 80) && size(f(d, 'name')) >= 2 && isStr(f(d, 'code')) && size(f(d, 'code')) === 6 && isReq(f(d, 'createdAt'), now)
       }
@@ -505,7 +514,7 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const d = nd()
       const items = f(d, 'items')
       return (await c.isAdmin()) && (await c.can('createQuiz')) && f(d, 'ownerUid') === c.uid
-        && (res === null || f(res, 'ownerUid') === c.uid)
+        && (res === null ? (await c.tierRank()) >= 2 : f(res, 'ownerUid') === c.uid) // yeni kurs: Pro planı
         && keysOnly(d, ['ownerUid', 'ownerName', 'title', 'description', 'items', 'createdAt', 'updatedAt', 'coverEmoji', 'sequential', 'passPct'])
         && (!has(d, 'sequential') || typeof f(d, 'sequential') === 'boolean')
         && (!has(d, 'passPct') || (isInt(f(d, 'passPct')) && (f(d, 'passPct') as number) >= 0 && (f(d, 'passPct') as number) <= 100))

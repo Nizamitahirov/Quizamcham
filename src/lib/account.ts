@@ -380,8 +380,8 @@ export async function setMarketing(uid: string, granted: boolean) {
   void track('marketing_consent', { granted: granted ? 1 : 0 })
 }
 
-const mine = async (col: string, uid: string) =>
-  (await getDocs(query(collection(db, col), where('uid', '==', uid))).catch(() => null))?.docs ?? []
+const mine = async (col: string, uid: string, field = 'uid') =>
+  (await getDocs(query(collection(db, col), where(field, '==', uid))).catch(() => null))?.docs ?? []
 
 /** Bütün şəxsi məlumatların surəti (JSON). */
 export async function exportMyData(uid: string) {
@@ -429,6 +429,11 @@ export async function deleteMyAccount(user: User, onStep?: (s: string) => void) 
     await deleteDoc(doc(db, 'classes', String(m.get('classId')), 'members', uid)).catch(() => {})
     await deleteDoc(m.ref).catch(() => {})
   }
+  // müəllimin sinifləri (tapşırıqlar, təhvillər, üzvlər, kod) və kursları
+  onStep?.('classes')
+  const cls = await import('./classes')
+  for (const c of await cls.listMyClasses().catch(() => [])) await cls.deleteClass(c).catch(() => {})
+  for (const d of await mine('courses', uid, 'ownerUid')) await deleteDoc(d.ref).catch(() => {})
   await deleteDoc(doc(db, 'settings', `play_${uid}`)).catch(() => {})
   const qo = await getDoc(doc(db, 'qrOwners', uid)).catch(() => null)
   if (qo?.exists() && qo.get('code')) await deleteDoc(doc(db, 'qr', String(qo.get('code')))).catch(() => {})
