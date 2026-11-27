@@ -76,12 +76,14 @@ export default function Pricing() {
                 <ul className="flex flex-1 flex-col gap-2">
                   {p.feats.map((x) => <li key={x} className="flex items-start gap-2 text-sm text-white/80"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" />{x}</li>)}
                 </ul>
+                {/* hər kartda bir düymə: kartla ödəniş aktivdirsə — abunə dialoqu, deyilsə — müraciət forması */}
                 {k === 'free'
                   ? <Link to={user ? '/admin' : '/start'} className="btn btn-ghost w-full">{A.start}</Link>
-                  : <a href="#request" onClick={() => setPlan(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{A.getLicense}</a>}
-                {k !== 'free' && canPay && (user
-                  ? <button type="button" onClick={() => setPayFor(k)} className="btn btn-ghost w-full" data-pay={k}><CreditCard />{Y.cta}</button>
-                  : <Link to="/start?next=/pricing" className="btn btn-ghost w-full"><CreditCard />{Y.signIn}</Link>)}
+                  : canPay
+                    ? (user
+                      ? <button type="button" onClick={() => setPayFor(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`} data-pay={k}>{Y.cta}</button>
+                      : <Link to="/start?next=/pricing" className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{Y.cta}</Link>)
+                    : <a href="#request" onClick={() => setPlan(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{A.getLicense}</a>}
                 {k !== 'free' && <p className="text-center text-xs text-white/50">{A.freeTrial}</p>}
               </div>
             )
@@ -145,12 +147,12 @@ export default function Pricing() {
           </div>
         </section>
       </main>
-      {payFor && quote && <PayDialog plan={payFor} prices={quote.prices[payFor]} onClose={() => setPayFor(null)} />}
+      {payFor && quote && <PayDialog plan={payFor} prices={quote.prices[payFor]} onClose={() => setPayFor(null)} onInvoice={() => { setPlan(payFor); setPayFor(null); document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' }) }} />}
     </div>
   )
 }
 
-function PayDialog({ plan, prices, onClose }: { plan: PayPlan; prices: Record<PayMonths, number>; onClose: () => void }) {
+function PayDialog({ plan, prices, onClose, onInvoice }: { plan: PayPlan; prices: Record<PayMonths, number>; onClose: () => void; onInvoice: () => void }) {
   const [months, setMonths] = useState<PayMonths>(1)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -191,6 +193,7 @@ function PayDialog({ plan, prices, onClose }: { plan: PayPlan; prices: Record<Pa
         {err && <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-200" role="alert">{err}</p>}
         <button type="button" onClick={go} disabled={busy} className="btn btn-primary btn-lg mt-4 w-full">{busy ? <Loader2 className="animate-spin" /> : <CreditCard />}{Y.go}</button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-white/50"><Lock className="h-3.5 w-3.5" />{Y.secure}</p>
+        <button type="button" onClick={onInvoice} disabled={busy} className="mt-2 w-full text-center text-xs font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">{Y.invoice}</button>
       </div>
     </div>
   )
