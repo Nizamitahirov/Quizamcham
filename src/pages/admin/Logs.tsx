@@ -7,8 +7,6 @@ import { listAudit, logAudit, type AuditRow } from '../../lib/audit'
 import { clearErrors, listErrors } from '../../lib/dataAdmin'
 import { PageHeader, Spinner } from '../../components/ui'
 import { Section, Segmented } from '../../components/kit'
-import { DataView } from '../../components/data/DataView'
-import { Badge, type Tone } from '../../components/data/TileCard'
 
 const L = t.logs
 type Tab = 'audit' | 'errors'
@@ -26,12 +24,12 @@ export default function Logs() {
   )
 }
 
-const ACTION_TONE: Record<string, Tone> = {
-  member_restricted: 'danger', member_removed: 'danger', quiz_deleted: 'danger', game_deleted: 'danger', data_cleanup: 'danger', logs_cleared: 'danger',
-  member_created: 'success', member_unrestricted: 'success',
-  member_role: 'warning', password_reset_sent: 'warning', settings_saved: 'warning', sounds_saved: 'warning',
+const ACTION_TONE: Record<string, string> = {
+  member_restricted: 'bg-red-500/10 text-red-300', member_removed: 'bg-red-500/10 text-red-300', quiz_deleted: 'bg-red-500/10 text-red-300',
+  game_deleted: 'bg-red-500/10 text-red-300', data_cleanup: 'bg-red-500/10 text-red-300', logs_cleared: 'bg-red-500/10 text-red-300',
+  member_created: 'bg-green-500/10 text-green-300', member_unrestricted: 'bg-green-500/10 text-green-300',
+  member_role: 'bg-amber-500/10 text-amber-300', password_reset_sent: 'bg-amber-500/10 text-amber-300', settings_saved: 'bg-amber-500/10 text-amber-300', sounds_saved: 'bg-amber-500/10 text-amber-300',
 }
-const detailsOf = (r: AuditRow) => (r.details && Object.keys(r.details).length ? Object.entries(r.details).map(([k, v]) => `${k}: ${String(v)}`).join(' · ') : '')
 
 function AuditLog() {
   const [rows, setRows] = useState<AuditRow[] | null>(null)
@@ -55,20 +53,28 @@ function AuditLog() {
           {actions.map((a) => <option key={a} value={a}>{L.actions[a] ?? a}</option>)}
         </select>
       </div>
-      <DataView rows={shown} loading={!rows} getId={(r) => r.id} maxHeight={640}
-        empty={<p className="text-sm text-muted">{L.empty}</p>}
-        cols={[
-          { id: 'at', header: L.when, width: 180, filter: false, value: (r) => r.at?.toDate().getTime() ?? 0, render: (r) => <span className="tabular text-muted">{r.at ? fmtDateTime(r.at.toDate()) : '…'}</span> },
-          { id: 'who', header: L.who, minWidth: 200, value: (r) => r.actorEmail || r.actor },
-          { id: 'what', header: L.what, width: 230, value: (r) => L.actions[r.action] ?? r.action, render: (r) => <Badge tone={ACTION_TONE[r.action] ?? 'neutral'}>{L.actions[r.action] ?? r.action}</Badge> },
-          { id: 'target', header: L.target, minWidth: 240, flex: 2, value: (r) => `${r.targetEmail || r.target || '—'} ${detailsOf(r)}`,
-            render: (r) => <span className="truncate text-muted" title={detailsOf(r)}>{r.targetEmail || r.target || '—'}{detailsOf(r) && <span className="ml-2 text-meta">{detailsOf(r)}</span>}</span> },
-        ]}
-        tile={{
-          title: (r) => L.actions[r.action] ?? r.action, subtitle: (r) => r.actorEmail || r.actor,
-          badge: (r) => <Badge tone={ACTION_TONE[r.action] ?? 'neutral'} dot> </Badge>,
-          fields: (r) => [{ label: L.when, value: r.at ? fmtDateTime(r.at.toDate()) : '…' }, { label: L.target, value: r.targetEmail || r.target || '—' }, ...(detailsOf(r) ? [{ label: '·', value: detailsOf(r) }] : [])],
-        }} />
+      {!rows ? <Spinner /> : shown.length === 0 ? <p className="text-sm text-muted">{L.empty}</p> : (
+        <div className="scrollbar-thin max-h-[65vh] overflow-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead className="sticky top-0 bg-panel text-left text-xs uppercase tracking-wide text-muted">
+              <tr><th className="py-2 pr-3 font-semibold">{L.when}</th><th className="py-2 pr-3 font-semibold">{L.who}</th><th className="py-2 pr-3 font-semibold">{L.what}</th><th className="py-2 font-semibold">{L.target}</th></tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {shown.map((r) => (
+                <tr key={r.id} className="align-top">
+                  <td className="whitespace-nowrap py-2.5 pr-3 tabular-nums text-muted">{r.at ? fmtDateTime(r.at.toDate()) : '…'}</td>
+                  <td className="py-2.5 pr-3 font-medium">{r.actorEmail || r.actor}</td>
+                  <td className="py-2.5 pr-3"><span className={`chip ${ACTION_TONE[r.action] ?? 'bg-surface text-fg2'}`}>{L.actions[r.action] ?? r.action}</span></td>
+                  <td className="py-2.5 text-muted">
+                    {r.targetEmail || r.target || '—'}
+                    {r.details && Object.keys(r.details).length > 0 && <div className="mt-0.5 text-xs">{Object.entries(r.details).map(([k, v]) => `${k}: ${String(v)}`).join(' · ')}</div>}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Section>
   )
 }

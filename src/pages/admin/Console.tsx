@@ -2,7 +2,7 @@ import { MailUserDialog, tplFor, type MailTarget } from '../../components/MailUs
 import { monitorStatus, type MonitorCheck } from '../../lib/ai'
 import { confirmDialog, alertDialog, toast } from '../../components/dialogs'
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Award, Eye, EyeOff, MoreHorizontal, Trash2, BellRing, BookOpen, Briefcase, Copy, Coins, CreditCard, Rocket, CalendarClock, Clock, Download, GraduationCap, Hourglass, Inbox, Mail, MessageCircle, Phone, RefreshCw, Save, Search, ShieldCheck, Tag, TrendingUp, UserPlus, Users } from 'lucide-react'
+import { Award, Eye, EyeOff, MoreHorizontal, Trash2, BellRing, BookOpen, Briefcase, ChevronDown, Copy, Coins, CreditCard, Rocket, CalendarClock, Clock, Download, GraduationCap, Hourglass, Inbox, Mail, MessageCircle, Phone, RefreshCw, Save, Search, ShieldCheck, Tag, TrendingUp, UserPlus, Users } from 'lucide-react'
 import { LOCALE, t } from '../../i18n/az'
 import { payList, type PayRow } from '../../lib/pay'
 import { fmtDate, fmtDateTime, fmtDayMonth } from '../../lib/format'
@@ -15,9 +15,7 @@ import {
 } from '../../lib/account'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import type { AdminState } from '../../firebase/auth'
-import { Modal, PageHeader, Spinner } from '../../components/ui'
-import { DataView, type DataCol } from '../../components/data/DataView'
-import { Badge, type Tone } from '../../components/data/TileCard'
+import { PageHeader, Spinner } from '../../components/ui'
 import { DropMenu, Section, Segmented } from '../../components/kit'
 
 const C = t.acct.console
@@ -213,40 +211,20 @@ function Funnel({ steps }: { steps: number[] }) {
   )
 }
 
-const STATUS_TONE: Record<Status, Tone> = { student: 'info', trial: 'warning', expired: 'danger', licensed: 'success', team: 'neutral' }
+const STATUS_TONE: Record<Status, string> = {
+  student: 'bg-blue-500/10 text-blue-300', trial: 'bg-amber-500/10 text-amber-300', expired: 'bg-red-500/10 text-red-300', licensed: 'bg-green-500/10 text-green-300', team: 'bg-surface text-fg2',
+}
 
-type Act = (uid: string, fn: () => Promise<unknown>) => Promise<void>
-/** İstifadəçilər: desktopda cədvəl (filtr sətri, sıralama), mobildə kartlar; sətrə klik — ətraflı / lisenziya dialoqu. */
 function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
   const [q, setQ] = useState('')
   const [f, setF] = useState<'all' | Status>('all')
-  const [open, setOpen] = useState<{ uid: string; mode: 'details' | 'license' } | null>(null)
-  const [mail, setMail] = useState<MailTarget | null>(null)
+  const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const shown = rows.filter((r) => (f === 'all' || r.status === f) && (!q || `${r.name} ${r.email} ${r.phone} ${r.org} ${r.position}`.toLowerCase().includes(q.toLowerCase())))
-  const act: Act = async (uid, fn) => { setBusy(uid); try { await fn() } catch { void alertDialog(t.team.errors.forbidden) } finally { setBusy(null); reload() } }
+  const act = async (uid: string, fn: () => Promise<unknown>) => { setBusy(uid); try { await fn() } catch { void alertDialog(t.team.errors.forbidden) } finally { setBusy(null); reload() } }
   const filters: ('all' | Status)[] = ['all', 'trial', 'expired', 'licensed', 'student', 'team']
-  const cur = open ? rows.find((r) => r.uid === open.uid) ?? null : null
-  const statusCell = (r: Row) => (
-    <span className="inline-flex items-center gap-2" title={r.endsAt ? fmtDate(r.endsAt) : undefined}>
-      <Badge tone={STATUS_TONE[r.status]}>{C.status[r.status]}</Badge>
-      {r.endsAt && r.status !== 'student' && r.status !== 'team' && <span className="text-meta tabular text-muted">{fmtDate(r.endsAt)}</span>}
-    </span>
-  )
-  const actions = (r: Row) => <UserActions r={r} busy={busy === r.uid} act={act} onMail={setMail} onOpen={(mode) => setOpen({ uid: r.uid, mode })} />
-  const cols: DataCol<Row>[] = [
-    { id: 'name', header: C.cols.name, pinned: true, minWidth: 220, value: (r) => `${r.name} ${r.email}`, render: (r) => <span className="flex flex-col py-1.5 leading-tight"><b className="truncate">{r.name}</b><span className="truncate text-meta text-muted">{r.email}</span></span> },
-    { id: 'phone', header: C.cols.contact, width: 170, value: (r) => r.phone || null },
-    { id: 'type', header: C.cols.type, width: 140, value: (r) => (r.type === 'team' ? t.team.title : A.types[r.type]?.title ?? r.type) },
-    { id: 'org', header: C.cols.org, minWidth: 160, value: (r) => r.org || null },
-    { id: 'status', header: C.cols.status, width: 230, value: (r) => C.status[r.status], render: statusCell },
-    { id: 'activity', header: C.cols.activity, width: 200, filter: false, value: (r) => r.quizzes + r.games + r.attempts, render: (r) => <span className="text-meta text-muted">{C.activity(r.quizzes, r.games, r.attempts)}</span> },
-    { id: 'joined', header: C.cols.joined, width: 150, filter: false, value: (r) => r.joined?.getTime() ?? 0, render: (r) => <span className="text-meta text-muted">{r.joined ? fmtDateTime(r.joined) : '—'}</span> },
-    { id: 'actions', header: '', width: 210, filter: false, sortable: false, render: actions },
-  ]
   return (
     <Section icon={Users} title={`${C.users} · ${rows.length}`} bodyClassName="p-0">
-      <MailUserDialog target={mail} onClose={() => setMail(null)} />
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <Segmented size="sm" value={f} options={filters.map((x) => ({ value: x, label: x === 'all' ? C.all : C.status[x] }))} onChange={setF} />
         <label className="relative ml-auto w-full sm:w-80">
@@ -254,60 +232,69 @@ function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
           <input className="input pl-9" placeholder={C.search} value={q} onChange={(e) => setQ(e.target.value)} aria-label={C.search} />
         </label>
       </div>
-      <div className="p-3 lg:p-0">
-        <DataView rows={shown} cols={cols} getId={(r) => r.uid} maxHeight={720}
-          onRowClick={(r) => { if (r.type !== 'team') setOpen({ uid: r.uid, mode: 'details' }) }}
-          empty={<p className="p-6 text-center text-sm text-muted">{C.noUsers}</p>}
-          tile={{
-            title: (r) => r.name, subtitle: (r) => r.email, badge: (r) => <Badge tone={STATUS_TONE[r.status]}>{C.status[r.status]}</Badge>,
-            fields: (r) => [
-              { label: C.cols.type, value: r.type === 'team' ? t.team.title : A.types[r.type]?.title ?? r.type },
-              { label: C.cols.org, value: r.org || '—' },
-              { label: C.cols.contact, value: r.phone || '—' },
-              { label: C.cols.joined, value: r.joined ? fmtDate(r.joined) : '—' },
-            ],
-            actions,
-          }} />
-      </div>
-      <Modal open={!!cur} onClose={() => setOpen(null)} title={cur?.name ?? ''} sub={cur?.email} wide>
-        {cur && open && <UserDetail r={cur} mode={open.mode} setMode={(m) => setOpen({ uid: cur.uid, mode: m })} busy={busy === cur.uid} act={act} />}
-      </Modal>
+      {shown.length === 0 ? <p className="p-6 text-center text-sm text-muted">{C.noUsers}</p> : (
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={C.users}>
+          <table className="w-full min-w-[980px] text-sm">
+            <thead className="bg-surface/60 text-left text-xs uppercase tracking-wide text-muted">
+              <tr>{[C.cols.name, C.cols.contact, C.cols.type, C.cols.org, C.cols.status, C.cols.activity, C.cols.joined, ''].map((h, i) => <th key={i} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {shown.map((r) => (
+                <FragmentRow key={r.uid} r={r} open={open === r.uid} onToggle={() => setOpen(open === r.uid ? null : r.uid)} busy={busy === r.uid} act={act} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Section>
   )
 }
 
-function UserActions({ r, busy, act, onMail, onOpen }: { r: Row; busy: boolean; act: Act; onMail: (m: MailTarget) => void; onOpen: (m: 'details' | 'license') => void }) {
-  const isClient = r.type === 'trainer' || r.type === 'institution'
-  return (
-    <div className="flex items-center justify-end gap-1" onClick={(e) => e.stopPropagation()}>
-      {isClient && r.email && <button className="btn btn-secondary btn-sm" title={t.camp.one.title} onClick={() => onMail({ email: r.email, name: r.name, lang: String(r.raw.lang ?? ''), tpl: tplFor(r.status, !!r.member?.licenseUntil, r.endsAt) })}><Mail />{t.camp.one.btn}</button>}
-      {!isClient && r.email && <a href={`mailto:${r.email}`} className="btn btn-ghost-dark btn-icon btn-sm" aria-label="Email"><Mail /></a>}
-      {r.phone && <a href={`https://wa.me/${r.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="btn btn-ghost-dark btn-icon btn-sm text-green-300" aria-label="WhatsApp"><MessageCircle /></a>}
-      {isClient && <button className="btn btn-secondary btn-sm" onClick={() => onOpen('license')}><Award />{C.license}</button>}
-      {r.type === 'student' && <button className="btn btn-secondary btn-sm" disabled={busy} title={C.convertHint} onClick={async () => { if ((await confirmDialog({ title: `${C.convert}?\n${C.convertHint}` }))) void act(r.uid, () => convertToTrainer(r.uid, r.email, r.name)) }}><Rocket />{C.convert}</button>}
-      {r.type === 'team' && <Link to="/admin/team" className="btn btn-ghost-dark btn-sm" title={C.teamRow}>{C.manageTeam}</Link>}
-    </div>
-  )
-}
-
-/** İstifadəçi dialoqu: ətraflı məlumat və (müştərilər üçün) lisenziya. */
-function UserDetail({ r, mode, setMode, busy, act }: { r: Row; mode: 'details' | 'license'; setMode: (m: 'details' | 'license') => void; busy: boolean; act: Act }) {
+function FragmentRow({ r, open, onToggle, busy, act }: { r: Row; open: boolean; onToggle: () => void; busy: boolean; act: (uid: string, fn: () => Promise<unknown>) => Promise<void> }) {
+  const [mode, setMode] = useState<'details' | 'license'>('details')
+  const [mail, setMail] = useState<MailTarget | null>(null)
   const isClient = r.type === 'trainer' || r.type === 'institution'
   const details = Object.entries(r.raw).filter(([k, v]) => !['createdAt', 'lastLoginAt', 'termsAt', 'onboarded', 'photoURL', 'displayName', 'uid', 'dataConsentAt', 'marketingAt'].includes(k) && v !== '' && v != null)
+  const show = (m: 'details' | 'license') => { if (open && mode === m) onToggle(); else { setMode(m); if (!open) onToggle() } }
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
-        <Badge tone={STATUS_TONE[r.status]}>{C.status[r.status]}</Badge>
-        {r.member?.plan === 'institution' && <Badge>{C.licInst} · {t.acct.org.seats(r.seatsUsed, r.member.seats ?? 1)}</Badge>}
-        <span className="text-meta text-muted">{C.activity(r.quizzes, r.games, r.attempts)}</span>
-        {isClient && <div className="ml-auto"><Segmented size="sm" value={mode} options={[{ value: 'details', label: C.details }, { value: 'license', label: C.license }]} onChange={setMode} /></div>}
-      </div>
-      {mode === 'license' && isClient ? <LicensePanel r={r} busy={busy} act={act} /> : (
-        <dl className="grid gap-x-6 gap-y-3 text-ui sm:grid-cols-2">
-          {details.map(([k2, v]) => <div key={k2} className="min-w-0"><dt className="text-micro font-semibold uppercase tracking-wide text-muted">{k2}</dt><dd className="break-words font-medium">{Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '—') : String(v)}</dd></div>)}
-        </dl>
+    <>
+      <MailUserDialog target={mail} onClose={() => setMail(null)} />
+      <tr className={r.disabled ? 'opacity-60' : ''}>
+        <td className="px-4 py-3"><div className="font-semibold">{r.name}</div><div className="text-xs text-muted">{r.email}</div></td>
+        <td className="px-4 py-3 whitespace-nowrap">
+          {r.phone && <div className="flex items-center gap-2">
+            <a className="font-medium hover:underline" href={`tel:${r.phone.replace(/\s/g, '')}`}>{r.phone}</a>
+            <a href={`https://wa.me/${r.phone.replace(/\D/g, '')}`} target="_blank" rel="noreferrer" className="text-green-300" aria-label="WhatsApp"><MessageCircle className="h-4 w-4" /></a>
+          </div>}
+        </td>
+        <td className="px-4 py-3">{r.type === 'team' ? t.team.title : A.types[r.type]?.title ?? r.type}</td>
+        <td className="px-4 py-3"><div className="max-w-56 truncate">{r.org || '—'}</div><div className="max-w-56 truncate text-xs text-muted">{r.position}</div></td>
+        <td className="px-4 py-3"><span className={`chip ${STATUS_TONE[r.status]}`}>{C.status[r.status]}</span>{r.endsAt && r.status !== 'student' && r.status !== 'team' && <div className="mt-1 text-xs text-muted">{fmtDate(r.endsAt)}</div>}{r.member?.plan === 'institution' && <div className="text-xs text-muted">{C.licInst} · {t.acct.org.seats(r.seatsUsed, r.member.seats ?? 1)}</div>}</td>
+        <td className="px-4 py-3 text-xs text-muted">{C.activity(r.quizzes, r.games, r.attempts)}</td>
+        <td className="px-4 py-3 whitespace-nowrap text-xs text-muted">{r.joined ? fmtDateTime(r.joined) : '—'}</td>
+        <td className="px-4 py-3">
+          <div className="flex items-center justify-end gap-1">
+            {isClient && r.email && <button className="btn btn-secondary btn-sm" title={t.camp.one.title} onClick={() => setMail({ email: r.email, name: r.name, lang: String(r.raw.lang ?? ''), tpl: tplFor(r.status, !!r.member?.licenseUntil, r.endsAt) })}><Mail />{t.camp.one.btn}</button>}
+            {!isClient && r.email && <a href={`mailto:${r.email}`} className="btn btn-ghost-dark btn-icon btn-sm" aria-label="Email"><Mail /></a>}
+            {isClient && <button className={`btn btn-sm ${open && mode === 'license' ? 'btn-primary' : 'btn-secondary'}`} onClick={() => show('license')}><Award />{C.license}</button>}
+            {r.type === 'student' && <button className="btn btn-secondary btn-sm" disabled={busy} title={C.convertHint} onClick={async () => { if ((await confirmDialog({ title: `${C.convert}?\n${C.convertHint}` }))) void act(r.uid, () => convertToTrainer(r.uid, r.email, r.name)) }}><Rocket />{C.convert}</button>}
+            {r.type === 'team' && <Link to="/admin/team" className="btn btn-ghost-dark btn-sm" title={C.teamRow}>{C.manageTeam}</Link>}
+            {r.type !== 'team' && <button className="btn btn-ghost-dark btn-sm" aria-expanded={open && mode === 'details'} onClick={() => show('details')}>{C.details}<ChevronDown className={`transition ${open && mode === 'details' ? 'rotate-180' : ''}`} /></button>}
+          </div>
+        </td>
+      </tr>
+      {open && (
+        <tr className="bg-surface/50">
+          <td colSpan={8} className="px-4 py-4">
+            {mode === 'license' && isClient ? <LicensePanel r={r} busy={busy} act={act} /> : (
+              <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2 xl:grid-cols-4">
+                {details.map(([k2, v]) => <div key={k2}><dt className="font-semibold uppercase tracking-wide text-muted">{k2}</dt><dd className="font-medium">{Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '—') : String(v)}</dd></div>)}
+              </dl>
+            )}
+          </td>
+        </tr>
       )}
-    </div>
+    </>
   )
 }
 
@@ -532,7 +519,6 @@ function MailTestButton() {
 }
 
 /** Server vəziyyəti (super admin): baza, disk, ehtiyat nüsxə, kənar nüsxə — monitorinqin son yoxlaması. */
-const PAY_TONE: Record<string, Tone> = { PAID: 'success', REVIEW: 'danger', FAILED: 'neutral', EXPIRED: 'neutral', PENDING: 'warning', CREATED: 'warning' }
 function Payments() {
   const [d, setD] = useState<{ items: PayRow[]; configured?: boolean } | null>(null)
   useEffect(() => { void payList().then(setD).catch(() => setD(null)) }, [])
@@ -540,25 +526,28 @@ function Payments() {
   const Y = t.pricing2.pay
   const paid = d.items.filter((x) => x.status === 'PAID'), review = d.items.filter((x) => x.status === 'REVIEW').length
   const sum = paid.reduce((a, x) => a + x.amount, 0)
-  const months = (n: number) => (n === 1 ? Y.m1 : n === 3 ? Y.m3 : Y.m12)
+  const tone: Record<string, string> = { PAID: 'chip-ok', REVIEW: 'chip-bad', FAILED: 'chip-muted', EXPIRED: 'chip-muted' }
   return (
     <Section icon={CreditCard} title={Y.adminTitle} sub={Y.adminSub} className="mb-4"
       actions={<span className={`chip ${review ? 'chip-bad' : 'chip-ok'}`}>{paid.length} · {sum.toFixed(2)} ₼{review ? ` · ${Y.st.REVIEW}: ${review}` : ''}</span>}>
       {!d.configured && <p className="mb-2 text-sm text-amber-300">{Y.adminOff}</p>}
-      <DataView rows={d.items.slice(0, 200)} getId={(x) => x.id} maxHeight={560}
-        empty={<p className="text-sm text-fg2">{Y.adminEmpty}</p>}
-        cols={[
-          { id: 'at', header: t.games.date, width: 170, filter: false, value: (x) => x.createdAt, render: (x) => <span className="tabular text-fg2">{new Date(x.createdAt).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}</span> },
-          { id: 'email', header: C.cols.contact, minWidth: 200, value: (x) => x.email },
-          { id: 'plan', header: C.license, width: 170, value: (x) => `${t.acct.plans[x.plan].title} · ${months(x.months)}` },
-          { id: 'amount', header: '₼', width: 120, filter: 'number', align: 'right', value: (x) => x.amount, render: (x) => <b className="tabular">{x.amount.toFixed(2)} ₼</b> },
-          { id: 'status', header: C.cols.status, width: 150, value: (x) => Y.st[x.status], render: (x) => <Badge tone={PAY_TONE[x.status] ?? 'warning'}>{Y.st[x.status]}</Badge> },
-        ]}
-        tile={{
-          title: (x) => x.email, subtitle: (x) => new Date(x.createdAt).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' }),
-          badge: (x) => <Badge tone={PAY_TONE[x.status] ?? 'warning'}>{Y.st[x.status]}</Badge>,
-          fields: (x) => [{ label: C.license, value: `${t.acct.plans[x.plan].title} · ${months(x.months)}` }, { label: '₼', value: <b>{x.amount.toFixed(2)} ₼</b> }],
-        }} />
+      {!d.items.length ? <p className="text-sm text-fg2">{Y.adminEmpty}</p> : (
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={Y.adminTitle}>
+          <table className="w-full min-w-[560px] text-sm">
+            <tbody>
+              {d.items.slice(0, 20).map((x) => (
+                <tr key={x.id} className="border-t border-line first:border-0">
+                  <td className="py-2 pr-3 text-fg2">{new Date(x.createdAt).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}</td>
+                  <td className="py-2 pr-3 font-medium">{x.email}</td>
+                  <td className="py-2 pr-3">{t.acct.plans[x.plan].title} · {x.months === 1 ? Y.m1 : x.months === 3 ? Y.m3 : Y.m12}</td>
+                  <td className="py-2 pr-3 text-right font-semibold tabular-nums">{x.amount.toFixed(2)} ₼</td>
+                  <td className="py-2 text-right"><span className={`chip ${tone[x.status] ?? 'chip-warn'}`}>{Y.st[x.status]}</span></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
     </Section>
   )
 }

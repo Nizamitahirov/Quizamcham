@@ -118,8 +118,8 @@ export default function Profile() {
           <nav className="card hidden flex-col gap-1 p-2 lg:flex" role="tablist" aria-orientation="vertical" aria-label={t.profile.title}>
             {TABS.map((x) => (
               <button key={x.value} type="button" role="tab" aria-selected={tab === x.value} onClick={() => setTab(x.value)}
-                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors ${tab === x.value ? 'glossy bg-[var(--primary)] text-[#fff] shadow-[var(--shadow-brand)]' : 'text-fg2 hover:bg-white/[.05] hover:text-fg'}`}>
-                <x.icon className="h-[18px] w-[18px] shrink-0" />{x.label}
+                className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors ${tab === x.value ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
+                <x.icon className={`h-[18px] w-[18px] shrink-0 ${tab === x.value ? 'text-orange-300' : ''}`} />{x.label}
               </button>
             ))}
           </nav>
@@ -129,7 +129,7 @@ export default function Profile() {
           {/* mobil/planşet: üfüqi tablar */}
           <div className="lg:hidden"><Tabs id="profile" value={tab} onChange={setTab} tabs={TABS} /></div>
 
-          <div key={tab} className="animate-fade-in flex flex-col gap-4">
+          <div key={tab} className="fade-up flex flex-col gap-4">
             {tab === 'personal' && (
               <Section icon={UserRound} title={T.personal} sub={t.profile.sub}>
                 <div className="grid gap-4 sm:grid-cols-2">

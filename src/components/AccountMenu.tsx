@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Link, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ChevronDown, Globe, LogOut, Monitor, Moon, Sun, type LucideIcon } from 'lucide-react'
-import { setTheme, useThemePref } from '../lib/theme'
+import { ChevronDown, Globe, LogOut, Moon, Sun, type LucideIcon } from 'lucide-react'
+import { setTheme, useTheme } from '../lib/theme'
 import { currentLang, t } from '../i18n/az'
 import { logout } from '../firebase/auth'
 import { LangList, LANGS } from './LangSwitch'
@@ -119,15 +119,15 @@ export function AccountMenu({ uid, name, email, photo, badge, links, compact = f
   )
 }
 
-/** Rəng rejimi: açıq / tünd / sistem (seçim yadda qalır). */
+/** Rəng rejimi: tünd / açıq (seçim yadda qalır). */
 function ThemeRow() {
-  const theme = useThemePref()
+  const theme = useTheme()
   return (
     <div className="border-t border-line p-1.5">
       <div className="flex items-center gap-2 px-3 py-1.5">
         <span className="flex-1 text-sm font-medium text-fg2">{t.menu.theme}</span>
         <div className="inline-flex rounded-lg border border-line bg-white/[.03] p-0.5" role="radiogroup" aria-label={t.menu.theme}>
-          {([['light', Sun, t.menu.light], ['dark', Moon, t.menu.dark], ['system', Monitor, t.menu.system]] as const).map(([v, Icon, l]) => (
+          {([['dark', Moon, t.menu.dark], ['light', Sun, t.menu.light]] as const).map(([v, Icon, l]) => (
             <button key={v} type="button" role="radio" aria-checked={theme === v} title={l} aria-label={l} onClick={() => setTheme(v)}
               className={`flex h-7 w-8 items-center justify-center rounded-md transition ${theme === v ? 'bg-white/[.1] text-fg shadow-sm' : 'text-muted hover:text-fg'}`}><Icon className="h-4 w-4" /></button>
           ))}

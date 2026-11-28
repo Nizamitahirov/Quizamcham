@@ -1,5 +1,5 @@
 import { ShareMenu } from '../../components/ShareMenu'
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import {
   ArchiveRestore, Archive, ArrowLeft, BookOpen, CalendarClock, CheckCircle2, ClipboardList, Copy, Download, Gamepad2, GraduationCap,
@@ -17,7 +17,6 @@ import { FileDrop, FileList } from '../../components/Files'
 import { AssignmentReview } from './AssignmentReview'
 import { LockedCard, PremiumBadge, useFeature } from '../../components/Premium'
 import { Modal, PageHeader, Spinner } from '../../components/ui'
-import { DataView, type DataCol } from '../../components/data/DataView'
 import { EmptyState, Field, PctBadge, Progress, Segmented, Stat, SwitchRow, Tabs } from '../../components/kit'
 import { confirmDialog, promptDialog, toast } from '../../components/dialogs'
 import { QuizPicker, type PickedQuiz } from '../../components/QuizPicker'
@@ -411,24 +410,33 @@ function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: Cla
   )
   if (!members.length) return <>{<EmptyState icon={Users} title={C.noMembers} text={C.joinHow} action={<button className="btn btn-primary btn-sm" onClick={onQr}><QrCode />{C2.showQr}</button>} />}{removedList}</>
   const remove = async (m: Member) => { if (await confirmDialog({ title: C2.removeTitle(m.name), danger: true, ok: C.remove })) void removeMember(cls.id, m).then(onChange) }
-  const avgOf = (m: Member) => { const mine = results.filter((r) => r.uid === m.uid); return mine.length ? Math.round(mine.reduce((x, r) => x + r.pct, 0) / mine.length) : null }
-  const removeBtn = (m: Member) => <button className="btn btn-ghost-dark btn-icon btn-sm hover:text-red-300" aria-label={`${C.remove}: ${m.name}`} title={C.remove} onClick={(e) => { e.stopPropagation(); void remove(m) }}><UserMinus /></button>
   return (
     <>
-    <DataView rows={members} getId={(m) => m.uid}
-      cols={[
-        { id: 'name', header: C.student, pinned: true, minWidth: 240, value: (m) => `${m.name} ${m.email ?? ''}`, render: (m) => <span className="flex items-center gap-3"><Initials name={m.name} /><span className="min-w-0 leading-tight"><b className="block truncate">{m.name}</b>{m.email && <span className="block truncate text-meta text-muted">{m.email}</span>}</span></span> },
-        { id: 'joined', header: C2.joined, width: 150, filter: false, value: (m) => m.joinedAt?.toMillis() ?? 0, render: (m) => <span className="text-muted">{m.joinedAt ? fmtDate(m.joinedAt.toDate()) : '—'}</span> },
-        { id: 'done', header: C2.completed, width: 140, filter: false, value: (m) => results.filter((r) => r.uid === m.uid).length, render: (m) => <span className="tabular">{results.filter((r) => r.uid === m.uid).length}/{practice}</span> },
-        { id: 'avg', header: C.avg, width: 130, filter: false, value: (m) => avgOf(m) ?? -1, render: (m) => { const a = avgOf(m); return a == null ? <span className="text-muted">—</span> : <PctBadge pct={a} /> } },
-        { id: 'actions', header: '', width: 80, filter: false, sortable: false, render: (m) => removeBtn(m) },
-      ]}
-      tile={{
-        leading: (m) => <Initials name={m.name} />, title: (m) => m.name, subtitle: (m) => m.email,
-        badge: (m) => { const a = avgOf(m); return a == null ? null : <PctBadge pct={a} /> },
-        fields: (m) => [{ label: C2.joined, value: m.joinedAt ? fmtDate(m.joinedAt.toDate()) : '—' }, { label: C2.completed, value: `${results.filter((r) => r.uid === m.uid).length}/${practice}` }],
-        actions: (m) => removeBtn(m),
-      }} />
+    <div className="card overflow-x-auto">
+      <table className="table">
+        <thead><tr><th>{C.student}</th><th>{C2.joined}</th><th>{C2.completed}</th><th>{C.avg}</th><th className="w-12" /></tr></thead>
+        <tbody>
+          {members.map((m) => {
+            const mine = results.filter((r) => r.uid === m.uid)
+            const avg = mine.length ? Math.round(mine.reduce((a, r) => a + r.pct, 0) / mine.length) : null
+            return (
+              <tr key={m.uid}>
+                <td>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fff]" style={{ background: hue(m.name) }}>{initials(m.name)}</span>
+                    <div className="min-w-0"><div className="truncate font-semibold">{m.name}</div>{m.email && <div className="truncate text-xs text-muted">{m.email}</div>}</div>
+                  </div>
+                </td>
+                <td className="whitespace-nowrap text-muted">{m.joinedAt ? fmtDate(m.joinedAt.toDate()) : '—'}</td>
+                <td className="tabular">{mine.length}/{practice}</td>
+                <td>{avg == null ? <span className="text-muted">—</span> : <PctBadge pct={avg} />}</td>
+                <td><button className="btn btn-ghost-dark btn-icon btn-sm hover:text-red-300" aria-label={`${C.remove}: ${m.name}`} title={C.remove} onClick={() => void remove(m)}><UserMinus /></button></td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
     {removedList}
     </>
   )
@@ -452,54 +460,48 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [members, tasks])
   const byKey = useMemo(() => new Map(results.map((r) => [`${r.uid}_${r.taskId}`, r])), [results])
-  const [openM, setOpenM] = useState<Member | null>(null)
   if (!members.length || !cols.length) return <EmptyState icon={Target} title={!members.length ? C.noMembers : C.noTasks} />
   const cell = (m: Member, c: ClassTask) => c.kind === 'assignment' ? (subOf(m.uid, c.id)?.grade ?? '') : c.kind === 'course' ? `${courseProg.get(c.id)?.get(m.uid) ?? 0}/${courseLen.get(c.id) ?? 0}` : byKey.get(`${m.uid}_${c.id}`)?.pct ?? ''
   const excel = () => void import('../../lib/xlsx').then((x) => x.downloadXlsx('jabr-class-results.xlsx', [{ name: C.tabs.results, rows: [[C.student, ...cols.map((c) => c.title)], ...members.map((m) => [m.name, ...cols.map((c) => cell(m, c))])] }]))
   const uids = new Set(members.map((m) => m.uid))
   const colAvg = (c: ClassTask) => { const r = results.filter((x) => x.taskId === c.id && uids.has(x.uid)); return r.length ? Math.round(r.reduce((a, x) => a + x.pct, 0) / r.length) : null }
-  const node = (m: Member, c: ClassTask): ReactNode => {
-    if (c.kind === 'assignment') {
-      const sb = subOf(m.uid, c.id)
-      return sb?.grade != null ? <span className="chip chip-ok tabular">{sb.grade}/{c.points ?? 100}</span> : sb && sb.status !== 'draft' ? <span className={`chip ${sb.late ? 'chip-warn' : 'chip-info'}`}>{A.status[sb.late ? 'late' : 'submitted']}</span> : <span className="text-muted">{C.notDone}</span>
-    }
-    if (c.kind === 'course') { const n = courseProg.get(c.id)?.get(m.uid) ?? 0, total = courseLen.get(c.id) ?? 0; return <span className="tabular">{total ? <span className={n === total ? 'font-semibold text-emerald-300' : 'text-fg2'}>{C.progress(n, total)}</span> : C.notDone}</span> }
-    const r = byKey.get(`${m.uid}_${c.id}`)
-    const late = !r && dueState(c.dueAt) === 'late'
-    const fl = r?.flags ? Object.entries(r.flags).filter(([, v]) => (v ?? 0) > 0) : []
-    return r ? <span className="inline-flex items-center gap-1"><PctBadge pct={r.pct} />{fl.length > 0 && <span className="chip chip-warn px-1.5" title={fl.map(([k, v]) => `${t.integrity.kinds[k] ?? k}: ${v}`).join('\n')}>⚠ {fl.reduce((a, [, v]) => a + (v ?? 0), 0)}</span>}</span> : late ? <span className="chip chip-bad">{C2.status.late}</span> : <span className="text-muted">{C.notDone}</span>
-  }
-  const done = (m: Member, c: ClassTask) => c.kind === 'assignment' ? !!subOf(m.uid, c.id) && subOf(m.uid, c.id)!.status !== 'draft' : c.kind === 'course' ? (courseProg.get(c.id)?.get(m.uid) ?? 0) > 0 : byKey.has(`${m.uid}_${c.id}`)
-  const avgP = (m: Member) => { const p = cols.filter((c) => c.kind === 'practice').map((c) => byKey.get(`${m.uid}_${c.id}`)?.pct).filter((x): x is number => x != null); return p.length ? Math.round(p.reduce((a, b) => a + b, 0) / p.length) : null }
   return (
     <>
       <div className="mb-3 flex justify-end"><ExcelOrLock onClick={excel} /></div>
-      {/* sütun ortalamaları (məşq tapşırıqları) */}
-      {cols.some((c) => c.kind === 'practice' && colAvg(c) != null) && (
-        <div className="mb-3 flex flex-wrap items-center gap-2 text-ui">
-          <span className="text-micro font-semibold uppercase tracking-wide text-muted">{C2.summary}</span>
-          {cols.filter((c) => c.kind === 'practice').map((c) => { const a = colAvg(c); return a == null ? null : <span key={c.id} className="chip chip-muted" title={c.title}><span className="max-w-40 truncate">{c.title}</span> <b className="tabular">{a}%</b></span> })}
-        </div>
-      )}
-      <DataView rows={members} getId={(m) => m.uid} onRowClick={(m) => setOpenM(m)} maxHeight={680}
-        cols={[
-          { id: 'name', header: C.student, pinned: true, minWidth: 200, value: (m) => m.name, render: (m) => <b className="truncate">{m.name}</b> },
-          ...cols.map<DataCol<Member>>((c) => ({ id: c.id, header: c.title, width: 150, filter: false, sortable: c.kind === 'practice',
-            value: c.kind === 'practice' ? (m) => byKey.get(`${m.uid}_${c.id}`)?.pct ?? -1 : undefined, render: (m) => <span className="flex justify-center">{node(m, c)}</span> })),
-          { id: 'avg', header: C.avg, width: 110, filter: false, align: 'right', value: (m) => avgP(m) ?? -1, render: (m) => { const a = avgP(m); return a == null ? <span className="text-muted">{C.notDone}</span> : <b className="tabular">{a}%</b> } },
-        ]}
-        tile={{
-          title: (m) => m.name,
-          badge: (m) => { const a = avgP(m); return a == null ? null : <PctBadge pct={a} /> },
-          fields: (m) => [{ label: C.avg, value: avgP(m) == null ? C.notDone : `${avgP(m)}%` }, { label: C2.completed, value: `${cols.filter((c) => done(m, c)).length}/${cols.length}` }],
-        }} />
-      <Modal open={!!openM} onClose={() => setOpenM(null)} title={openM?.name ?? ''} sub={C.tabs.results}>
-        {openM && (
-          <ul className="flex flex-col divide-y divide-line">
-            {cols.map((c) => <li key={c.id} className="flex items-center justify-between gap-3 py-2.5 text-ui"><span className="min-w-0 truncate">{c.title}</span>{node(openM, c)}</li>)}
-          </ul>
-        )}
-      </Modal>
+      <div className="card overflow-x-auto">
+        <table className="table">
+          <thead>
+            <tr><th className="sticky left-0 z-10">{C.student}</th>{cols.map((c) => <th key={c.id} className="max-w-44 text-center" title={c.title}><span className="line-clamp-2 whitespace-normal">{c.title}</span></th>)}<th className="text-center">{C.avg}</th></tr>
+          </thead>
+          <tbody>
+            {members.map((m) => {
+              const pcts = cols.filter((c) => c.kind === 'practice').map((c) => byKey.get(`${m.uid}_${c.id}`)?.pct).filter((x): x is number => x != null)
+              return (
+                <tr key={m.uid}>
+                  <td className="sticky left-0 z-[1] bg-panel font-semibold">{m.name}</td>
+                  {cols.map((c) => {
+                    if (c.kind === 'assignment') {
+                      const sb = subOf(m.uid, c.id)
+                      return <td key={c.id} className="text-center">{sb?.grade != null ? <span className="chip chip-ok tabular">{sb.grade}/{c.points ?? 100}</span> : sb && sb.status !== 'draft' ? <span className={`chip ${sb.late ? 'chip-warn' : 'chip-info'}`}>{A.status[sb.late ? 'late' : 'submitted']}</span> : <span className="text-muted">{C.notDone}</span>}</td>
+                    }
+                    if (c.kind === 'course') { const n = courseProg.get(c.id)?.get(m.uid) ?? 0, total = courseLen.get(c.id) ?? 0; return <td key={c.id} className="text-center tabular">{total ? <span className={n === total ? 'font-semibold text-emerald-300' : 'text-fg2'}>{C.progress(n, total)}</span> : C.notDone}</td> }
+                    const r = byKey.get(`${m.uid}_${c.id}`)
+                    const late = !r && dueState(c.dueAt) === 'late'
+                    const fl = r?.flags ? Object.entries(r.flags).filter(([, v]) => (v ?? 0) > 0) : []
+                    return <td key={c.id} className="text-center">{r ? <span className="inline-flex items-center gap-1"><PctBadge pct={r.pct} />{fl.length > 0 && <span className="chip chip-warn px-1.5" title={fl.map(([k, v]) => `${t.integrity.kinds[k] ?? k}: ${v}`).join('\n')}>⚠ {fl.reduce((a, [, v]) => a + (v ?? 0), 0)}</span>}</span> : late ? <span className="chip chip-bad">{C2.status.late}</span> : <span className="text-muted">{C.notDone}</span>}</td>
+                  })}
+                  <td className="text-center font-semibold tabular">{pcts.length ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%` : <span className="text-muted">{C.notDone}</span>}</td>
+                </tr>
+              )
+            })}
+            <tr className="bg-white/[.02]">
+              <td className="sticky left-0 z-[1] bg-raised text-xs font-semibold uppercase tracking-wider text-muted">{C2.summary}</td>
+              {cols.map((c) => { const a = colAvg(c); return <td key={c.id} className="text-center font-semibold tabular">{c.kind === 'practice' && a != null ? `${a}%` : '—'}</td> })}
+              <td />
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </>
   )
 }
@@ -507,8 +509,4 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
 function ExcelOrLock({ onClick }: { onClick: () => void }) {
   const ok = useFeature('excel')
   return ok ? <button className="btn btn-secondary btn-sm" onClick={onClick}><Download />Excel</button> : <span className="flex items-center gap-2 text-xs text-muted">Excel <PremiumBadge feature="excel" /></span>
-}
-
-function Initials({ name }: { name: string }) {
-  return <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-bold text-[#fff]" style={{ background: hue(name) }}>{initials(name)}</span>
 }

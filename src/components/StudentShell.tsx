@@ -7,7 +7,6 @@ import { t } from '../i18n/az'
 import { useAccount } from '../lib/account'
 import { Logo } from './Brand'
 import { LangSwitch } from './LangSwitch'
-import { ThemeButton } from './ThemeButton'
 import { AccountMenu, type MenuLink } from './AccountMenu'
 
 /** Daxil olmuş istifadəçi üçün hesab menyusunun keçidləri. */
@@ -53,7 +52,6 @@ export function StudentShell({ children, back, title, width = 'max-w-6xl', actio
           {title && <span className="hidden min-w-0 truncate border-l border-line pl-3 text-sm font-medium text-fg2 sm:block">{title}</span>}
           <div className="ml-auto flex items-center gap-2">
             {actions}
-            <ThemeButton />
             {user && !user.isAnonymous && <NotificationBell load={notices} />}
             {user && !user.isAnonymous
               ? <AccountMenu uid={user.uid} name={name || '—'} email={user.email} photo={profile?.photoURL || user.photoURL} badge={profile ? (profile.type === 'student' ? t.menu.student : t.menu.trainer) : undefined} links={links} />
@@ -61,7 +59,7 @@ export function StudentShell({ children, back, title, width = 'max-w-6xl', actio
           </div>
         </div>
       </header>
-      <main className={`page-in mx-auto flex w-full ${width} flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10`}>{children}</main>
+      <main className={`fade-up mx-auto flex w-full ${width} flex-col gap-8 px-4 py-6 sm:px-6 sm:py-10`}>{children}</main>
     </div>
   )
 }

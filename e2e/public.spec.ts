@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test'
 test('ana səhifə: PIN sahəsi və qoşul düyməsi', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Bilik')
-  const btn = page.locator('form button.btn-primary')
+  const btn = page.locator('form button[type=submit]')
   await expect(btn).toBeDisabled()
   await page.getByLabel('Oyun PIN-i').fill('12ab34')
   await expect(page.getByLabel('Oyun PIN-i')).toHaveValue('1234')
