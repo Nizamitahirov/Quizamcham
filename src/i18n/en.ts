@@ -621,7 +621,7 @@ export const en: Dict = {
     empty: 'Write an answer or attach a file', pts: (p: number) => `${p} points`, back: 'Back to classes', notFound: 'Assignment not found', teacher: 'Teacher', remove: 'Remove',
   },
   mailTest: { btn: 'Test email', ok: (to: string) => `Test email sent to ${to} — check the inbox`, fail: (e: string) => `Not sent: ${e}` },
-  shell: { content: 'Content', teaching: 'Teaching', manage: 'Manage', more: 'More', plan: 'Plan', upgrade: 'Upgrade', menu: 'Menu' },
+  shell: { content: 'Content', teaching: 'Teaching', manage: 'Manage', more: 'More', plan: 'Plan', upgrade: 'Upgrade', menu: 'Menu', collapse: 'Collapse menu', expand: 'Expand menu', search: 'Search', searchPh: 'Search pages or commands…', noResults: 'Nothing found', pages: 'Pages', actions: 'Commands', errText: 'Something went wrong in this section. Try again or go back to the panel.', retry: 'Try again', home: 'Back to panel' },
   dlg: { ok: 'Confirm', cancel: 'Cancel', save: 'Save', delete: 'Delete' },
   premium: { requires: (p: string) => `${p} plan`, locked: (p: string) => `Available on the ${p} plan and above.`, upgrade: 'Upgrade plan', yourPlan: 'Your plan' },
   mod: { unlisted: 'Link only', unlistedHint: 'Not shown in the catalog — opened only via a class, course or link', 
