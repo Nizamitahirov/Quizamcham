@@ -14,6 +14,8 @@ const FIXES: { name: string; sql: string }[] = [
   { name: 'auth: stale anonymous', sql: `delete from auth_users where provider = 'anonymous' and coalesce(last_login_at, created_at) < now() - interval '30 days'` },
   { name: 'auth: expired sessions', sql: `delete from sessions where expires_at < now()` },
   { name: 'auth: old resets', sql: `delete from password_resets where expires_at < now() - interval '1 day'` },
+  // 14 gündən köhnə, açıq qalmış PIN-lər (lobbidə tərk edilmiş oyunlar) sərbəst buraxılır — PIN fondu tükənməsin
+  { name: 'pins: stale active', sql: `update docs set data = jsonb_set(data, '{active}', 'false') where parent = 'pins' and data->>'active' = 'true' and updated_at < now() - interval '14 days'` },
   // yarımçıq qalmış kart ödənişləri (istifadəçi Payriff səhifəsini bağlayıb) — 2 gündən sonra "EXPIRED"; gec bildiriş gəlsə yenə yoxlanılır
   { name: 'payments: expired', sql: `update payments set status = 'EXPIRED' where status in ('CREATED','PENDING') and created_at < now() - interval '2 days'` },
 ]

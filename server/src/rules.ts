@@ -135,7 +135,8 @@ class Ctx {
     const gm = await this.game(gid)
     return f(gm, 'hostUid') === this.uid || (await this.isOwner()) || (g(gm, 'orgId', '') === this.uid && (await this.isOrgOwner()))
   }
-  async isPlayer(gid: string) { return this.signedIn() && this.exists(`games/${gid}/players/${this.uid}`) }
+  /** Oyunun iştirakçısı (host-un çıxardığı — kicked — iştirakçı sayılmır: Q&A, reaksiya, səs verə bilmir). */
+  async isPlayer(gid: string) { if (!this.signedIn()) return false; const p = await this.load(`games/${gid}/players/${this.uid}`); return p !== null && g(p, 'kicked', false) !== true }
   async bannedList(): Promise<J[]> { return (await this.exists('settings/app')) ? (g(await this.get('settings/app'), 'bannedWords', []) as J[]) : [] }
   async nameAllowed(v: J) { return !inList((v as string).toLowerCase(), await this.bannedList()) }
 }
@@ -260,7 +261,13 @@ async function evaluate(c: Ctx): Promise<boolean> {
     // PIN yalnız həmin oyunun hostuna məxsusdur
     if (!(await c.isAdmin())) return false
     if (op === 'create') { const d = nd(); return keysOnly(d, ['gameId', 'active', 'createdAt']) && isStr(f(d, 'gameId')) && (await c.isGameHost(String(f(d, 'gameId')))) }
-    if (op === 'update') { const d = nd(), r = rd(); return f(d, 'gameId') === f(r, 'gameId') && onlyAffected(d, r, ['active']) && (await c.isGameHost(String(f(r, 'gameId')))) }
+    if (op === 'update') {
+      const d = nd(), r = rd()
+      // bitmiş oyunun (active: false) PIN-ini yeni oyun götürə bilər — əks halda PIN-lər tükəndikcə oyun yaratmaq uğursuz olurdu
+      if (g(r, 'active', true) === false && keysOnly(d, ['gameId', 'active', 'createdAt']) && f(d, 'active') === true && isStr(f(d, 'gameId'))
+        && (await c.isGameHost(String(f(d, 'gameId'))))) return true
+      return f(d, 'gameId') === f(r, 'gameId') && onlyAffected(d, r, ['active']) && (await c.isGameHost(String(f(r, 'gameId'))))
+    }
     const gid = String(f(rd(), 'gameId'))
     return (await c.isGameHost(gid)) || (await c.isOwner()) || !(await c.exists(`games/${gid}`))
   }

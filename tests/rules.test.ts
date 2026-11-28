@@ -66,6 +66,29 @@ describe('rollar və sahiblik', () => {
   it('təlimçi özünü sahib edə bilmir', async () => {
     await assertFails(updateDoc(doc(as(TRAINER), 'admins', TRAINER), { role: 'owner' }))
   })
+  it('PIN: bitmiş oyunun PIN-ini yeni oyun götürür; aktiv PIN-i və ya başqasının oyunu üçün yox', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await setDoc(doc(d, 'games', 'gNew'), { hostUid: TRAINER, phase: 'lobby', title: 'Yeni' })
+      await setDoc(doc(d, 'pins', '555001'), { gameId: 'gOld', active: false })
+      await setDoc(doc(d, 'pins', '555002'), { gameId: 'gLive', active: true })
+    })
+    const take = (pin: string, uid = TRAINER) => setDoc(doc(as(uid), 'pins', pin), { gameId: 'gNew', active: true, createdAt: serverTimestamp() })
+    await assertFails(take('555001', TRAINER2)) // başqasının oyunu
+    await assertFails(take('555002'))           // aktiv PIN
+    await assertSucceeds(take('555001'))
+  })
+  it('host-un çıxardığı oyunçu reaksiya / Q&A göndərə bilmir', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const d = ctx.firestore()
+      await setDoc(doc(d, 'games', 'gK'), { hostUid: TRAINER, phase: 'lobby', title: 'K', locked: false, settings: {} })
+      await setDoc(doc(d, 'games', 'gK', 'players', P1), player({ kicked: true }))
+      await setDoc(doc(d, 'games', 'gK', 'players', P2), player())
+    })
+    const react = (u: string) => setDoc(doc(as(u), 'games', 'gK', 'reactions', `${u}_${Math.floor(Date.now() / 2000)}`), { uid: u, emoji: '🔥', createdAt: serverTimestamp() })
+    await assertFails(react(P1))
+    await assertSucceeds(react(P2))
+  })
   it('sahib yeni təlimçi əlavə edə bilir', async () => {
     await assertSucceeds(setDoc(doc(as(OWNER), 'admins', 'new1'), { email: 'n@x.az', role: 'trainer', name: 'N' }))
   })
