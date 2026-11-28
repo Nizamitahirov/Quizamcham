@@ -84,6 +84,8 @@ services:
       BACKUP_S3_REGION: ${BACKUP_S3_REGION:-auto}
       BACKUP_S3_KEY: ${BACKUP_S3_KEY:-}
       BACKUP_S3_SECRET: ${BACKUP_S3_SECRET:-}
+      # kənar nüsxələrin şifrələnməsi (GitHub Secrets → .env); parolu serverdən AYRI yerdə də saxlayın
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
     volumes:
       - ./backup.sh:/backup.sh:ro
       - ../backups:/backups

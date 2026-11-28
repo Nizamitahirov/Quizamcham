@@ -152,7 +152,7 @@ async function caller(req: FastifyRequest) {
   if (!auth || auth.token.firebase?.sign_in_provider === 'anonymous') throw fail('auth/unauthenticated', 401)
   return auth
 }
-const isSuper = async (uid: string) => uid === SUPER || (await loadDoc(`admins/${uid}`))?.role === 'super'
+const isSuper = async (uid: string) => { if (uid === SUPER) return true; const a = await loadDoc(`admins/${uid}`); return a?.role === 'super' && a.disabled !== true }
 const PID = /^[a-f0-9]{24}$/
 
 export function payRoutes(app: FastifyInstance) {

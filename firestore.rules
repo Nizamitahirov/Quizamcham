@@ -77,7 +77,8 @@ service cloud.firestore {
     function game(gameId) { return get(/databases/$(db)/documents/games/$(gameId)).data; }
     function isGameHost(gameId) { return isAdmin() && (game(gameId).hostUid == request.auth.uid || isOwner() || (game(gameId).get('orgId', '') == request.auth.uid && isOrgOwner())); }
     function nameOk(v) { return v is string && v.size() >= 2 && v.size() <= 20; }
-    function isPlayer(gameId) { return signedIn() && exists(/databases/$(db)/documents/games/$(gameId)/players/$(request.auth.uid)); }
+    function isPlayer(gameId) { return signedIn() && exists(/databases/$(db)/documents/games/$(gameId)/players/$(request.auth.uid))
+      && get(/databases/$(db)/documents/games/$(gameId)/players/$(request.auth.uid)).data.get('kicked', false) != true; }
     // Qadağan sözlər (settings/app.bannedWords) — dəqiq uyğunluq; klient daha geniş (hissəvi) yoxlayır
     function bannedList() {
       return exists(/databases/$(db)/documents/settings/app)
@@ -192,8 +193,11 @@ service cloud.firestore {
       // PIN yalnız həmin oyunun hostuna məxsusdur (başqa təlimçi aktiv PIN-i öz oyununa yönləndirə və ya silə bilməz)
       allow create: if isAdmin() && request.resource.data.keys().hasOnly(['gameId', 'active', 'createdAt'])
         && request.resource.data.gameId is string && isGameHost(request.resource.data.gameId);
-      allow update: if isAdmin() && request.resource.data.gameId == resource.data.gameId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']) && isGameHost(resource.data.gameId);
+      allow update: if isAdmin() && ((request.resource.data.gameId == resource.data.gameId
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['active']) && isGameHost(resource.data.gameId))
+        // bitmiş oyunun PIN-ini yeni oyun götürə bilər
+        || (resource.data.get('active', true) == false && request.resource.data.keys().hasOnly(['gameId', 'active', 'createdAt'])
+            && request.resource.data.active == true && request.resource.data.gameId is string && isGameHost(request.resource.data.gameId)));
       allow delete: if isAdmin() && (isGameHost(resource.data.gameId) || isOwner()
         || !exists(/databases/$(db)/documents/games/$(resource.data.gameId)));
     }

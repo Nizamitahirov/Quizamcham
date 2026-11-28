@@ -9,13 +9,23 @@ offsite() {
   # $1 — yerli fayl; S3 açarları yoxdursa heç nə etmir
   [ -n "${BACKUP_S3_ENDPOINT:-}" ] && [ -n "${BACKUP_S3_BUCKET:-}" ] && [ -n "${BACKUP_S3_KEY:-}" ] && [ -n "${BACKUP_S3_SECRET:-}" ] || return 0
   command -v curl >/dev/null 2>&1 || apk add --no-cache curl >/dev/null 2>&1 || { echo "offsite: curl yoxdur"; return 1; }
-  name=$(basename "$1")
+  src="$1"
+  # BACKUP_PASSPHRASE varsa kənara yalnız şifrələnmiş nüsxə gedir (AES-256, PBKDF2). Bərpa:
+  #   openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -pass env:BACKUP_PASSPHRASE -in X.enc -out X
+  if [ -n "${BACKUP_PASSPHRASE:-}" ]; then
+    command -v openssl >/dev/null 2>&1 || apk add --no-cache openssl >/dev/null 2>&1 || { echo "offsite: openssl yoxdur"; return 1; }
+    src="$1.enc"
+    openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -pass env:BACKUP_PASSPHRASE -in "$1" -out "$src" || { rm -f "$src"; echo "offsite: şifrələmə alınmadı"; return 1; }
+  fi
+  name=$(basename "$src")
   url="${BACKUP_S3_ENDPOINT%/}/${BACKUP_S3_BUCKET}/$(date -u +%Y)/${name}"
   if curl -fsS --retry 3 --retry-delay 20 --max-time 1800 \
       --aws-sigv4 "aws:amz:${BACKUP_S3_REGION:-auto}:s3" --user "${BACKUP_S3_KEY}:${BACKUP_S3_SECRET}" \
-      -H "x-amz-content-sha256: UNSIGNED-PAYLOAD" -T "$1" "$url" >/dev/null; then
+      -H "x-amz-content-sha256: UNSIGNED-PAYLOAD" -T "$src" "$url" >/dev/null; then
+    [ "$src" = "$1" ] || rm -f "$src"
     echo "offsite ok: $name"; return 0
   fi
+  [ "$src" = "$1" ] || rm -f "$src"
   echo "offsite FAILED: $name"; return 1
 }
 
@@ -30,7 +40,8 @@ while true; do
       mv "$f.part" "$f"; echo "backup ok: $f"
       if offsite "$f"; then off=ok; else off=failed; fi
       [ -n "${BACKUP_S3_BUCKET:-}" ] || off=off
-      status "time=$(date -u +%s) file=$(basename "$f") size=$(wc -c < "$f") offsite=$off"
+      enc=no; [ -n "${BACKUP_PASSPHRASE:-}" ] && enc=yes
+      status "time=$(date -u +%s) file=$(basename "$f") size=$(wc -c < "$f") offsite=$off encrypted=$enc"
     else
       rm -f "$f.part"; echo "backup FAILED"
       status "time=$(date -u +%s) file= size=0 offsite=failed error=pg_dump"

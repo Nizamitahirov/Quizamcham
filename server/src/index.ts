@@ -21,7 +21,8 @@ import { fileRoutes, migrateFiles } from './files.js'
 import { clearAll, commit, DbError, getDoc, migrate, pool, runQuery, type Query, type Write } from './store.js'
 
 const PORT = Number(process.env.PORT ?? 3000)
-const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' }, trustProxy: true, bodyLimit: 4 * 1024 * 1024 })
+// yalnız daxili şəbəkədəki proksi (Caddy) etibarlıdır — X-Forwarded-For başlığını kənardan saxtalaşdırıb IP limitlərini aşmaq olmasın
+const app = Fastify({ logger: { level: process.env.LOG_LEVEL ?? 'info' }, trustProxy: 'loopback,linklocal,uniquelocal', bodyLimit: 4 * 1024 * 1024 })
 const startedAt = new Date()
 
 const STATUS: Record<string, number> = { 'permission-denied': 403, 'not-found': 404, 'invalid-argument': 400, 'failed-precondition': 412, unauthenticated: 401 }

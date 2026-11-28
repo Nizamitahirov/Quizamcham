@@ -156,7 +156,9 @@ export function authRoutes(app: FastifyInstance) {
     return issueSession(r.rows[0])
   })
 
-  app.post<{ Body: { email: string; password: string } }>('/api/auth/signin', { preHandler: [limit('signin-ip', 60, 600_000), limit('signin', 10, 600_000, (r) => `${r.ip}:${String((r.body as { email?: string } | undefined)?.email ?? '').toLowerCase()}`)] }, async (req) => {
+  app.post<{ Body: { email: string; password: string } }>('/api/auth/signin', { preHandler: [limit('signin-ip', 60, 600_000), limit('signin', 10, 600_000, (r) => `${r.ip}:${String((r.body as { email?: string } | undefined)?.email ?? '').toLowerCase()}`),
+    // bir hesaba çox IP-dən şifrə yoxlaması (paylanmış brute-force) — IP-dən asılı olmayaraq saatda 30 cəhd
+    limit('signin-acct', 30, 3_600_000, (r) => String((r.body as { email?: string } | undefined)?.email ?? '').trim().toLowerCase())] }, async (req) => {
     const email = String(req.body?.email ?? '').trim().toLowerCase()
     const r = await pool.query<UserRow>('select * from auth_users where email = $1 and password_hash is not null', [email])
     const u = r.rows[0]
@@ -220,7 +222,9 @@ export function authRoutes(app: FastifyInstance) {
   })
 
   // Şifrə sıfırlama: link e-poçtla göndərilir (göndərmə mailer.ts-dən; hələlik jurnal)
-  app.post<{ Body: { email: string; lang?: string } }>('/api/auth/reset/request', { preHandler: limit('reset', 5, 600_000, (r) => `${r.ip}:${String((r.body as { email?: string } | undefined)?.email ?? '').toLowerCase()}`) }, async (req) => {
+  app.post<{ Body: { email: string; lang?: string } }>('/api/auth/reset/request', { preHandler: [limit('reset', 5, 600_000, (r) => `${r.ip}:${String((r.body as { email?: string } | undefined)?.email ?? '').toLowerCase()}`),
+    // bir ünvana çox IP-dən məktub yağdırılmasın
+    limit('reset-acct', 6, 3_600_000, (r) => String((r.body as { email?: string } | undefined)?.email ?? '').trim().toLowerCase())] }, async (req) => {
     const email = String(req.body?.email ?? '').trim().toLowerCase()
     const r = await pool.query<UserRow>('select * from auth_users where email = $1 and password_hash is not null', [email])
     if (r.rows[0]) {
@@ -252,7 +256,7 @@ export function authRoutes(app: FastifyInstance) {
     const { loadDoc } = await import('./store.js')
     const { SUPER } = await import('./rules.js')
     const me = await loadDoc(`admins/${auth.uid}`)
-    if (auth.uid !== SUPER && me?.role !== 'super') throw Object.assign(new Error('permission-denied'), { statusCode: 403, code: 'permission-denied' })
+    if (auth.uid !== SUPER && (me?.role !== 'super' || me.disabled === true)) throw Object.assign(new Error('permission-denied'), { statusCode: 403, code: 'permission-denied' })
     const r = await pool.query<{ email: string | null }>('select email from auth_users where uid = $1', [auth.uid])
     const to = r.rows[0]?.email
     if (!to) throw err('auth/invalid-email')

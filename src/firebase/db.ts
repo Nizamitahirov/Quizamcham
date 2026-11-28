@@ -106,7 +106,7 @@ export async function createQuiz(ownerUid: string, partial: Partial<Quiz> = {}, 
   const defaults = (await loadProfile(ownerUid))?.defaults ?? {}
   const quiz = normalizeQuiz({ ...partial, settings: { ...withDefaults(defaults as Quiz['settings']), ...(partial.settings ?? {}) } as Quiz['settings'], id: ref.id, ownerUid })
   const batch = writeBatch(db)
-  batch.set(ref, { ...quizMeta(quiz, questions), ...(orgId ? { orgId } : {}), createdAt: serverTimestamp() })
+  batch.set(ref, { ...quizMeta(quiz, questions), ...(orgId ? { orgId } : {}), ...(partial.folder ? { folder: normFolder(partial.folder) } : {}), createdAt: serverTimestamp() })
   questions.forEach((q) => batch.set(doc(db, 'quizzes', ref.id, 'questions', q.id), cleanQuestion(q)))
   await batch.commit()
   return ref.id

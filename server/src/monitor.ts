@@ -38,6 +38,7 @@ async function backup(): Promise<Check[]> {
   if (kv.offsite === 'failed') out.push({ id: 'offsite', ok: false, level: 'warn', text: 'Kənar saxlanca göndərmə alınmadı (S3 açarlarını yoxlayın)' })
   else if (kv.offsite === 'off') out.push({ id: 'offsite', ok: false, level: 'warn', text: 'Kənar ehtiyat nüsxə qurulmayıb — nüsxələr yalnız bu serverdədir' })
   else if (kv.offsite === 'ok') out.push({ id: 'offsite', ok: true, level: 'ok', text: 'Kənar nüsxə: göndərilib' })
+  if (kv.offsite === 'ok' && kv.encrypted === 'no') out.push({ id: 'offsite-enc', ok: false, level: 'warn', text: 'Kənar nüsxə şifrələnmir — GitHub Secrets-ə BACKUP_PASSPHRASE əlavə edin' })
   return out
 }
 
@@ -86,7 +87,7 @@ export function monitorRoutes(app: FastifyInstance) {
   app.get('/api/monitor', async (req) => {
     const { auth } = await authFrom(bearer(req), testHeader(req))
     const me = auth ? await loadDoc(`admins/${auth.uid}`) : null
-    if (!auth || (auth.uid !== SUPER && me?.role !== 'super')) throw Object.assign(new Error('permission-denied'), { statusCode: 403, code: 'permission-denied' })
+    if (!auth || (auth.uid !== SUPER && (me?.role !== 'super' || me.disabled === true))) throw Object.assign(new Error('permission-denied'), { statusCode: 403, code: 'permission-denied' })
     return { checks: await runChecks(), at: Date.now() }
   })
 }
