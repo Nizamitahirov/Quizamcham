@@ -763,7 +763,7 @@ export const az = {
     shuffle: 'Qarışdır', progress: (a: number, b: number) => `${a} / ${b} bilirəm`, keys: 'Boşluq — çevir · → bilirəm · ← təkrarla', swipe: 'Sağa sürüşdür — bilirəm, sola — təkrarla',
     summary: 'Əla iş!', summaryText: (n: number, r: number) => `${n} kartı öyrəndiniz${r ? `, ${r} kartı bir neçə dəfə təkrarladınız` : ''}.`, practice: 'İndi testi keç', reset: 'Sıfırla',
   },
-  menu: { theme: 'Görünüş', dark: 'Tünd', light: 'Açıq', account: 'Hesab menyusu', avatar: 'Avatarımı dizayn et', panel: 'Təlimçi paneli', learn: 'Öyrənmə portalı', language: 'Dil', profile: 'Profil', student: 'Tələbə', trainer: 'Təlimçi' },
+  menu: { theme: 'Görünüş', dark: 'Tünd', light: 'Açıq', system: 'Sistem', account: 'Hesab menyusu', avatar: 'Avatarımı dizayn et', panel: 'Təlimçi paneli', learn: 'Öyrənmə portalı', language: 'Dil', profile: 'Profil', student: 'Tələbə', trainer: 'Təlimçi' },
   photo: { upload: 'Şəkil yüklə', change: 'Şəkli dəyiş', remove: 'Sil', hint: 'PNG, JPG və ya WebP. Şəkil kvadrat kəsilir.', saved: 'Profil şəkli yeniləndi', removed: 'Profil şəkli silindi',
     errors: { type: 'Bu fayl şəkil deyil (PNG, JPG, WebP)', 'too-large': 'Şəkil çox böyükdür', failed: 'Şəkli yükləmək alınmadı' } as Record<string, string> },
   brand: { title: 'Şirkət brendi', sub: 'Oyun ekranlarında öz loqonuz və rənginiz', on: 'Brendi göstər', onDesc: 'Aparıcı ekranında və oyunçuların telefonunda Jabr loqosunun yerində sizin loqonuz və rənginiz görünür. Yeni başlanan oyunlara tətbiq olunur.',

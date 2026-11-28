@@ -496,7 +496,7 @@ export const en: Dict = {
     shuffle: 'Shuffle', progress: (a: number, b: number) => `${a} / ${b} known`, keys: 'Space — flip · → know · ← again', swipe: 'Swipe right — know, left — again',
     summary: 'Great work!', summaryText: (n: number, r: number) => `You learned ${n} cards${r ? ` and repeated ${r} of them` : ''}.`, practice: 'Take the quiz now', reset: 'Reset',
   },
-  menu: { theme: 'Appearance', dark: 'Dark', light: 'Light', account: 'Account menu', avatar: 'Design my avatar', panel: 'Trainer panel', learn: 'Learning portal', language: 'Language', profile: 'Profile', student: 'Student', trainer: 'Trainer' },
+  menu: { theme: 'Appearance', dark: 'Dark', light: 'Light', system: 'System', account: 'Account menu', avatar: 'Design my avatar', panel: 'Trainer panel', learn: 'Learning portal', language: 'Language', profile: 'Profile', student: 'Student', trainer: 'Trainer' },
   photo: { upload: 'Upload photo', change: 'Change photo', remove: 'Remove', hint: 'PNG, JPG or WebP. The photo is cropped to a square.', saved: 'Profile photo updated', removed: 'Profile photo removed',
     errors: { type: 'This file is not an image (PNG, JPG, WebP)', 'too-large': 'The image is too large', failed: 'Could not upload the photo' } as Record<string, string> },
   brand: { title: 'Company branding', sub: 'Your logo and colour on the game screens', on: 'Show branding', onDesc: 'Your logo and colour replace the Jabr logo on the host screen and on players\' phones. Applies to newly started games.',

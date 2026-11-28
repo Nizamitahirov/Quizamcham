@@ -1,5 +1,10 @@
-// İlk rəsmdən əvvəl rəng rejimi (CSP: inline skript qadağandır — ayrıca fayl). Standart — tünd.
-try { if (localStorage.getItem('jabr.theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) { /* noop */ }
+// İlk rəsmdən əvvəl rəng rejimi (CSP: inline skript qadağandır — ayrıca fayl). Standart — açıq; "system" — ƏS seçimi.
+try {
+  var p = localStorage.getItem('jabr.theme')
+  var dark = p === 'dark' || (p === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  document.documentElement.style.colorScheme = dark ? 'dark' : 'light'
+} catch (e) { document.documentElement.dataset.theme = 'light' }
 
 // Oyunçu əlçatanlığı (src/lib/a11y.ts ilə eyni açar): şrift, böyük mətn, kontrast — ilk rəsmdən əvvəl
 try {
