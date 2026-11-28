@@ -58,7 +58,7 @@ export async function loadClass(cid: string): Promise<ClassRow | null> {
 export const renameClass = (cid: string, name: string) => updateDoc(doc(db, 'classes', cid), { name: name.trim().slice(0, 80) })
 export const archiveClass = (cid: string, archived: boolean) => updateDoc(doc(db, 'classes', cid), { archived })
 export async function deleteClass(c: ClassRow) {
-  for (const sub of ['tasks', 'results', 'submissions', 'members'] as const) {
+  for (const sub of ['tasks', 'results', 'submissions', 'banned', 'members'] as const) {
     const s = await getDocs(collection(db, 'classes', c.id, sub)).catch(() => null)
     for (const d of s?.docs ?? []) await deleteDoc(d.ref).catch(() => {})
   }
@@ -69,7 +69,17 @@ export async function listMembers(cid: string): Promise<Member[]> {
   const s = await getDocs(collection(db, 'classes', cid, 'members'))
   return s.docs.map((d) => d.data() as Member).sort((a, b) => a.name.localeCompare(b.name))
 }
-export const removeMember = (cid: string, memberUid: string) => deleteDoc(doc(db, 'classes', cid, 'members', memberUid))
+/** Tələbəni sinifdən çıxarır; eyni kodla yenidən qoşula bilməsin deyə "banned" qeydi yazılır (müəllim icazə verə bilər). */
+export async function removeMember(cid: string, m: Pick<Member, 'uid' | 'name'> & { email?: string }) {
+  await setDoc(doc(db, 'classes', cid, 'banned', m.uid), { at: serverTimestamp(), name: (m.name ?? '').slice(0, 80), email: (m.email ?? '').slice(0, 120) })
+  await deleteDoc(doc(db, 'classes', cid, 'members', m.uid))
+}
+export interface BannedMember { uid: string; name: string; email: string }
+export async function listBanned(cid: string): Promise<BannedMember[]> {
+  const s = await getDocs(collection(db, 'classes', cid, 'banned')).catch(() => null)
+  return s?.docs.map((d) => ({ uid: d.id, name: String(d.get('name') ?? ''), email: String(d.get('email') ?? '') })) ?? []
+}
+export const allowBack = (cid: string, memberUid: string) => deleteDoc(doc(db, 'classes', cid, 'banned', memberUid))
 export async function listTasks(cid: string): Promise<ClassTask[]> {
   const s = await getDocs(collection(db, 'classes', cid, 'tasks'))
   return s.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<ClassTask, 'id'>) })).sort((a, b) => (b.createdAt?.toMillis() ?? 0) - (a.createdAt?.toMillis() ?? 0))
@@ -247,8 +257,17 @@ export async function mySubmission(cid: string, tid: string): Promise<Submission
   return s?.exists() ? ({ id: s.id, ...(s.data() as Omit<Submission, 'id'>) }) : null
 }
 /** Tələbə: qaralama və ya təhvil (status 'submitted' — vaxt və gecikmə serverdə yoxlanılır). */
+/** Serverin vaxtı (HTTP "Date" başlığı) — telefon saatı səhv olsa da son tarix düzgün hesablanır. */
+async function serverClock(): Promise<number> {
+  if (import.meta.env.VITE_BACKEND !== 'jabr') return Date.now()
+  const t0 = Date.now()
+  const r = await fetch('/api/health', { method: 'GET', cache: 'no-store' }).catch(() => null)
+  const d = r?.headers.get('date')
+  const server = d ? Date.parse(d) : NaN
+  return Number.isFinite(server) ? server + (Date.now() - t0) / 2 : Date.now()
+}
 export async function saveSubmission(cid: string, task: ClassTask, name: string, data: { text: string; files: FileRef[] }, status: 'draft' | 'submitted') {
-  const late = !!task.dueAt && Date.now() > task.dueAt.toMillis()
+  const late = !!task.dueAt && (await serverClock()) > task.dueAt.toMillis()
   // qaytarılmış iş yenilənirsə köhnə qiymət silinir — müəllim yeni variantı yenidən qiymətləndirir
   const prev = await getDoc(subRef(cid, uid(), task.id)).catch(() => null)
   const reopen = prev?.get('status') === 'returned'

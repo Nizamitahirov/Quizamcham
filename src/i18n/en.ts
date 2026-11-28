@@ -464,7 +464,7 @@ export const en: Dict = {
     stats: { students: 'Students', tasks: 'Tasks', completion: 'Completion', avg: 'Average score' },
     done: (a: number, b: number) => `${a}/${b} completed`, overdue: 'Overdue', dueSoon: 'Due soon', noDue: 'No due date',
     editTask: 'Edit task', delTask: 'Delete this task?', delTaskBody: 'It will disappear from students\' lists.',
-    delClassBody: 'The class, all tasks and results will be deleted permanently.', removeTitle: (n: string) => `Remove ${n} from the class?`,
+    delClassBody: 'The class, all tasks and results will be deleted permanently.', removedList: 'Removed', removedHint: 'These students cannot rejoin with the class code.', allowBack: 'Allow to rejoin', removeTitle: (n: string) => `Remove ${n} from the class?`,
     source: { mine: 'My quizzes', catalog: 'Catalog' }, search: 'Search…', private: 'Private', published: 'Published', nothing: 'Nothing found',
     willPublish: 'Private quizzes open for students in "link only" mode — they will not appear in the public catalog.',
     modFail: 'The quiz did not pass the automatic check — open "Publish" in the editor to see why', noScored: 'The quiz has no scored questions',

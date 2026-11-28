@@ -24,14 +24,23 @@ const millis = (v: J | undefined) => (v && typeof v === 'object' && !Array.isArr
 const str = (v: unknown, max = 2000) => String(v ?? '').slice(0, max)
 
 // ---------- abunəlikdən çıxma tokeni (uid + HMAC) ----------
-const key = () => createHmac('sha256', 'jabr-unsubscribe').update(process.env.MAIL_SECRET ?? process.env.BREVO_API_KEY ?? 'dev').digest()
-const sig = (uid: string) => createHmac('sha256', key()).update(uid).digest('base64url').slice(0, 32)
+/**
+ * İmza açarları: MAIL_SECRET (deploy zamanı təsadüfi yaradılır) — imzalamaq üçün; köhnə məktublardakı linklər üçün BREVO_API_KEY-dən törənən açar da qəbul edilir.
+ * Heç biri yoxdursa sabit açar YALNIZ test/inkişaf mühitində işlənir (repo açıqdır — istehsalda token saxtalaşdırıla bilərdi).
+ */
+const keys = () => {
+  const src = [process.env.MAIL_SECRET, process.env.BREVO_API_KEY].filter((x): x is string => !!x)
+  if (!src.length && (process.env.ALLOW_TEST_AUTH === '1' || process.env.NODE_ENV !== 'production')) src.push('dev')
+  return src.map((x) => createHmac('sha256', 'jabr-unsubscribe').update(x).digest())
+}
+const sigWith = (k: Buffer, uid: string) => createHmac('sha256', k).update(uid).digest('base64url').slice(0, 32)
+const sig = (uid: string) => { const k = keys()[0]; if (!k) throw new Error('MAIL_SECRET missing'); return sigWith(k, uid) }
 export const unsubToken = (uid: string) => `${uid}.${sig(uid)}`
 export function verifyUnsub(token: string): string | null {
   const i = token.lastIndexOf('.')
-  if (i < 1) return null
-  const uid = token.slice(0, i), a = Buffer.from(token.slice(i + 1)), b = Buffer.from(sig(uid))
-  return a.length === b.length && timingSafeEqual(a, b) ? uid : null
+  if (i <= 0) return null
+  const uid = token.slice(0, i), a = Buffer.from(token.slice(i + 1))
+  return keys().some((k) => { const b = Buffer.from(sigWith(k, uid)); return a.length === b.length && timingSafeEqual(a, b) }) ? uid : null
 }
 const unsubUrl = (uid: string) => `${base() || 'https://jabr.az'}/api/mail/unsubscribe?t=${encodeURIComponent(unsubToken(uid))}`
 

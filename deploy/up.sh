@@ -7,6 +7,12 @@ if [ ! -f .env ]; then
   echo "POSTGRES_PASSWORD=$(head -c 32 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 40)" > .env
   echo "==> .env yaradıldı (yalnız serverdə saxlanılır)"
 fi
+# e-poçt linklərinin (abunəlikdən çıxma) imza açarı — bir dəfə yaradılır, sonra dəyişmir
+if ! grep -q '^MAIL_SECRET=' .env; then
+  umask 077
+  echo "MAIL_SECRET=$(head -c 48 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | head -c 48)" >> .env
+  echo "==> MAIL_SECRET yaradıldı"
+fi
 # sayt ünvanı (GitHub Actions ötürür): .env-də yenilənir
 if [ -n "${SITE_HOST:-}" ]; then
   first=$(echo "$SITE_HOST" | cut -d, -f1 | tr -d ' ')

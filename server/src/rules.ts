@@ -425,9 +425,15 @@ async function evaluate(c: Ctx): Promise<boolean> {
         return c.registered() && uid === c.uid && keysOnly(d, ['uid', 'name', 'email', 'code', 'joinedAt'])
           && f(d, 'uid') === uid && str(f(d, 'name'), 80) && str(g(d, 'email', ''), 120)
           && eq(f(d, 'code'), f(cls, 'code')) && g(cls, 'archived', false) === false && isReq(f(d, 'joinedAt'), now)
+          && !(await c.exists(`classes/${cid}/banned/${uid}`)) // müəllimin çıxardığı tələbə eyni kodla qayıda bilmir
       }
       if (op === 'update') return false
       return (await classOwner(cid)) || (c.registered() && c.uid === uid)
+    }
+    // çıxarılmış tələbələr: yalnız müəllim yazır/oxuyur (yenidən qoşulmağa icazə vermək üçün silir)
+    if (path.length === 4 && sub === 'banned') {
+      if (op === 'create' || op === 'update') return (await classOwner(cid)) && keysOnly(nd(), ['at', 'name', 'email']) && isReq(f(nd(), 'at'), now) && str(g(nd(), 'name', ''), 80) && str(g(nd(), 'email', ''), 120)
+      return classOwner(cid)
     }
     if (path.length === 4 && sub === 'tasks') {
       if (read) return (await classOwner(cid)) || (await classMember(cid))
@@ -458,6 +464,7 @@ async function evaluate(c: Ctx): Promise<boolean> {
           && str(g(d, 'feedback', ''), 5000)
       }
       if (!(await classMember(cid)) || f(d, 'uid') !== c.uid || !str(f(d, 'name'), 80)) return false
+      if (g(await c.get(`classes/${cid}`), 'archived', false) === true) return false // arxivlənmiş sinif — yalnız oxumaq
       const files = g(d, 'files', [])
       if (!str(g(d, 'text', ''), 20000) || !isList(files) || files.length > 10 || !files.every((a) => fileRefOk(a))) return false
       if (!inList(f(d, 'status'), ['draft', 'submitted'])) return false
@@ -470,7 +477,9 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const late = isTs(due) && now > due.__t
       if (f(d, 'status') === 'submitted') {
         if (late && g(task, 'allowLate', true) === false) return false
-        if (g(d, 'late', false) !== late || !isReq(f(d, 'submittedAt'), now)) return false
+        // son tarixə ±2 dəqiqə yaxın: telefon saatı bir az fərqli ola bilər — "late" bayrağının hər iki dəyəri qəbul olunur
+        const nearDue = isTs(due) && Math.abs(now - due.__t) <= 120_000
+        if ((!nearDue && g(d, 'late', false) !== late) || typeof g(d, 'late', false) !== 'boolean' || !isReq(f(d, 'submittedAt'), now)) return false
       }
       return isReq(f(d, 'updatedAt'), now)
     }
@@ -527,8 +536,12 @@ async function evaluate(c: Ctx): Promise<boolean> {
       return c.registered() && id === `${c.uid}_${f(d, 'gameId')}`
         && keysOnly(d, ['uid', 'gameId', 'title', 'rank', 'total', 'score', 'correct', 'questions', 'at'])
         && f(d, 'uid') === c.uid && isReq(f(d, 'at'), now) && str(f(d, 'title'), 120)
-        && isInt(f(d, 'score')) && isInt(f(d, 'rank'))
-        && c.exists(`games/${f(d, 'gameId')}/players/${c.uid}`)
+        && isInt(f(d, 'score')) && isInt(f(d, 'rank')) && (f(d, 'rank') as number) >= 1
+        && (await c.exists(`games/${f(d, 'gameId')}/players/${c.uid}`))
+        // nəticə oyundakı həqiqi xalla eyni olmalıdır (nişanlar və tarixçə saxtalaşdırılmasın)
+        && eq(f(d, 'score'), g(await c.get(`games/${f(d, 'gameId')}/players/${c.uid}`), 'score', -1))
+        && eq(f(d, 'correct'), g(await c.get(`games/${f(d, 'gameId')}/players/${c.uid}`), 'correctCount', -1))
+        && (f(d, 'rank') as number) <= (f(d, 'total') as number)
     }
     if (op === 'delete') return c.registered() && f(rd(), 'uid') === c.uid
     return false
@@ -690,6 +703,8 @@ async function evaluate(c: Ctx): Promise<boolean> {
           && keysOnly(d, ['uid', 'name', 'text', 'createdAt', 'votes', 'answered', 'hidden'])
           && f(d, 'uid') === c.uid && isStr(f(d, 'text')) && size(f(d, 'text')) >= 3 && size(f(d, 'text')) <= 200
           && isStr(f(d, 'name')) && size(f(d, 'name')) <= 40 && isReq(f(d, 'createdAt'), now)
+          // ad oyunçunun öz adıdır (başqasının adı ilə sual göndərmək olmur)
+          && (await ok(async () => { const p = await c.get(`games/${gid}/players/${c.uid}`); return f(d, 'name') === `${f(p, 'firstName')} ${String(f(p, 'lastName')).slice(0, 1)}.` }))
           && size(f(d, 'votes')) === 0 && f(d, 'answered') === false && f(d, 'hidden') === false
           && f(await game(), 'phase') !== 'finished'
       }
