@@ -1,17 +1,20 @@
-import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
+import { Link, NavLink, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Ban, Crown, Megaphone, Menu, BarChart3, BookOpen, Building2, Gauge, GraduationCap, Sparkles, History, LayoutDashboard, ListChecks, LogOut, Music2, ScrollText, Settings, UserRound, Users } from 'lucide-react'
+import { Ban, ChevronsLeft, ChevronsRight, Crown, Megaphone, Menu, Plus, Search, BarChart3, BookOpen, Building2, Gauge, GraduationCap, Sparkles, History, LayoutDashboard, ListChecks, LogOut, Music2, ScrollText, Settings, UserRound, Users } from 'lucide-react'
 import { ForcePasswordChange } from '../../components/ForcePasswordChange'
 import type { PermKey } from '../../lib/roles'
 import { useCallback, useEffect, useState } from 'react'
 import { NotificationBell } from '../../components/NotificationBell'
 import { trainerNotices } from '../../lib/notifications'
-import { loadProfile } from '../../firebase/db'
+import { createQuiz, loadProfile } from '../../firebase/db'
 import type { TrainerProfile } from '../../types'
 import { logout, useAdmin, type AdminState } from '../../firebase/auth'
 import { LOCALE, t } from '../../i18n/az'
 import { Spinner } from '../../components/ui'
-import { Logo } from '../../components/Brand'
+import { Logo, LogoMark } from '../../components/Brand'
+import { CommandPalette, useCommandHotkey, type Command } from '../../components/CommandPalette'
+import { setTheme } from '../../lib/theme'
+import { THEMES, ThemeButton } from '../../components/ThemeButton'
 import { AccountMenu, type MenuLink } from '../../components/AccountMenu'
 
 type NavItem = { to: string; end?: boolean; icon: typeof Settings; label: string; perm?: PermKey }
@@ -47,18 +50,33 @@ function useNav(admin: AdminState) {
   return GROUPS.map((g, i) => ({ ...g, items: [...g.items, ...(i === 2 ? extra : [])].filter(ok) }))
 }
 
-function NavItemLink({ n, onClick }: { n: NavItem; onClick?: () => void }) {
+function NavItemLink({ n, onClick, collapsed }: { n: NavItem; onClick?: () => void; collapsed?: boolean }) {
   return (
-    <NavLink end={n.end} to={n.to} onClick={onClick}
-      className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition ${isActive ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
+    <NavLink end={n.end} to={n.to} onClick={onClick} title={collapsed ? n.label : undefined} aria-label={collapsed ? n.label : undefined}
+      className={({ isActive }) => `group relative flex min-h-[40px] items-center gap-3 rounded-xl py-2 text-[13.5px] font-medium transition-colors ${collapsed ? 'justify-center px-0' : 'px-3'} ${isActive ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
       {({ isActive }) => (
         <>
-          {isActive && <motion.span layoutId="nav-active" className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full" style={{ background: 'var(--grad)' }} />}
-          <n.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-orange-300' : ''}`} />{n.label}
+          {isActive && <motion.span layoutId="nav-active" className={`absolute top-1.5 bottom-1.5 w-[3px] rounded-r-full ${collapsed ? '-left-2' : '-left-3'}`} style={{ background: 'var(--brand-bar)' }} />}
+          <n.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-brand' : ''}`} />{!collapsed && <span className="truncate">{n.label}</span>}
         </>
       )}
     </NavLink>
   )
+}
+
+/** Masaüstü yan panelin yığılma vəziyyəti (260 ↔ 76px) — bu cihazda yadda qalır. */
+function useCollapsed(): [boolean, () => void] {
+  const [v, setV] = useState(() => { try { return localStorage.getItem('jabr.sidebar') === '1' } catch { return false } })
+  const toggle = () => setV((x) => { try { localStorage.setItem('jabr.sidebar', x ? '0' : '1') } catch { /* gizli rejim */ } return !x })
+  return [v, toggle]
+}
+
+function useCommands(groups: { items: NavItem[] }[], newQuiz: () => void): Command[] {
+  return [
+    ...groups.flatMap((g) => g.items).map((n): Command => ({ id: n.to, label: n.label, group: 'pages', icon: n.icon, to: n.to })),
+    { id: 'new-quiz', label: t.admin.newQuiz, group: 'actions', icon: Plus, run: newQuiz, keywords: 'quiz yarat create' },
+    ...THEMES.map(([v, icon, l]): Command => ({ id: `theme-${v}`, label: `${t.menu.theme}: ${l}`, group: 'actions', icon, run: () => setTheme(v), keywords: 'theme tema' })),
+  ]
 }
 
 function PlanCard({ admin }: { admin: AdminState }) {
@@ -114,6 +132,10 @@ export default function AdminLayout() {
   useEffect(() => { setSheet(false) }, [loc.pathname])
   const groups = useNav(admin)
   const menu = useAdminMenu(admin, prof)
+  const [collapsed, toggleCollapsed] = useCollapsed()
+  const [palette, setPalette] = useCommandHotkey()
+  const nav = useNavigate()
+  const commands = useCommands(groups, () => { if (uid) void createQuiz(uid, { title: t.admin.untitled }).then((id) => nav(`/admin/quiz/${id}`)) })
   const notices = useCallback(() => trainerNotices(admin), [admin])
   if (admin.loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (admin.disabled) {
@@ -128,32 +150,54 @@ export default function AdminLayout() {
   }
   if (!admin.isAdmin) return <Navigate to="/admin/login" replace />
   const all = groups.flatMap((g) => g.items)
+  const side = collapsed ? 'lg:pl-[76px]' : 'lg:pl-[260px]'
   return (
     <div className="bg-app min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas/90 px-3 py-4 backdrop-blur-xl lg:flex">
-        <div className="flex items-start justify-between px-3 py-2"><Link to="/admin"><Logo size={32} dark sub="Live quiz" /></Link><NotificationBell load={notices} align="left" /></div>
-        <nav className="mt-6 flex flex-1 flex-col gap-5 overflow-y-auto px-3 scrollbar-thin">
+      <aside className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-canvas/90 py-4 backdrop-blur-xl transition-[width] duration-200 lg:flex ${collapsed ? 'w-[76px] px-2' : 'w-[260px] px-3'}`}>
+        <div className={`flex h-10 items-center ${collapsed ? 'justify-center' : 'px-3'}`}>
+          <Link to="/admin" aria-label={t.app.home}>{collapsed ? <LogoMark size={30} /> : <Logo size={32} dark sub="Live quiz" />}</Link>
+        </div>
+        <nav className={`mt-6 flex flex-1 flex-col gap-5 overflow-y-auto scrollbar-thin ${collapsed ? 'px-1' : 'px-3'}`} aria-label={t.shell.menu}>
           {groups.filter((g) => g.items.length).map((g) => (
             <div key={g.label}>
-              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted/70">{g.label}</p>
-              <div className="flex flex-col gap-0.5">{g.items.map((n) => <NavItemLink key={n.to} n={n} />)}</div>
+              {collapsed ? <div className="mx-auto mb-2 h-px w-6 bg-line" aria-hidden /> : <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted">{g.label}</p>}
+              <div className="flex flex-col gap-0.5">{g.items.map((n) => <NavItemLink key={n.to} n={n} collapsed={collapsed} />)}</div>
             </div>
           ))}
         </nav>
-        <div className="px-0 pt-3">
-          <PlanCard admin={admin} />
-          <AccountMenu uid={uid} {...menu} wide placement="up" />
+        <div className="flex flex-col gap-2 pt-3">
+          {!collapsed && <PlanCard admin={admin} />}
+          <button type="button" onClick={toggleCollapsed} aria-label={collapsed ? t.shell.expand : t.shell.collapse} title={collapsed ? t.shell.expand : t.shell.collapse}
+            className={`flex min-h-[40px] items-center gap-3 rounded-xl text-[13px] font-medium text-muted transition-colors hover:bg-white/[.04] hover:text-fg ${collapsed ? 'justify-center' : 'px-3'}`}>
+            {collapsed ? <ChevronsRight className="h-[18px] w-[18px]" /> : <><ChevronsLeft className="h-[18px] w-[18px]" />{t.shell.collapse}</>}
+          </button>
         </div>
       </aside>
 
+      <header className={`sticky top-0 z-20 hidden h-16 items-center gap-3 border-b border-line bg-canvas/80 px-6 backdrop-blur-xl lg:flex ${side}`}>
+        <button type="button" onClick={() => setPalette(true)} className="flex h-10 w-full max-w-sm items-center gap-2.5 rounded-full border border-line bg-panel px-4 text-ui text-muted transition-colors hover:border-line-strong" aria-label={t.shell.search} aria-keyshortcuts="Control+K">
+          <Search className="h-4 w-4" /><span className="flex-1 text-left">{t.shell.searchPh}</span>
+          <kbd className="rounded-md border border-line px-1.5 py-0.5 text-micro font-semibold">{navigator.platform?.startsWith('Mac') ? '⌘' : 'Ctrl'} K</kbd>
+        </button>
+        <div className="ml-auto flex items-center gap-2">
+          <ThemeButton />
+          <NotificationBell load={notices} />
+          <AccountMenu uid={uid} {...menu} />
+        </div>
+      </header>
+      <CommandPalette open={palette} onClose={() => setPalette(false)} commands={commands} />
+
       <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-canvas/85 px-4 py-2.5 backdrop-blur-xl lg:hidden">
         <Link to="/admin"><Logo size={26} dark /></Link>
-        <div className="ml-auto flex items-center gap-2"><NotificationBell load={notices} /><AccountMenu uid={uid} {...menu} compact /></div>
+        <div className="ml-auto flex items-center gap-1.5">
+          <button type="button" className="btn btn-ghost-dark btn-icon" onClick={() => setPalette(true)} aria-label={t.shell.search}><Search className="h-[18px] w-[18px]" /></button>
+          <NotificationBell load={notices} /><AccountMenu uid={uid} {...menu} compact />
+        </div>
       </header>
 
-      <div className="pb-24 lg:pb-0 lg:pl-64">
+      <div className={`pb-24 lg:pb-0 ${side}`}>
         {admin.plan.selfServe && <PlanBanner plan={admin.plan} />}
-        <main className="fade-up" key={loc.pathname.split('/').slice(0, 3).join('/')}><Outlet context={admin} /></main>
+        <main className="page-in" key={loc.pathname.split('/').slice(0, 3).join('/')}><Outlet context={admin} /></main>
         {admin.mustChangePassword && admin.user && <ForcePasswordChange user={admin.user} />}
       </div>
 

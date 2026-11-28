@@ -621,7 +621,7 @@ export const ru: Dict = {app: { name: 'Jabr', tagline: 'Живой интера�
     empty: 'Напишите ответ или прикрепите файл', pts: (p: number) => `${p} баллов`, back: 'К классам', notFound: 'Задание не найдено', teacher: 'Преподаватель', remove: 'Удалить',
   },
   mailTest: { btn: 'Тестовое письмо', ok: (to: string) => `Тестовое письмо отправлено: ${to} — проверьте почту`, fail: (e: string) => `Не отправлено: ${e}` },
-  shell: { content: 'Контент', teaching: 'Обучение', manage: 'Управление', more: 'Ещё', plan: 'План', upgrade: 'Улучшить', menu: 'Меню' },
+  shell: { content: 'Контент', teaching: 'Обучение', manage: 'Управление', more: 'Ещё', plan: 'План', upgrade: 'Улучшить', menu: 'Меню', collapse: 'Свернуть меню', expand: 'Развернуть меню', search: 'Поиск', searchPh: 'Найти страницу или команду…', noResults: 'Ничего не найдено', pages: 'Страницы', actions: 'Команды', errText: 'В этом разделе произошла ошибка. Повторите попытку или вернитесь в панель.', retry: 'Повторить', home: 'В панель' },
   dlg: { ok: 'Подтвердить', cancel: 'Отмена', save: 'Сохранить', delete: 'Удалить' },
   premium: { requires: (p: string) => `${p} plan`, locked: (p: string) => `Available on the ${p} plan and above.`, upgrade: 'Обновить план', yourPlan: 'Ваш план' },
   mod: { unlisted: 'Только по ссылке', unlistedHint: 'Не показывается в каталоге — открывается только через класс, курс или ссылку', 

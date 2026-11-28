@@ -87,10 +87,14 @@ export function RouteError() {
   const err = useRouteError()
   useEffect(() => { logError(err, 'route') }, [err])
   return (
-    <div className="bg-app flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center">
-      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-3xl">😵</span>
+    <div role="alert" className="bg-app flex min-h-[70dvh] flex-col items-center justify-center gap-4 p-6 text-center">
+      <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-red-500/15 text-3xl" aria-hidden>😵</span>
       <p className="text-xl font-extrabold">{t.app.error}</p>
-      <button className="btn btn-secondary" onClick={() => window.location.reload()}>↻</button>
+      <p className="max-w-md text-ui text-muted">{t.shell.errText}</p>
+      <div className="flex flex-wrap justify-center gap-2">
+        <button className="btn btn-primary" onClick={() => window.location.reload()}>{t.shell.retry}</button>
+        <a className="btn btn-secondary" href={location.pathname.startsWith('/admin') ? '/admin' : '/'}>{t.shell.home}</a>
+      </div>
     </div>
   )
 }
