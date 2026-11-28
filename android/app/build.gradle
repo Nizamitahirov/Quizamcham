@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'az.jabr.app'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'az.jabr.app'
+        minSdk 21
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+        manifestPlaceholders = [hostName: 'jabr.az', launchUrl: 'https://jabr.az/?source=android']
+    }
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('JABR_KS') ?: 'missing.jks')
+            storePassword System.getenv('JABR_KS_PW')
+            keyAlias 'jabr'
+            keyPassword System.getenv('JABR_KS_PW')
+        }
+    }
+    buildTypes { release { minifyEnabled false; signingConfig signingConfigs.release } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0' }
