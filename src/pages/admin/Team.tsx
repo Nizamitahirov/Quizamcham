@@ -271,7 +271,7 @@ function RolePermissions({ editable, access, onSaved, className = '' }: { editab
       ) : undefined} bodyClassName="p-0">
       {err && <p className="mx-5 mt-4 rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-300">{err}</p>}
       {/* Telefon: hər icazə ayrıca kart, rol açarları altında */}
-      <div className="divide-y divide-line md:hidden">
+      <div className="divide-y divide-line lg:hidden">
         {PERM_GROUPS.map((g) => (
           <div key={g.key}>
             <p className="bg-surface/70 px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-muted">{T.groups[g.key]}</p>
@@ -293,7 +293,7 @@ function RolePermissions({ editable, access, onSaved, className = '' }: { editab
           <div className="text-xs text-muted">{T.permDesc.manageAdmins}</div>
         </div>
       </div>
-      <div className="hidden overflow-x-auto md:block">
+      <div className="hidden overflow-x-auto lg:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
             <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">

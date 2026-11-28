@@ -287,6 +287,7 @@ input[type="checkbox"], input[type="radio"] { accent-color: #FF5A1F; }
 .chip-warn { background: rgba(251,191,36,.12); color: #FCD34D; border: 1px solid rgba(251,191,36,.22); }
 .chip-bad { background: rgba(248,113,113,.12); color: #FCA5A5; border: 1px solid rgba(248,113,113,.22); }
 .chip-info { background: rgba(96,165,250,.12); color: #93C5FD; border: 1px solid rgba(96,165,250,.22); }
+.chip-violet { background: rgba(167,139,250,.12); color: #C4B5FD; border: 1px solid rgba(167,139,250,.22); }
 .kbd { display: inline-flex; min-width: 1.5rem; justify-content: center; padding: .05rem .4rem; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 2px; font-size: .72rem; font-weight: 600; color: var(--fg-2); background: rgba(255,255,255,.04); }
 
 /* ---------- Cədvəl ---------- */
@@ -401,7 +402,7 @@ html[data-theme="light"] {
   select.input option, select.input-dark option { background: #fff; }
   input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: none; }
   .chip-dark, .chip-muted { background: rgba(15,17,41,.05); border-color: rgba(15,17,41,.09); }
-  .chip-ok { color: #047857; } .chip-warn { color: #B45309; } .chip-bad { color: #B91C1C; } .chip-info { color: #1D4ED8; }
+  .chip-ok { color: #047857; } .chip-warn { color: #B45309; } .chip-bad { color: #B91C1C; } .chip-info { color: #1D4ED8; } .chip-violet { color: #6D28D9; }
   .btn-danger { color: #B91C1C; }
   .kbd { background: rgba(15,17,41,.04); }
   .table tbody tr:hover { background: rgba(15,17,41,.025); }
