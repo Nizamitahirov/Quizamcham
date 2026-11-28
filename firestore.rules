@@ -384,9 +384,16 @@ service cloud.firestore {
           && request.resource.data.keys().hasOnly(['uid','name','email','code','joinedAt'])
           && request.resource.data.uid == uid && str(request.resource.data.name, 80) && str(request.resource.data.get('email', ''), 120)
           && request.resource.data.code == classDoc(cid).code && classDoc(cid).get('archived', false) == false
-          && request.resource.data.joinedAt == request.time;
+          && request.resource.data.joinedAt == request.time
+          && !exists(/databases/$(db)/documents/classes/$(cid)/banned/$(uid));
         allow update: if false;
         allow delete: if classOwner(cid) || (registered() && request.auth.uid == uid);
+      }
+      // çıxarılmış tələbələr (eyni kodla yenidən qoşula bilmir)
+      match /banned/{uid} {
+        allow read, delete: if classOwner(cid);
+        allow create, update: if classOwner(cid) && request.resource.data.keys().hasOnly(['at','name','email']) && request.resource.data.at == request.time
+          && str(request.resource.data.get('name', ''), 80) && str(request.resource.data.get('email', ''), 120);
       }
       match /tasks/{tid} {
         allow read: if classOwner(cid) || classMember(cid);
@@ -411,6 +418,7 @@ service cloud.firestore {
           && (request.resource.data.get('grade', null) == null || (request.resource.data.grade is int && request.resource.data.grade >= 0 && request.resource.data.grade <= task().get('points', 100)))
           && str(request.resource.data.get('feedback', ''), 5000);
         allow create, update: if classMember(cid) && sid == request.auth.uid + '_' + request.resource.data.taskId
+          && classDoc(cid).get('archived', false) == false
           && task().kind == 'assignment'
           && request.resource.data.keys().hasOnly(['uid','name','taskId','text','files','status','submittedAt','late','grade','feedback','gradedAt','updatedAt'])
           && request.resource.data.uid == request.auth.uid && str(request.resource.data.name, 80)
@@ -426,7 +434,9 @@ service cloud.firestore {
                 : !request.resource.data.diff(resource.data).affectedKeys().hasAny(['grade','feedback','gradedAt','uid','taskId']))
           && (request.resource.data.status != 'submitted' || (
               (!lateNow() || task().get('allowLate', true) == true)
-              && request.resource.data.get('late', false) == lateNow()
+              && (request.resource.data.get('late', false) == lateNow()
+                  || (request.resource.data.get('late', false) is bool && task().get('dueAt', null) != null
+                      && request.time > task().dueAt - duration.value(2, 'm') && request.time < task().dueAt + duration.value(2, 'm')))
               && request.resource.data.submittedAt == request.time))
           && request.resource.data.updatedAt == request.time;
       }
@@ -491,8 +501,11 @@ service cloud.firestore {
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.at == request.time
         && str(request.resource.data.title, 120)
-        && request.resource.data.score is int && request.resource.data.rank is int
-        && exists(/databases/$(db)/documents/games/$(request.resource.data.gameId)/players/$(request.auth.uid));
+        && request.resource.data.score is int && request.resource.data.rank is int && request.resource.data.rank >= 1
+        && request.resource.data.rank <= request.resource.data.total
+        && exists(/databases/$(db)/documents/games/$(request.resource.data.gameId)/players/$(request.auth.uid))
+        && request.resource.data.score == get(/databases/$(db)/documents/games/$(request.resource.data.gameId)/players/$(request.auth.uid)).data.get('score', -1)
+        && request.resource.data.correct == get(/databases/$(db)/documents/games/$(request.resource.data.gameId)/players/$(request.auth.uid)).data.get('correctCount', -1);
       allow update: if false;
       allow delete: if registered() && resource.data.uid == request.auth.uid;
     }
@@ -672,6 +685,8 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string && request.resource.data.text.size() >= 3 && request.resource.data.text.size() <= 200
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && request.resource.data.name == get(/databases/$(db)/documents/games/$(gameId)/players/$(request.auth.uid)).data.firstName + ' '
+               + get(/databases/$(db)/documents/games/$(gameId)/players/$(request.auth.uid)).data.lastName[0:1] + '.'
           && request.resource.data.createdAt == request.time
           && request.resource.data.votes.size() == 0
           && request.resource.data.answered == false && request.resource.data.hidden == false

@@ -183,7 +183,7 @@ describe('reaksiya və rəy', () => {
   })
   it('Q&A: yalnız öz səsini əlavə etmək olur', async () => {
     const id = `${P2}_${Math.floor(Date.now() / 10000)}`
-    await assertSucceeds(setDoc(doc(as(P2), 'games', 'g1', 'qa', id), { uid: P2, name: 'A', text: 'Sualım var', createdAt: serverTimestamp(), votes: [], answered: false, hidden: false }))
+    await assertSucceeds(setDoc(doc(as(P2), 'games', 'g1', 'qa', id), { uid: P2, name: 'Aysel M.', text: 'Sualım var', createdAt: serverTimestamp(), votes: [], answered: false, hidden: false }))
     await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'games', 'g1', 'players', P1), player()) })
     await assertSucceeds(updateDoc(doc(as(P1), 'games', 'g1', 'qa', id), { votes: [P1] }))
     await assertFails(updateDoc(doc(as(P1), 'games', 'g1', 'qa', id), { votes: [P1, 'fake1', 'fake2'] }))
@@ -197,7 +197,7 @@ describe('reaksiya və rəy', () => {
 })
 
 describe('məxfilik (audit düzəlişləri)', () => {
-  const qa = (uid: string, id: string) => setDoc(doc(as(uid), 'games', 'g1', 'qa', id), { uid, name: 'A', text: 'Sual mətni', createdAt: serverTimestamp(), votes: [], answered: false, hidden: false })
+  const qa = (uid: string, id: string, name = 'Aysel M.') => setDoc(doc(as(uid), 'games', 'g1', 'qa', id), { uid, name, text: 'Sual mətni', createdAt: serverTimestamp(), votes: [], answered: false, hidden: false })
   it('anonim istifadəçi oyunları və PIN-ləri siyahılaya bilmir, konkret PIN-i oxuya bilir', async () => {
     await assertFails(getDocs(collection(as(P1), 'games')))
     await assertFails(getDocs(collection(as(P1), 'pins')))
@@ -237,6 +237,7 @@ describe('məxfilik (audit düzəlişləri)', () => {
     const b = Math.floor(Date.now() / 10000)
     await assertFails(qa(P1, `${P1}_${b}`))
     await assertFails(qa(P2, 'istənilən-id'))
+    await assertFails(qa(P2, `${P2}_${b}`, 'Müəllim')) // başqasının adı ilə olmur
     await assertSucceeds(qa(P2, `${P2}_${b}`))
     await assertFails(qa(P2, `${P2}_${b}`))
     await assertFails(getDocs(collection(as(P1), 'games', 'g1', 'qa')))
@@ -550,7 +551,9 @@ describe('hesabım, lisenziya qeydləri, çevirmə', () => {
     await assertFails(setDoc(doc(as(SUPER), 'licenses', 'l3'), { ...lic, amount: -5 }))
   })
   it('oyun tarixçəsi: yalnız iştirak etdiyi oyun üçün, öz adına', async () => {
-    const play = (uid: string, gameId = 'g1') => ({ uid, gameId, title: 'T', rank: 1, total: 2, score: 900, correct: 3, questions: 3, at: serverTimestamp() })
+    // xal və düzgün say oyundakı həqiqi nəticə ilə eyni olmalıdır (P2-nin oyundakı xalı 0)
+    const play = (uid: string, gameId = 'g1', score = 0, correct = 0) => ({ uid, gameId, title: 'T', rank: 1, total: 2, score, correct, questions: 3, at: serverTimestamp() })
+    await assertFails(setDoc(doc(as(P2), 'plays', `${P2}_g1`), play(P2, 'g1', 900, 3)))   // saxta xal
     await assertSucceeds(setDoc(doc(as(P2), 'plays', `${P2}_g1`), play(P2)))   // P2 g1-in iştirakçısıdır
     await assertFails(setDoc(doc(as(P1), 'plays', `${P1}_g1`), play(P1)))      // P1 iştirakçı deyil
     await assertFails(setDoc(doc(as(P2), 'plays', `x_g1`), play(P2)))
@@ -721,6 +724,33 @@ describe('siniflər və kurslar', () => {
     await assertSucceeds(updateDoc(ref(stu(S1)), { text: 'v2', status: 'submitted', submittedAt: serverTimestamp(), updatedAt: serverTimestamp(), grade: deleteField(), gradedAt: deleteField() }))
     // indi (status 'submitted') qiymətə toxunmaq olmur
     await assertFails(updateDoc(ref(stu(S1)), { grade: 10 }))
+  })
+  it('çıxarılmış tələbə eyni kodla qayıda bilmir (müəllim icazə verənə qədər); arxivlənmiş sinifdə iş təhvil verilmir', async () => {
+    await mkClass()
+    const join = (u: string) => setDoc(doc(stu(u), 'classes', 'c1', 'members', u), { uid: u, name: u, code: 'ABC123', joinedAt: serverTimestamp() })
+    await assertSucceeds(join(S1))
+    await assertFails(setDoc(doc(stu(S2), 'classes', 'c1', 'banned', S1), { at: serverTimestamp() })) // tələbə yox, müəllim
+    await assertSucceeds(setDoc(doc(as(TRAINER), 'classes', 'c1', 'banned', S1), { at: serverTimestamp(), name: S1 }))
+    await assertSucceeds(deleteDoc(doc(as(TRAINER), 'classes', 'c1', 'members', S1)))
+    await assertFails(join(S1))
+    await assertSucceeds(deleteDoc(doc(as(TRAINER), 'classes', 'c1', 'banned', S1)))
+    await assertSucceeds(join(S1))
+    // arxiv
+    await setDoc(doc(as(TRAINER), 'classes', 'c1', 'tasks', 'a2'), { kind: 'assignment', title: 'Esse', points: 10, allowLate: true, createdAt: serverTimestamp() })
+    await assertSucceeds(updateDoc(doc(as(TRAINER), 'classes', 'c1'), { archived: true }))
+    await assertFails(setDoc(doc(stu(S1), 'classes', 'c1', 'submissions', `${S1}_a2`), { uid: S1, name: 'A', taskId: 'a2', text: 'x', files: [], status: 'draft', updatedAt: serverTimestamp() }))
+  })
+  it('son tarix: telefon saatı fərqinə ±2 dəq. dözümlülük; gec təhvil qadağandırsa server saatı ilə rədd', async () => {
+    await mkClass()
+    await setDoc(doc(stu(S1), 'classes', 'c1', 'members', S1), { uid: S1, name: S1, code: 'ABC123', joinedAt: serverTimestamp() })
+    const task = (id: string, dueMs: number, allowLate: boolean) => setDoc(doc(as(TRAINER), 'classes', 'c1', 'tasks', id), { kind: 'assignment', title: 'T', points: 10, allowLate, dueAt: Timestamp.fromMillis(Date.now() + dueMs), createdAt: serverTimestamp() })
+    const sub = (tid: string, late: boolean) => setDoc(doc(stu(S1), 'classes', 'c1', 'submissions', `${S1}_${tid}`), { uid: S1, name: 'A', taskId: tid, text: 'x', files: [], status: 'submitted', submittedAt: serverTimestamp(), late, updatedAt: serverTimestamp() })
+    await task('near', 30_000, false)
+    await assertSucceeds(sub('near', true)) // telefon saatı 1 dəq. irəlidədir
+    await task('future', 600_000, true)
+    await assertFails(sub('future', true)) // 10 dəq. qalıb — "gec" deyil
+    await task('past', -600_000, false)
+    await assertFails(sub('past', false)) // həqiqətən gecdir və gec təhvil qadağandır
   })
   it('kurs: təlimçi öz adına yaradır; tələbə yalnız öz irəliləyişini yazır', async () => {
     const items = [{ quizId: 'q1', title: 'A' }]

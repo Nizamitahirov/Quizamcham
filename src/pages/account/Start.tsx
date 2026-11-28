@@ -28,7 +28,9 @@ export function GoogleIcon({ className = 'h-5 w-5' }: { className?: string }) {
 export default function Start() {
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const next = params.get('next')
+  // yalnız saytdaxili yol (açıq yönləndirməyə qarşı: "https://…", "//…", "/\\…" qəbul edilmir)
+  const rawNext = params.get('next')
+  const next = rawNext && /^\/(?![/\\])/.test(rawNext) ? rawNext : null
   const [busy, setBusy] = useState(false)
   const [checking, setChecking] = useState(true)
   const [err, setErr] = useState('')

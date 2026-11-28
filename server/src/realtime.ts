@@ -21,7 +21,7 @@ type Sub =
   | { kind: 'doc'; path: string; last?: string; pending?: boolean }
   | { kind: 'query'; query: Query; last?: string; pending?: boolean; size?: number }
 
-interface Conn { ws: WebSocket; caller: Caller; subs: Map<string, Sub>; queue: Promise<void> }
+interface Conn { ws: WebSocket; caller: Caller; subs: Map<string, Sub>; queue: Promise<void>; token?: string; test?: string }
 const conns = new Set<Conn>()
 /** Hədlər: bir bağlantıda abunə sayı, saniyədə mesaj sayı, bir IP-dən bağlantı sayı (böyük auditoriya bir NAT arxasında ola bilər). */
 const MAX_SUBS = 300, MAX_MSGS_PER_SEC = 60, MAX_CONNS_PER_IP = 2000
@@ -101,6 +101,25 @@ changes.on('change', ({ path }: { path: string; data: Doc | null }) => {
   for (const e of byParent.get(parent) ?? []) schedule(e)
 })
 
+/**
+ * Sessiya ləğv olunubsa (çıxış, şifrə dəyişmə, hesab bloklanıb/silinib) açıq WebSocket köhnə icazə ilə məlumat almağa davam etməsin:
+ * hər 2 dəqiqədən bir token yenidən yoxlanılır; istifadəçi dəyişibsə abunələr yeni icazələrlə hesablanır (lazım olsa xəta ilə bağlanır).
+ */
+const recheck = setInterval(() => {
+  for (const c of conns) {
+    if (!c.token && !c.test) continue
+    enqueue(c, async () => {
+      const prev = JSON.stringify(c.caller)
+      const next = await authFrom(c.token, c.test).catch(() => null)
+      if (!next || prev === JSON.stringify(next)) return
+      c.caller = next
+      send(c, { t: 'authed', uid: next.auth?.uid ?? null })
+      for (const [id, s] of c.subs) await evalSub(c, id, s, true)
+    })
+  }
+}, 120_000)
+recheck.unref()
+
 export async function realtimeRoutes(app: FastifyInstance) {
   await app.register(websocket, { options: { maxPayload: 256 * 1024 } })
   app.get('/api/ws', { websocket: true }, (ws, req) => {
@@ -120,7 +139,9 @@ export async function realtimeRoutes(app: FastifyInstance) {
         switch (m.t) {
           case 'auth': {
             const prev = JSON.stringify(c.caller)
-            c.caller = await authFrom(m.token, m.test)
+            c.token = typeof m.token === 'string' ? m.token : undefined
+            c.test = typeof m.test === 'string' ? m.test : undefined
+            c.caller = await authFrom(c.token, c.test)
             send(c, { t: 'authed', uid: c.caller.auth?.uid ?? null })
             // istifadəçi dəyişibsə bütün abunələr yeni icazələrlə yenidən hesablanır
             if (prev !== JSON.stringify(c.caller)) for (const [id, s] of c.subs) await evalSub(c, id, s, true)

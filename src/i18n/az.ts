@@ -731,7 +731,7 @@ export const az = {
     stats: { students: 'Tələbələr', tasks: 'Tapşırıqlar', completion: 'Tamamlanma', avg: 'Orta nəticə' },
     done: (a: number, b: number) => `${a}/${b} tamamlayıb`, overdue: 'Vaxtı keçib', dueSoon: 'Tezliklə', noDue: 'Son tarix yoxdur',
     editTask: 'Tapşırığı redaktə et', delTask: 'Tapşırıq silinsin?', delTaskBody: 'Tapşırıq tələbələrin siyahısından çıxacaq.',
-    delClassBody: 'Sinif, bütün tapşırıqlar və nəticələr birdəfəlik silinəcək.', removeTitle: (n: string) => `${n} sinifdən çıxarılsın?`,
+    delClassBody: 'Sinif, bütün tapşırıqlar və nəticələr birdəfəlik silinəcək.', removedList: 'Çıxarılanlar', removedHint: 'Bu tələbələr kodla yenidən qoşula bilməz.', allowBack: 'Geri qaytarmağa icazə ver', removeTitle: (n: string) => `${n} sinifdən çıxarılsın?`,
     source: { mine: 'Mənim quizlərim', catalog: 'Kataloq' }, search: 'Axtar…', private: 'Şəxsi', published: 'Dərc olunub', nothing: 'Heç nə tapılmadı',
     willPublish: 'Şəxsi quiz tələbələrə "yalnız link ilə" rejimində açılacaq — ictimai kataloqda görünməyəcək.',
     modFail: 'Quiz avtomatik yoxlamadan keçmədi — redaktorda "Dərc et" ilə səbəbinə baxın', noScored: 'Quizdə qiymətləndirilən sual yoxdur',

@@ -11,7 +11,7 @@ import { fmtDate } from '../../lib/format'
 import { listGames } from '../../firebase/db'
 import {
   addTask, archiveClass, classCounts, courseProgressAll, createClass, deleteClass, deleteTask, listMembers, listMyClasses, listMyCourses, listResults, listTasks, loadClass,
-  listSubmissions, loadCourse, removeMember, renameClass, updateTask, type ClassResult, type ClassRow, type ClassTask, type Course, type FileRef, type Member, type Submission, type TaskKind,
+  allowBack, listBanned, listSubmissions, loadCourse, removeMember, type BannedMember, renameClass, updateTask, type ClassResult, type ClassRow, type ClassTask, type Course, type FileRef, type Member, type Submission, type TaskKind,
 } from '../../lib/classes'
 import { FileDrop, FileList } from '../../components/Files'
 import { AssignmentReview } from './AssignmentReview'
@@ -391,9 +391,27 @@ function TasksTab({ cid, tasks, members, results, onChange }: { cid: string; tas
 
 function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: ClassRow; members: Member[]; tasks: ClassTask[]; results: ClassResult[]; onChange: () => void; onQr: () => void }) {
   const practice = tasks.filter((x) => x.kind === 'practice').length
-  if (!members.length) return <EmptyState icon={Users} title={C.noMembers} text={C.joinHow} action={<button className="btn btn-primary btn-sm" onClick={onQr}><QrCode />{C2.showQr}</button>} />
-  const remove = async (m: Member) => { if (await confirmDialog({ title: C2.removeTitle(m.name), danger: true, ok: C.remove })) void removeMember(cls.id, m.uid).then(onChange) }
+  const [banned, setBanned] = useState<BannedMember[]>([])
+  const [bTick, setBTick] = useState(0)
+  useEffect(() => { void listBanned(cls.id).then(setBanned) }, [cls.id, members.length, bTick])
+  const removedList = banned.length > 0 && (
+    <div className="card mt-4 p-4">
+      <h3 className="font-bold">{C2.removedList} <span className="text-muted">({banned.length})</span></h3>
+      <p className="mb-3 text-xs text-muted">{C2.removedHint}</p>
+      <ul className="flex flex-col gap-2">
+        {banned.map((b) => (
+          <li key={b.uid} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span className="min-w-0 truncate"><b>{b.name || b.email || b.uid}</b>{b.email && b.name ? <span className="text-muted"> · {b.email}</span> : null}</span>
+            <button className="btn btn-ghost-dark btn-sm" onClick={() => void allowBack(cls.id, b.uid).then(() => setBTick((n) => n + 1))}>{C2.allowBack}</button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+  if (!members.length) return <>{<EmptyState icon={Users} title={C.noMembers} text={C.joinHow} action={<button className="btn btn-primary btn-sm" onClick={onQr}><QrCode />{C2.showQr}</button>} />}{removedList}</>
+  const remove = async (m: Member) => { if (await confirmDialog({ title: C2.removeTitle(m.name), danger: true, ok: C.remove })) void removeMember(cls.id, m).then(onChange) }
   return (
+    <>
     <div className="card overflow-x-auto">
       <table className="table">
         <thead><tr><th>{C.student}</th><th>{C2.joined}</th><th>{C2.completed}</th><th>{C.avg}</th><th className="w-12" /></tr></thead>
@@ -419,6 +437,8 @@ function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: Cla
         </tbody>
       </table>
     </div>
+    {removedList}
+    </>
   )
 }
 
