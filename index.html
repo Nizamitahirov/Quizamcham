@@ -29,16 +29,40 @@
     <script src="/theme-init.js"></script>
     <!-- İlk açılış: serverdəki statik mətn (axtarış botları və ekran oxuyucuları üçün) vizual gizlədilir; tətbiq yüklənənə qədər
          saytın fonu və gecikmiş, yumşaq yüklənmə işarəsi görünür. JS söndürülübsə (noscript) mətn adi şəkildə göstərilir. -->
+    <link rel="preload" href="/fonts/figtree-800.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Soyuq açılış splash-ı (14 §2 "Cızıl & Yüksəl"): saf CSS + inline SVG, JS-siz ilk kadrda görünür, JS olmasa 5 s-də özü söner.
+         Serverdəki statik mətn (botlar və ekran oxuyucuları üçün) vizual gizlədilir; noscript-də adi göstərilir. -->
     <style>
+      @font-face { font-family: 'Figtree'; font-weight: 800; font-display: swap; src: url('/fonts/figtree-800.woff2') format('woff2'); }
       html, body { margin: 0; background: #090A13; }
-      html[data-theme="light"], html[data-theme="light"] body { background: #F4F5FA; }
       #root > .seo-static { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
-      #root:has(> .seo-static)::after { content: ""; position: fixed; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; box-sizing: border-box;
-        border-radius: 50%; border: 3px solid rgba(255,122,26,.22); border-top-color: #FF7A1A; opacity: 0; animation: jabr-spin .8s linear infinite, jabr-in .25s .35s forwards; }
-      @keyframes jabr-spin { to { transform: rotate(360deg); } }
-      @keyframes jabr-in { to { opacity: 1; } }
+      #brand-splash { position: fixed; inset: 0; z-index: 2147483000; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        background: radial-gradient(60% 50% at 50% 40%, rgba(240,38,47,.14), transparent 70%), #090A13; opacity: 1; transition: opacity .42s cubic-bezier(.3,0,0,1); animation: bfSafety .4s ease 5s forwards; }
+      #brand-splash.is-out { opacity: 0; pointer-events: none; }
+      #brand-splash .bf-logo { width: 64px; height: 64px; }
+      #brand-splash .bf-frame { fill: none; stroke: url(#bfg); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: bfDraw .7s cubic-bezier(.2,0,0,1) forwards; }
+      #brand-splash .bf-j { fill: #fff; opacity: 0; animation: bfFade .35s ease .45s forwards; }
+      #brand-splash .bf-dot { fill: url(#bfg); transform-origin: 62px 58px; transform: scale(0); animation: bfPop .4s cubic-bezier(.34,1.56,.64,1) .62s forwards; }
+      #brand-splash .bf-wm { font-family: 'Figtree', 'Montserrat', system-ui, sans-serif; font-weight: 800; font-synthesis: none; font-size: 44px; line-height: 1; letter-spacing: -.035em; color: #fff; display: inline-flex; align-items: baseline; }
+      #brand-splash .bf-wm span { opacity: 0; display: inline-block; animation: bfRise .5s cubic-bezier(.2,0,0,1) forwards; }
+      #brand-splash .bf-wm .bf-d { width: .26em; height: .26em; margin-left: .07em; border-radius: 50%; background: linear-gradient(135deg,#E8202A,#FF8A1A); box-shadow: 0 0 14px rgba(255,90,31,.6); }
+      #brand-splash .bf-bar { width: 120px; height: 2px; border-radius: 2px; overflow: hidden; background: rgba(255,255,255,.08); }
+      #brand-splash .bf-bar::after { content: ""; display: block; width: 40%; height: 100%; background: linear-gradient(90deg,#F0262F,#FF7A1A); animation: bfSlide 1.1s cubic-bezier(.4,0,.2,1) .9s infinite; transform: translateX(-100%); }
+      @keyframes bfDraw { to { stroke-dashoffset: 0; } }
+      @keyframes bfFade { to { opacity: 1; } }
+      @keyframes bfPop { to { transform: scale(1); } }
+      @keyframes bfRise { from { opacity: 0; transform: translateY(.5em); } to { opacity: 1; transform: none; } }
+      @keyframes bfSlide { to { transform: translateX(260%); } }
+      @keyframes bfSafety { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        #brand-splash { animation: bfSafety .3s ease 2.4s forwards; }
+        #brand-splash .bf-frame { animation: none; stroke-dashoffset: 0; }
+        #brand-splash .bf-j, #brand-splash .bf-wm span { animation: none; opacity: 1; }
+        #brand-splash .bf-dot { animation: none; transform: none; }
+        #brand-splash .bf-bar::after { animation: none; }
+      }
     </style>
-    <noscript><style>#root > .seo-static { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; } #root::after { display: none; }</style></noscript>
+    <noscript><style>#root > .seo-static { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; white-space: normal; } #brand-splash { display: none; }</style></noscript>
     <title>Jabr — canlı quiz platforması | Dərs, təlim və tədbirlər üçün</title>
     <script type="application/ld+json">
     {
@@ -70,6 +94,16 @@
         <p><a href="/join" style="color:#FF7A1A">Oyuna qoşul</a> · <a href="/start" style="color:#FF7A1A">Pulsuz qeydiyyat</a> · <a href="/pricing" style="color:#FF7A1A">Qiymətlər</a> · <a href="/learn" style="color:#FF7A1A">Quiz kataloqu</a></p>
         <!--/seo-body-->
       </main>
+    </div>
+    <div id="brand-splash" aria-hidden="true">
+      <svg class="bf-logo" viewBox="0 0 80 80">
+        <defs><linearGradient id="bfg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8202A"/><stop offset="1" stop-color="#FF8A1A"/></linearGradient></defs>
+        <rect class="bf-frame" pathLength="1" x="4" y="4" width="72" height="72" rx="20"/>
+        <path class="bf-j" d="M44 22h8v26c0 9-5.5 14-14 14-6 0-10.5-2.6-12.6-7.4l7-3.6c1 2.2 2.8 3.6 5.4 3.6 3.6 0 6.2-2 6.2-7V30h-0z"/>
+        <circle class="bf-dot" cx="62" cy="58" r="5"/>
+      </svg>
+      <div class="bf-wm"><span style="animation-delay:.5s">J</span><span style="animation-delay:.555s">a</span><span style="animation-delay:.61s">b</span><span style="animation-delay:.665s">r</span><span class="bf-d" style="animation-delay:.75s"></span></div>
+      <div class="bf-bar"></div>
     </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

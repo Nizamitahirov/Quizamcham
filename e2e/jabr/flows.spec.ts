@@ -74,7 +74,7 @@ test('tapşırıq: tələbə təhvil verir → müəllim qiymətləndirir → t�
 test('sertifikat dizayneri: aktivləşdirmək və önizləmə', async ({ page }) => {
   const trainer = await makeUser('trainer', 'Designer')
   await login(page, trainer)
-  await page.goto('/admin/profile')
+  await page.goto('/admin/profile?tab=cert')
   const sec = page.locator('section', { hasText: 'Sertifikat dizaynı' }).first()
   await sec.getByRole('switch').click()
   await sec.getByText('Müasir', { exact: true }).click()
