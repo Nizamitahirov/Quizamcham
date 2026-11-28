@@ -496,7 +496,7 @@ export const ru: Dict = {app: { name: 'Jabr', tagline: 'Живой интера�
     shuffle: 'Перемешать', progress: (a: number, b: number) => `Знаю: ${a} / ${b}`, keys: 'Пробел — перевернуть · → знаю · ← повторить', swipe: 'Вправо — знаю, влево — повторить',
     summary: 'Отлично!', summaryText: (n: number, r: number) => `Вы выучили карточек: ${n}${r ? `, повторили: ${r}` : ''}.`, practice: 'Пройти тест', reset: 'Сбросить',
   },
-  menu: { theme: 'Оформление', dark: 'Тёмная', light: 'Светлая', account: 'Меню аккаунта', avatar: 'Создать аватар', panel: 'Панель тренера', learn: 'Портал обучения', language: 'Язык', profile: 'Профиль', student: 'Ученик', trainer: 'Тренер' },
+  menu: { theme: 'Оформление', dark: 'Тёмная', light: 'Светлая', system: 'Системная', account: 'Меню аккаунта', avatar: 'Создать аватар', panel: 'Панель тренера', learn: 'Портал обучения', language: 'Язык', profile: 'Профиль', student: 'Ученик', trainer: 'Тренер' },
   photo: { upload: 'Загрузить фото', change: 'Сменить фото', remove: 'Удалить', hint: 'PNG, JPG или WebP. Фото обрезается до квадрата.', saved: 'Фото профиля обновлено', removed: 'Фото профиля удалено',
     errors: { type: 'Это не изображение (PNG, JPG, WebP)', 'too-large': 'Изображение слишком большое', failed: 'Не удалось загрузить фото' } as Record<string, string> },
   brand: { title: 'Бренд компании', sub: 'Ваш логотип и цвет на экранах игры', on: 'Показывать бренд', onDesc: 'На экране ведущего и телефонах участников вместо логотипа Jabr — ваш логотип и цвет. Применяется к новым играм.',
