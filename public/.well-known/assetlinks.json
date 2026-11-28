@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "az.jabr.app",
+      "sha256_cert_fingerprints": ["23:01:35:A4:EF:1B:C4:74:A9:F1:78:0E:AE:6D:10:D3:F0:9F:D6:C7:D5:88:56:D1:05:AF:79:E4:39:91:D3:7F"]
+    }
+  }
+]
