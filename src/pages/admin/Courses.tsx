@@ -10,8 +10,6 @@ import { coursePass, deleteCourse, listCourseProgress, listMyCourses, saveCourse
 import { LockedCard, useFeature } from '../../components/Premium'
 import { Modal, PageHeader } from '../../components/ui'
 import { DropMenu, EmptyState, Field, Progress, Segmented, SwitchRow } from '../../components/kit'
-import { DataView } from '../../components/data/DataView'
-import { Badge } from '../../components/data/TileCard'
 import { confirmDialog, toast } from '../../components/dialogs'
 import { QuizPicker } from '../../components/QuizPicker'
 import type { AdminState } from '../../firebase/auth'
@@ -122,18 +120,24 @@ function ProgressTable({ course, rows }: { course: Course; rows: CourseProgress[
         <span className="chip chip-muted">{K2.avg(avg)}</span>
         <button className="btn btn-secondary btn-sm ml-auto" onClick={() => void exportXlsx()}><Download />{K2.exportXlsx}</button>
       </div>
-      <DataView rows={sorted} getId={(r) => r.uid} maxHeight={520}
-        cols={[
-          { id: 'name', header: K2.student, pinned: true, minWidth: 180, value: (r) => r.name || '—', render: (r) => <b>{r.name || '—'}</b> },
-          { id: 'steps', header: K2.steps, width: 200, filter: false, value: (r) => count(r), render: (r) => <span className="flex items-center gap-3"><Progress value={(count(r) / total) * 100} className="w-24" /><span className="text-meta tabular text-muted">{count(r)}/{total}</span></span> },
-          { id: 'map', header: course.items.map((_, n) => n + 1).join(' · '), minWidth: 140, filter: false, sortable: false, render: (r) => <span className="flex gap-1">{course.items.map((i, k) => <span key={i.quizId} title={`${k + 1}. ${i.title}`} className={`h-2.5 w-2.5 rounded-full ${r.done.includes(i.quizId) ? 'bg-emerald-400' : 'bg-white/10'}`} />)}</span> },
-          { id: 'done', header: K2.completedAt, width: 160, filter: false, value: (r) => r.completedAt?.toMillis() ?? 0, render: (r) => (r.completedAt ? <Badge tone="success">{fmtDate(r.completedAt.toDate())}</Badge> : <Badge>{K2.inProgress}</Badge>) },
-        ]}
-        tile={{
-          title: (r) => r.name || '—',
-          badge: (r) => (r.completedAt ? <Badge tone="success">{fmtDate(r.completedAt.toDate())}</Badge> : <Badge>{K2.inProgress}</Badge>),
-          fields: (r) => [{ label: K2.steps, value: <span className="flex items-center gap-2"><Progress value={(count(r) / total) * 100} className="w-20" />{count(r)}/{total}</span> }],
-        }} />
+      <div className="-mx-6 overflow-x-auto">
+        <table className="table">
+          <thead><tr><th>{K2.student}</th><th>{K2.steps}</th><th className="hidden sm:table-cell">{course.items.map((_, n) => n + 1).join(' · ')}</th><th>{K2.completedAt}</th></tr></thead>
+          <tbody>
+            {sorted.map((r) => {
+              const n = count(r)
+              return (
+                <tr key={r.uid}>
+                  <td className="font-semibold">{r.name || '—'}</td>
+                  <td><div className="flex items-center gap-3"><Progress value={(n / total) * 100} className="w-28" /><span className="text-xs tabular text-muted">{n}/{total}</span></div></td>
+                  <td className="hidden sm:table-cell"><div className="flex gap-1">{course.items.map((i, k) => <span key={i.quizId} title={`${k + 1}. ${i.title}`} className={`h-2.5 w-2.5 rounded-full ${r.done.includes(i.quizId) ? 'bg-emerald-400' : 'bg-white/10'}`} />)}</div></td>
+                  <td>{r.completedAt ? <span className="chip chip-ok">{fmtDate(r.completedAt.toDate())}</span> : <span className="chip chip-muted">{K2.inProgress}</span>}</td>
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
