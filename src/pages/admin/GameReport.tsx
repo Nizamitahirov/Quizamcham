@@ -1,4 +1,5 @@
 import { Section } from '../../components/kit'
+import { DataView, type DataCol } from '../../components/data/DataView'
 import { IntegrityTable, useIntegrityRows } from '../../components/IntegrityPanel'
 import { ShieldAlert } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -53,36 +54,7 @@ export default function GameReport() {
 
       {(game.settings?.integrity ?? 'off') !== 'off' && <ReportIntegrity gameId={game.id} />}
 
-      <div className="card mb-8 overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead className="bg-surface text-[11px] uppercase tracking-wider text-muted">
-            <tr>
-              <th className="p-3">#</th><th className="p-3">{t.games.player}</th><th className="p-3">{t.games.score}</th><th className="p-3">{t.games.correct}</th><th className="p-3">{t.games.accuracy}</th><th className="p-3">{t.games.avgTime}</th>
-              {r.qstats.map((s) => <th key={s.index} className="p-3 text-center" title={s.q.text}>S{s.index + 1}</th>)}
-            </tr>
-          </thead>
-          <tbody>
-            {r.players.map((p) => {
-              const times = p.history.filter((h) => h.answer != null && h.timeMs != null).map((h) => h.timeMs as number)
-              return (
-                <tr key={p.uid} className="border-t border-line">
-                  <td className="p-3 font-display">{p.rank}</td>
-                  <td className="p-3"><span className="flex items-center gap-2"><Avatar avatar={p.avatar} size={28} /><b>{p.firstName} {p.lastName}</b></span></td>
-                  <td className="p-3 font-bold">{p.score}</td>
-                  <td className="p-3">{p.correctCount} / {r.scoredCount}</td>
-                  <td className="p-3">{r.scoredCount ? pct(p.correctCount / r.scoredCount) : '—'}</td>
-                  <td className="p-3">{times.length ? `${(times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1)} s` : '—'}</td>
-                  {r.qstats.map((s) => {
-                    const h = p.history.find((x) => x.q === s.index)
-                    const scored = SCORED_TYPES.has(s.q.type)
-                    return <td key={s.index} className="p-3 text-center" title={answerText(s.q, h?.answer)}>{!h || h.answer == null ? '·' : scored ? (h.correct ? '✅' : '❌') : '💬'}</td>
-                  })}
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-      </div>
+      <div className="mb-8"><PlayerResults r={r} /></div>
 
       <div className="card mb-8 p-5">
         <h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><Star className="h-5 w-5 text-amber-500" fill="currentColor" />{t.feedback2.title}</h2>
@@ -149,4 +121,36 @@ function ExcelButton({ name, sheets }: { name: string; sheets: () => import('../
 function ReportIntegrity({ gameId }: { gameId: string }) {
   const rows = useIntegrityRows(gameId)
   return <Section icon={ShieldAlert} title={t.integrity.report} sub={t.integrity.hint} className="mb-8" bodyClassName="p-0"><IntegrityTable rows={rows} /></Section>
+}
+
+type RP = GameReportData['players'][number]
+const pct = (x: number) => `${Math.round(x * 100)}%`
+/** Oyunçu nəticələri: desktopda cədvəl (hər sual ayrıca sütun), mobildə kart + suallar üzrə ✅/❌ sırası. */
+function PlayerResults({ r }: { r: GameReportData }) {
+  const acc = (p: RP) => (r.scoredCount ? p.correctCount / r.scoredCount : 0)
+  const avgTime = (p: RP) => { const ts = p.history.filter((h) => h.answer != null && h.timeMs != null).map((h) => h.timeMs as number); return ts.length ? ts.reduce((a, b) => a + b, 0) / ts.length / 1000 : null }
+  const mark = (p: RP, s: GameReportData['qstats'][number]) => { const h = p.history.find((x) => x.q === s.index); return !h || h.answer == null ? '·' : SCORED_TYPES.has(s.q.type) ? (h.correct ? '✅' : '❌') : '💬' }
+  const cols: DataCol<RP>[] = [
+    { id: 'rank', header: '#', width: 70, pinned: true, filter: false, value: (p) => p.rank, render: (p) => <span className="font-display font-bold">{p.rank}</span> },
+    { id: 'name', header: t.games.player, minWidth: 220, pinned: true, value: (p) => `${p.firstName} ${p.lastName}`, render: (p) => <span className="flex items-center gap-2"><Avatar avatar={p.avatar} size={28} /><b className="truncate">{p.firstName} {p.lastName}</b></span> },
+    { id: 'score', header: t.games.score, width: 110, filter: 'number', align: 'right', value: (p) => p.score, render: (p) => <b>{p.score}</b> },
+    { id: 'correct', header: t.games.correct, width: 110, filter: false, value: (p) => p.correctCount, render: (p) => `${p.correctCount} / ${r.scoredCount}` },
+    { id: 'acc', header: t.games.accuracy, width: 110, filter: false, align: 'right', value: (p) => Math.round(acc(p) * 100), render: (p) => (r.scoredCount ? pct(acc(p)) : '—') },
+    { id: 'time', header: t.games.avgTime, width: 120, filter: false, align: 'right', value: (p) => avgTime(p) ?? 0, render: (p) => { const a = avgTime(p); return a == null ? '—' : `${a.toFixed(1)} s` } },
+    ...r.qstats.map<DataCol<RP>>((s) => ({ id: `q${s.index}`, header: `S${s.index + 1}`, width: 70, filter: false, sortable: false,
+      render: (p) => <span className="block text-center" title={answerText(s.q, p.history.find((x) => x.q === s.index)?.answer)}>{mark(p, s)}</span> })),
+  ]
+  return (
+    <DataView rows={r.players} cols={cols} getId={(p) => p.uid} maxHeight={640}
+      tile={{
+        leading: (p) => <Avatar avatar={p.avatar} size={36} />,
+        title: (p) => `${p.rank}. ${p.firstName} ${p.lastName}`, badge: (p) => <b className="tabular">{p.score}</b>,
+        fields: (p) => [
+          { label: t.games.correct, value: `${p.correctCount} / ${r.scoredCount}` },
+          { label: t.games.accuracy, value: r.scoredCount ? pct(acc(p)) : '—' },
+          { label: t.games.avgTime, value: avgTime(p) == null ? '—' : `${avgTime(p)!.toFixed(1)} s` },
+          { label: `S1–S${r.qstats.length}`, value: <span className="tracking-tight">{r.qstats.map((s) => mark(p, s)).join(' ')}</span> },
+        ],
+      }} />
+  )
 }
