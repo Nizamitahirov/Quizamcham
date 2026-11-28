@@ -36,6 +36,8 @@ export default function Account() {
   const [msg, setMsg] = useState('')
   const [plan, setPlan] = useState<PlanInfo | null>(null)
   const [confirm, setConfirm] = useState('')
+  const [delPw, setDelPw] = useState('')
+  const pwUser = !!user?.providerData.some((p) => p.providerId === 'password')
   const [delStep, setDelStep] = useState('')
   const [err, setErr] = useState('')
   const [docIds, setDoc] = useState<LegalId[] | null>(null)
@@ -64,9 +66,10 @@ export default function Account() {
   }
   const del = async () => {
     setErr(''); setDelStep('start')
-    try { await deleteMyAccount(user, setDelStep); nav('/', { replace: true }) } catch (e) {
+    try { await deleteMyAccount(user, setDelStep, pwUser ? delPw : undefined); nav('/', { replace: true }) } catch (e) {
       const code = (e as { code?: string }).code ?? ''
-      setErr(code.includes('popup-closed') || code.includes('cancelled') ? A.popupClosed : t.app.error); setDelStep('')
+      setErr(code.includes('popup-closed') || code.includes('cancelled') ? A.popupClosed
+        : code.includes('wrong-password') || code.includes('invalid-credential') || code.includes('missing-password') ? A.delWrongPw : t.app.error); setDelStep('')
     }
   }
   const upgrade = async () => {
@@ -178,7 +181,8 @@ export default function Account() {
             <label className="text-xs font-semibold text-white/60" htmlFor="del-c">{A.typeToConfirm(A.confirmWord)}</label>
             <div className="flex flex-wrap gap-2">
               <input id="del-c" className="input-dark h-11 max-w-40" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="off" />
-              <button className="btn bg-red-600 text-[#fff] hover:bg-red-700 disabled:opacity-40" disabled={confirm.trim().toUpperCase() !== A.confirmWord || !!delStep} onClick={() => void del()}>
+              {pwUser && <input id="del-pw" type="password" className="input-dark h-11 max-w-56" aria-label={A.delPassword} placeholder={A.delPassword} value={delPw} onChange={(e) => setDelPw(e.target.value)} autoComplete="current-password" />}
+              <button className="btn bg-red-600 text-[#fff] hover:bg-red-700 disabled:opacity-40" disabled={confirm.trim().toUpperCase() !== A.confirmWord || (pwUser && !delPw) || !!delStep} onClick={() => void del()}>
                 <Trash2 />{delStep ? (A.deleteSteps[delStep] ?? A.deleting) : A.deleteBtn}
               </button>
             </div>

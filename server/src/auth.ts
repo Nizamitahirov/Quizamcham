@@ -183,7 +183,13 @@ export function authRoutes(app: FastifyInstance) {
       // köçürülmüş Google istifadəçisi (e-poçt üzrə) və ya yeni hesab
       // e-poçt Google tərəfindən təsdiqlənib — eyni e-poçtlu mövcud hesaba bağlanır (köçürülmüş istifadəçilər daxil)
       r = await pool.query<UserRow>("select * from auth_users where email = $1 and provider <> 'anonymous'", [email])
-      if (r.rows[0]) await pool.query('update auth_users set google_sub = $1 where uid = $2', [p.sub, r.rows[0].uid])
+      // E-poçt qeydiyyatda təsdiqlənmir: kimsə başqasının ünvanı ilə şifrəli hesab açıb sahibin Google ilə girməsini gözləyə bilərdi
+      // (hesabı əvvəlcədən ələ keçirmə). Google ünvanı təsdiqləyir — köhnə şifrə silinir və digər sessiyalar bağlanır;
+      // həqiqi sahib istəsə "Şifrəni unutdum" ilə yeni şifrə qoyur.
+      if (r.rows[0]) {
+        await pool.query('update auth_users set google_sub = $1, password_hash = null where uid = $2', [p.sub, r.rows[0].uid])
+        await pool.query('delete from sessions where uid = $1', [r.rows[0].uid])
+      }
       else r = await pool.query<UserRow>("insert into auth_users (uid, email, provider, google_sub, display_name, photo_url) values ($1, $2, 'google.com', $3, $4, $5) returning *",
         [newUid(), email, p.sub, p.name ?? null, p.picture ?? null])
     }
@@ -269,9 +275,19 @@ export function authRoutes(app: FastifyInstance) {
   })
 
   // Öz hesabını silmək (Firestore məlumatlarını klient əvvəlcədən silir)
-  app.post('/api/auth/delete', async (req) => {
+  app.post<{ Body: { password?: string } }>('/api/auth/delete', { preHandler: limit('acct-del', 10, 600_000) }, async (req) => {
     const { auth } = await authFrom(bearer(req))
     if (!auth) throw err('auth/unauthenticated', 401)
+    // təkrar təsdiq: açıq qalmış sessiya ilə (məs. ortaq kompüter) hesabı birdəfəlik silmək olmasın
+    const me = (await pool.query<UserRow & { password_hash: string | null }>('select * from auth_users where uid = $1', [auth.uid])).rows[0]
+    // təsdiq: ya düzgün şifrə, ya da son 15 dəqiqədə yenidən giriş (Google pəncərəsi yeni sessiya yaradır)
+    if (me && me.provider !== 'anonymous') {
+      const pw = String(req.body?.password ?? '')
+      const pwOk = !!me.password_hash && pw !== '' && (await verifyPassword(pw, me.password_hash, me.uid))
+      const s = await pool.query<{ created_at: Date }>('select created_at from sessions where id = $1', [sha(bearer(req) ?? '')])
+      const recent = !!s.rows[0] && Date.now() - s.rows[0].created_at.getTime() <= 15 * 60_000
+      if (!pwOk && !recent) throw err(me.password_hash && pw ? 'auth/wrong-password' : 'auth/requires-recent-login', 401)
+    }
     await pool.query('delete from auth_users where uid = $1', [auth.uid])
     // yüklənmiş fayllar: profil şəkli, loqo, imza və sinif faylları
     const [{ purgeMedia }, { purgeFiles }] = await Promise.all([import('./media.js'), import('./files.js')])

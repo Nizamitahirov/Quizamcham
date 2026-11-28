@@ -183,7 +183,7 @@ function SignupChart({ rows }: { rows: Row[] }) {
           <div className="absolute inset-x-0 bottom-6 top-0 flex flex-col-reverse justify-between">{ticks.map((v) => <div key={v} className="border-t border-line/70" />)}</div>
           <div className="absolute inset-x-0 bottom-6 top-0 flex items-end gap-[2px] pl-1" role="img" aria-label={C.signups}>
             {days.map((d, i) => (
-              <div key={i} className="flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} tabIndex={0} aria-label={`${fmtDayMonth(d.date)}: ${d.total}`}>
+              <div key={i} className="flex h-full flex-1 items-end" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} tabIndex={0} role="img" aria-label={`${fmtDayMonth(d.date)}: ${d.total}`}>
                 <div className="w-full rounded-t-[4px] transition-opacity" style={{ height: `${(d.total / max) * 100}%`, minHeight: d.total ? 3 : 0, background: BAR, opacity: hover == null || hover === i ? 1 : 0.45 }} />
               </div>
             ))}
@@ -233,7 +233,7 @@ function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
         </label>
       </div>
       {shown.length === 0 ? <p className="p-6 text-center text-sm text-muted">{C.noUsers}</p> : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={C.users}>
           <table className="w-full min-w-[980px] text-sm">
             <thead className="bg-surface/60 text-left text-xs uppercase tracking-wide text-muted">
               <tr>{[C.cols.name, C.cols.contact, C.cols.type, C.cols.org, C.cols.status, C.cols.activity, C.cols.joined, ''].map((h, i) => <th key={i} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
@@ -532,7 +532,7 @@ function Payments() {
       actions={<span className={`chip ${review ? 'chip-bad' : 'chip-ok'}`}>{paid.length} · {sum.toFixed(2)} ₼{review ? ` · ${Y.st.REVIEW}: ${review}` : ''}</span>}>
       {!d.configured && <p className="mb-2 text-sm text-amber-300">{Y.adminOff}</p>}
       {!d.items.length ? <p className="text-sm text-fg2">{Y.adminEmpty}</p> : (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={Y.adminTitle}>
           <table className="w-full min-w-[560px] text-sm">
             <tbody>
               {d.items.slice(0, 20).map((x) => (

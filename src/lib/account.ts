@@ -427,10 +427,13 @@ export async function exportMyData(uid: string) {
  * Hesabın tam silinməsi: quizlər, keçirdiyi oyunlar, məşq və oyun tarixçəsi, müraciətlər, profil, komanda qeydi və giriş hesabı.
  * Razılıq jurnalı (yalnız uid, tip, versiya, tarix) sübut kimi saxlanılır — məxfilik siyasətinin 7-ci bölməsi.
  */
-export async function deleteMyAccount(user: User, onStep?: (s: string) => void) {
-  const { reauthenticateWithPopup, deleteUser } = await import('firebase/auth')
-  // təhlükəsizlik: son giriş təsdiqi (Firebase həssas əməliyyat üçün tələb edir)
-  if (user.providerData.some((p) => p.providerId === 'google.com')) await reauthenticateWithPopup(user, new GoogleAuthProvider())
+export async function deleteMyAccount(user: User, onStep?: (s: string) => void, password?: string) {
+  const { reauthenticateWithPopup, reauthenticateWithCredential, EmailAuthProvider, deleteUser } = await import('firebase/auth')
+  // təhlükəsizlik: son giriş təsdiqi — HEÇ NƏ silinməzdən ƏVVƏL (səhv şifrədə məlumat itməsin)
+  if (user.providerData.some((p) => p.providerId === 'password')) {
+    if (!password) throw Object.assign(new Error('auth/missing-password'), { code: 'auth/missing-password' })
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email ?? '', password))
+  } else if (user.providerData.some((p) => p.providerId === 'google.com')) await reauthenticateWithPopup(user, new GoogleAuthProvider())
   const uid = user.uid
   const { deleteGame, deleteQuiz } = await import('../firebase/db')
   await logAudit('account_deleted', { target: uid, targetEmail: user.email ?? '' })

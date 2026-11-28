@@ -23,7 +23,16 @@ export default function OrgTeam() {
   const [created, setCreated] = useState<{ email: string; password: string } | null>(null)
   const reload = useCallback(() => { if (org.role === 'owner') void listOrgMembers(org.id).then(setRows).catch(() => setRows([])) }, [org.role, org.id])
   useEffect(reload, [reload])
-  if (org.role !== 'owner') return <div className="mx-auto max-w-3xl p-8"><p className="card p-6 text-sm font-semibold text-amber-300">{t.access.noPerm}</p></div>
+  // müəssisə sahibi deyil: "icazə yoxdur" yox, bölmənin nə üçün olduğunu izah edirik
+  if (org.role !== 'owner') return (
+    <div className="mx-auto max-w-3xl p-8">
+      <div className="card flex flex-col items-start gap-4 p-6">
+        <span className="icon-tile h-10 w-10"><Building2 className="h-5 w-5" /></span>
+        <p className="text-sm text-fg2">{O.onlyInst}</p>
+        <Link to="/pricing#request" className="btn btn-primary btn-sm">{O.instCta}</Link>
+      </div>
+    </div>
+  )
   const used = rows?.length ?? 0
   const full = used >= org.seats
   const act = async (fn: () => Promise<unknown>, ok?: string) => { setMsg(null); try { await fn(); if (ok) setMsg({ ok: true, text: ok }) } catch { setMsg({ ok: false, text: T.errors.failed }) } reload() }

@@ -107,7 +107,8 @@ export async function runQuery(caller: Caller, q: Query): Promise<{ path: string
   }
   order.push('id asc')
   let sql = `select path, data from docs where ${conds.join(' and ')} order by ${order.join(', ')}`
-  if (q.limit) { args.push(Math.max(0, Math.min(10000, Math.floor(q.limit)))); sql += ` limit $${args.length}` }
+  // limitsiz sorğu da həddən böyük olmasın (bir istifadəçi bütün kolleksiyanı təkrar-təkrar çəkib serveri yükləməsin)
+  args.push(q.limit ? Math.max(0, Math.min(10000, Math.floor(q.limit))) : 5000); sql += ` limit $${args.length}`
   const r = await pool.query<{ path: string; data: Doc }>(sql, args)
   // Firestore kimi: nəticədəki hər sənəd üçün "list" icazəsi olmalıdır, əks halda bütün sorğu rədd olunur
   if (!caller.bypass) {

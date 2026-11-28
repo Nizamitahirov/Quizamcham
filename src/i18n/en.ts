@@ -204,7 +204,7 @@ export const en: Dict = {
   acct: {
     startTitle: 'Welcome to Jabr', startSub: 'Sign in or create an account in one click',
     google: 'Continue with Google', googleBusy: 'Opening Google…', teamLogin: 'Team member? Sign in with email',
-    popupClosed: 'The Google window was closed. Please try again.', googleOff: 'Google sign-in is not set up on this address yet. Please sign in with email and password.', unauthorized: 'Google sign-in is not yet enabled for this domain.',
+    delPassword: 'Your password to confirm', delWrongPw: 'Incorrect password.', popupClosed: 'The Google window was closed. Please try again.', googleOff: 'Google sign-in is not set up on this address yet. Please sign in with email and password.', unauthorized: 'Google sign-in is not yet enabled for this domain.',
     forTrainers: 'For trainers', forTrainersPts: ['3 days free, every feature', 'Live, automatic and self-paced games', 'Reports, certificates, analytics'],
     forStudents: 'For students', forStudentsPts: ['Public quizzes — unlimited practice', 'Explanations and correct answers', 'Result history'],
     signIn: 'Sign in', signUp: 'Sign up', signOut: 'Sign out', freeTrial: '3 days free',
@@ -238,7 +238,7 @@ export const en: Dict = {
     levels: ['School student', 'Bachelor', 'Master', 'PhD', 'Course participant', 'Professional'],
     interestOptions: ['AI', 'Digital skills', 'Business', 'Finance', 'Marketing', 'Programming', 'Languages', 'Leadership', 'Maths', 'Science', 'History & culture'],
     sources: ['Google', 'Instagram', 'LinkedIn', 'Facebook', 'Recommendation', 'Training or event', 'Other'],
-    org: {
+    org: { onlyInst: 'This section is for accounts with an institution licence: here you create trainer accounts for your organisation and manage seats.', instCta: 'About the institution plan', 
       nav: 'My team', title: 'My team', sub: 'Trainer accounts under your institution license', seats: (u: number, n: number) => `${u}/${n} seats used`,
       add: 'Add trainer', full: 'All seats are in use — contact us for more seats.', inherit: 'Trainers use the institution license; quizzes are shared within the institution and you see their games and analytics.',
       created: 'Account created. Send the temporary password over a secure channel — the trainer sets their own password on first sign-in.',
