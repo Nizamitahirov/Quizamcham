@@ -75,7 +75,9 @@ export class Auth {
         auth.currentUser = auth._mkUser(r.user); auth._save()
       },
       async delete() {
-        await http(auth._base, '/api/auth/delete', {}, await auth._headers(), 'auth/')
+        // şifrəli hesab: təkrar təsdiq (reauthenticateWithCredential) zamanı verilən şifrə serverdə yenidən yoxlanılır
+        try { await http(auth._base, '/api/auth/delete', auth._pendingPassword ? { password: auth._pendingPassword } : {}, await auth._headers(), 'auth/') }
+        finally { auth._pendingPassword = null }
         await auth._set(null, null)
       },
     }

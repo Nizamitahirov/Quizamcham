@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { Check } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -22,10 +22,15 @@ export function Section({ icon: Icon, title, sub, children, actions, className =
 }
 
 export function Field({ label, hint, children, className = '' }: { label: string; hint?: string; children: ReactNode; className?: string }) {
+  // etiket sahəyə bağlanır (ekran oxuyucusu "adsız sahə" demir): tək input/select/textarea — aria-labelledby, qalanı — qrup
+  const id = useId()
+  const lid = `${id}-l`
+  const one = isValidElement(children) && typeof children.type === 'string' && ['input', 'select', 'textarea'].includes(children.type)
+    && !(children.props as Record<string, unknown>)['aria-label'] && !(children.props as Record<string, unknown>)['aria-labelledby']
   return (
-    <div className={className}>
-      <span className="label">{label}</span>
-      {children}
+    <div className={className} role={one ? undefined : 'group'} aria-labelledby={one ? undefined : lid}>
+      <span className="label" id={lid}>{label}</span>
+      {one ? cloneElement(children as ReactElement<Record<string, unknown>>, { 'aria-labelledby': lid }) : children}
       {hint && <p className="mt-1.5 text-xs text-muted">{hint}</p>}
     </div>
   )
@@ -154,9 +159,10 @@ export function PctBadge({ pct }: { pct: number }) {
 }
 
 /** İrəliləyiş zolağı. */
-export function Progress({ value, className = '' }: { value: number; className?: string }) {
+export function Progress({ value, className = '', label }: { value: number; className?: string; label?: string }) {
+  // ekran oxuyucusu üçün ad (verilməyibsə faiz) — axe: aria-progressbar-name
   return (
-    <div className={`h-1.5 overflow-hidden rounded-full bg-white/[.07] ${className}`} role="progressbar" aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
+    <div className={`h-1.5 overflow-hidden rounded-full bg-white/[.07] ${className}`} role="progressbar" aria-label={label ?? `${Math.round(value)}%`} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
       <motion.div className="h-full rounded-full" style={{ background: 'var(--grad)' }} initial={{ width: 0 }} animate={{ width: `${Math.max(0, Math.min(100, value))}%` }} transition={{ type: 'spring', stiffness: 120, damping: 22 }} />
     </div>
   )

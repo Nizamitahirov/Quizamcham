@@ -414,6 +414,7 @@ service cloud.firestore {
       match /submissions/{sid} {
         function task() { return get(/databases/$(db)/documents/classes/$(cid)/tasks/$(request.resource.data.taskId)).data; }
         function lateNow() { return task().get('dueAt', null) != null && request.time > task().dueAt; }
+        allow get: if registered() && sid.matches(request.auth.uid + '_.*') && (resource == null || resource.data.uid == request.auth.uid);
         allow read: if classOwner(cid) || (registered() && resource.data.uid == request.auth.uid);
         allow delete: if classOwner(cid);
         allow update: if classOwner(cid) && sid == resource.data.uid + '_' + resource.data.taskId

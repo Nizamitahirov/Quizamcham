@@ -96,7 +96,7 @@ function useSpot() {
 function Stage({ cfg, capRef, hq, view, spin }: { cfg: AvatarConfig; capRef: React.RefObject<CaptureApi | null>; hq: boolean; view: View; spin: boolean }) {
   const spot = useSpot()
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ position: VIEWS.full.pos, fov: 30 }} gl={{ preserveDrawingBuffer: true, alpha: true, antialias: !hq, powerPreference: 'high-performance' }} aria-label={V.title}>
+    <Canvas shadows dpr={[1, 2]} camera={{ position: VIEWS.full.pos, fov: 30 }} gl={{ preserveDrawingBuffer: true, alpha: true, antialias: !hq, powerPreference: 'high-performance' }} role="img" aria-label={V.title}>
       <hemisphereLight args={['#FFFFFF', '#5A5F86', 0.75]} />
       <directionalLight position={[2.4, 4.4, 4]} intensity={1.9} color="#FFF6EC" castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.02} shadow-radius={8}
         shadow-camera-left={-2} shadow-camera-right={2} shadow-camera-top={3} shadow-camera-bottom={-0.5} />
@@ -301,7 +301,7 @@ export default function AvatarStudio() {
   const tool = 'btn btn-sm border-white/15 bg-black/30 text-[#fff] backdrop-blur hover:bg-black/45 disabled:opacity-40'
   return (
     <StudentShell back="-1" title={V.title} width="max-w-7xl" actions={
-      <button className="btn btn-primary btn-sm" disabled={busy || !dirty} onClick={() => void save()}>{busy ? <Loader2 className="animate-spin" /> : <Save />}<span className="hidden sm:inline">{busy ? V.saving : V.save}</span></button>
+      <button className="btn btn-primary btn-sm" disabled={busy || !dirty} onClick={() => void save()} aria-label={busy ? V.saving : V.save}>{busy ? <Loader2 className="animate-spin" /> : <Save />}<span className="hidden sm:inline">{busy ? V.saving : V.save}</span></button>
     }>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_460px]">
         <section className="theme-dark relative overflow-hidden rounded-[var(--radius)] border border-line lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]"
@@ -309,7 +309,7 @@ export default function AvatarStudio() {
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(8,9,20,.45)_100%)]" />
           <div className="h-[56dvh] min-h-80 lg:h-full">{ready ? <Stage cfg={cfg} capRef={capRef} hq={hq} view={CAT_VIEW[cat]} spin={spin} /> : <div className="flex h-full items-center justify-center"><Spinner /></div>}</div>
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-            <button className={tool} onClick={() => change(randomAvatar())}><Dices /><span className="hidden sm:inline">{V.random}</span></button>
+            <button className={tool} onClick={() => change(randomAvatar())} aria-label={V.random} title={V.random}><Dices /><span className="hidden sm:inline">{V.random}</span></button>
             <button className={`${tool} btn-icon`} disabled={!canUndo} onClick={undo} aria-label={V.undo} title={V.undo}><Undo2 /></button>
             <button className={`${tool} btn-icon`} disabled={!canRedo} onClick={redo} aria-label={V.redo} title={V.redo}><Redo2 /></button>
             <button className={`${tool} btn-icon`} onClick={() => change(DEFAULT_AVATAR)} aria-label={V.reset} title={V.reset}><RotateCcw /></button>

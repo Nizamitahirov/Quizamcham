@@ -455,6 +455,8 @@ async function evaluate(c: Ctx): Promise<boolean> {
     }
     // tapşırıq təhvili: tələbə öz işini yazır (qiymətə toxuna bilmir), müəllim qiymətləndirir və qaytarır
     if (path.length === 4 && sub === 'submissions') {
+      // öz təhvili: hələ yaradılmayıbsa da (id = uid_taskId) oxumaq olar — boş nəticə, 403 xətası yox
+      if (op === 'get' && c.registered() && subId.startsWith(`${c.uid}_`)) return res === null || f(res, 'uid') === c.uid
       if (read) return (await classOwner(cid)) || (c.registered() && (await ok(() => f(rd(), 'uid') === c.uid)))
       if (op === 'delete') return classOwner(cid)
       const d = nd()
@@ -532,6 +534,12 @@ async function evaluate(c: Ctx): Promise<boolean> {
       const uid = subId
       if (read) return (c.registered() && c.uid === uid) || ((await c.isAdmin()) && g(await c.get(`courses/${id}`), 'ownerUid', '') === c.uid)
       if (op === 'delete') return false
+      // kursa yazılmaq: yalnız boş irəliləyiş sənədi (heç bir quiz "keçilmiş" deyil); irəliləyişi yalnız server yazır
+      if (op === 'create') {
+        const d = nd()
+        return c.registered() && c.uid === uid && keysOnly(d, ['uid', 'name', 'done', 'at']) && f(d, 'uid') === uid
+          && str(g(d, 'name', ''), 80) && isList(f(d, 'done')) && size(f(d, 'done')) === 0 && isReq(f(d, 'at'), now)
+      }
       return false // kurs irəliləyişini yalnız server yazır (keçid faizi serverdə yoxlanılır)
     }
     return false

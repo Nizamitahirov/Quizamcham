@@ -438,7 +438,7 @@ export const az = {
     // giriş / qeydiyyat
     startTitle: 'Jabr-a xoş gəlmisiniz', startSub: 'Bir kliklə daxil olun və ya qeydiyyatdan keçin',
     google: 'Google ilə davam et', googleBusy: 'Google açılır…', teamLogin: 'Komanda üzvüsünüz? E-poçt ilə daxil olun',
-    popupClosed: 'Google pəncərəsi bağlandı. Yenidən cəhd edin.', googleOff: 'Google ilə giriş bu ünvanda hələ qoşulmayıb. Zəhmət olmasa e-poçt və şifrə ilə daxil olun.', unauthorized: 'Bu domen üçün Google girişi hələ aktiv deyil.',
+    delPassword: 'Təsdiq üçün şifrəniz', delWrongPw: 'Şifrə düzgün deyil.', popupClosed: 'Google pəncərəsi bağlandı. Yenidən cəhd edin.', googleOff: 'Google ilə giriş bu ünvanda hələ qoşulmayıb. Zəhmət olmasa e-poçt və şifrə ilə daxil olun.', unauthorized: 'Bu domen üçün Google girişi hələ aktiv deyil.',
     forTrainers: 'Təlimçilər üçün', forTrainersPts: ['3 gün pulsuz, bütün funksiyalar', 'Canlı, avtomatik və öz tempində oyunlar', 'Hesabat, sertifikat, analitika'],
     forStudents: 'Tələbələr üçün', forStudentsPts: ['İctimai quizlər — limitsiz məşq', 'Hər cəhddən sonra izah və düzgün cavab', 'Nəticə tarixçəsi'],
     signIn: 'Daxil ol', signUp: 'Qeydiyyat', signOut: 'Çıxış', freeTrial: '3 gün pulsuz',
@@ -474,7 +474,7 @@ export const az = {
     interestOptions: ['Süni intellekt', 'Rəqəmsal bacarıqlar', 'Biznes', 'Maliyyə', 'Marketinq', 'Proqramlaşdırma', 'Dillər', 'Liderlik', 'Riyaziyyat', 'Elm', 'Tarix və mədəniyyət'],
     sources: ['Google', 'Instagram', 'LinkedIn', 'Facebook', 'Tövsiyə / dost', 'Təlim və ya tədbir', 'Digər'],
     // müəssisə
-    org: {
+    org: { onlyInst: 'Bu bölmə müəssisə lisenziyası olan hesablar üçündür: burada təşkilatınız üçün təlimçi hesabları yaradır və yer sayını idarə edirsiniz.', instCta: 'Müəssisə paketi haqqında', 
       nav: 'Komandam', title: 'Komandam', sub: 'Müəssisə lisenziyası üzrə təlimçi hesablarınız', seats: (u: number, n: number) => `${u}/${n} yer istifadə olunub`,
       add: 'Təlimçi əlavə et', full: 'Bütün yerlər doludur — əlavə yer üçün müraciət edin.', inherit: 'Təlimçilər müəssisənin lisenziyasından istifadə edir; quizlər müəssisə daxilində ortaqdır, onların oyunlarını və analitikasını görürsünüz.',
       created: 'Hesab yaradıldı. Müvəqqəti şifrəni təlimçiyə təhlükəsiz kanalla göndərin — ilk girişdə öz şifrəsini təyin edəcək.',

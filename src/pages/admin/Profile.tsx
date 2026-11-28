@@ -114,9 +114,9 @@ export default function Profile() {
               <Field label={t.profile.avatar} className="sm:col-span-2">
                 <div className="flex flex-wrap items-center gap-2">
                   <My3D uid={uid3d} selected={p.avatar?.style === '3d'} onPick={(a) => set({ avatar: a, photoUrl: '' })} />
-                  {PRESETS.map((a) => {
+                  {PRESETS.map((a, i) => {
                     const on = p.avatar?.seed === a.seed && p.avatar?.style === a.style
-                    return <button key={a.style + a.seed} type="button" onClick={() => set({ avatar: a, photoUrl: '' })} className={`rounded-full p-0.5 transition ${on ? 'ring-2 ring-brand ring-offset-2' : 'opacity-80 hover:opacity-100'}`}><Avatar avatar={a} size={40} /></button>
+                    return <button key={a.style + a.seed} type="button" aria-label={`${t.profile.avatar} ${i + 1}`} aria-pressed={on} onClick={() => set({ avatar: a, photoUrl: '' })} className={`rounded-full p-0.5 transition ${on ? 'ring-2 ring-brand ring-offset-2' : 'opacity-80 hover:opacity-100'}`}><Avatar avatar={a} size={40} /></button>
                   })}
                   <button type="button" className="btn btn-secondary btn-sm" onClick={() => set({ avatar: randomAvatar(), photoUrl: '' })}><Dices />{t.join.random}</button>
                 </div>
