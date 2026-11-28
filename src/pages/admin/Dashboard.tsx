@@ -54,10 +54,10 @@ export default function Dashboard() {
   useEffect(() => { if (user?.uid) void loadProfile(user.uid).then((p) => setProfName(p?.name?.split(' ')[0] ?? '')).catch(() => {}) }, [user?.uid])
   const name = profName || user?.displayName?.split(' ')[0] || (user?.email ?? '').split('@')[0]
   const cards = [
-    { icon: ListChecks, label: t.admin.kpiQuizzes, value: quizCount ?? '–' },
-    { icon: Gamepad2, label: t.admin.kpiGames, value: games ? kpi.games : '–' },
-    { icon: Users, label: t.admin.kpiPlayers, value: games ? kpi.players : '–' },
-    { icon: Target, label: t.admin.kpiAccuracy, value: games ? `${kpi.accuracy}%` : '–' },
+    { icon: ListChecks, label: t.admin.kpiQuizzes, value: quizCount ?? '–', c: '#E11D2A' },
+    { icon: Gamepad2, label: t.admin.kpiGames, value: games ? kpi.games : '–', c: '#EA580C' },
+    { icon: Users, label: t.admin.kpiPlayers, value: games ? kpi.players : '–', c: '#0284C7' },
+    { icon: Target, label: t.admin.kpiAccuracy, value: games ? `${kpi.accuracy}%` : '–', c: '#059669' },
   ]
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-8">
@@ -79,12 +79,13 @@ export default function Dashboard() {
       </motion.section>
 
       {maint && <p className="mb-4 rounded-xl bg-green-500/10 px-4 py-2 text-sm font-semibold text-green-300" role="status">{maint}</p>}
-      <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="tint-grid mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {cards.map((c, i) => (
-          <motion.div key={c.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="card p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><c.icon className="h-5 w-5" /></div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted">{c.label}</div>
-            <div className="mt-1 text-3xl font-black tracking-tight">{c.value}</div>
+          <motion.div key={c.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.06 * i, ease: [0.22, 1, 0.36, 1], duration: 0.5 }}
+            className="tint-card p-5" style={{ '--c': c.c } as React.CSSProperties}>
+            <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl text-[#fff] shadow-[0_8px_20px_-8px_var(--c)]" style={{ background: 'var(--c)' }}><c.icon className="h-5 w-5" /></div>
+            <div className="text-[11px] font-bold uppercase tracking-[.14em] text-muted">{c.label}</div>
+            <div className="mt-1 font-display text-[34px] font-black leading-none tracking-tight tabular">{c.value}</div>
           </motion.div>
         ))}
       </div>

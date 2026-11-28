@@ -104,16 +104,16 @@ export function SwitchRow({ checked, onChange, label, desc, icon: Icon }: { chec
 /** Tab naviqasiyası (pill üslubu). */
 export function Tabs<T extends string>({ value, tabs, onChange, id = 'tabs' }: { value: T; tabs: { value: T; label: string; icon?: LucideIcon; badge?: number; count?: number }[]; onChange: (v: T) => void; id?: string }) {
   return (
-    <div className="flex max-w-full gap-1 overflow-x-auto rounded-xl border border-line bg-white/[.03] p-1 scrollbar-thin" role="tablist">
+    <div className="flex max-w-full gap-1 overflow-x-auto rounded-full border border-line bg-white/[.035] p-1 scrollbar-none" role="tablist">
       {tabs.map((tb) => {
         const on = tb.value === value
         return (
           <button key={tb.value} type="button" role="tab" aria-selected={on} onClick={() => onChange(tb.value)}
-            className={`relative flex shrink-0 items-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition ${on ? 'text-fg' : 'text-muted hover:text-fg'}`}>
-            {on && <motion.span layoutId={`${id}-pill`} className="absolute inset-0 rounded-lg border border-line-strong bg-raised2" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
+            className={`relative flex min-h-[40px] shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors ${on ? 'text-[#fff]' : 'text-muted hover:text-fg'}`}>
+            {on && <motion.span layoutId={`${id}-pill`} className="glossy absolute inset-0 rounded-full bg-[var(--primary)] shadow-[var(--shadow-brand)]" transition={{ type: 'spring', stiffness: 500, damping: 38 }} />}
             <span className="relative flex items-center gap-2">
               {tb.icon && <tb.icon className="h-4 w-4" />}{tb.label}
-              {tb.count != null && <span className={`rounded-md px-1.5 text-[11px] font-bold tabular ${on ? 'bg-white/10 text-fg' : 'bg-white/5 text-muted'}`}>{tb.count}</span>}
+              {tb.count != null && <span className={`rounded-md px-1.5 text-[11px] font-bold tabular ${on ? 'bg-[#fff]/20 text-[#fff]' : 'bg-white/5 text-muted'}`}>{tb.count}</span>}
               {tb.badge ? <span className="rounded-full bg-red-500/20 px-1.5 text-[10px] font-bold text-red-300">{tb.badge}</span> : null}
             </span>
           </button>
@@ -138,11 +138,13 @@ export function EmptyState({ icon: Icon, title, text, action, className = '' }: 
   )
 }
 
-/** Göstərici kartı. */
+/** Vurğu kartının aksent rəngi (07 §6.1c). */
+const TONE_C = { brand: '#F0262F', ok: '#10B981', warn: '#F59E0B', info: '#0EA5E9' } as const
+/** Göstərici kartı — tint-card (kursor glow + yüngül tilt, useCardTilt valideyndə). */
 export function Stat({ icon: Icon, label, value, hint, tone = 'brand' }: { icon: LucideIcon; label: string; value: ReactNode; hint?: ReactNode; tone?: 'brand' | 'ok' | 'warn' | 'info' }) {
   const toneCls = { brand: 'icon-tile', ok: 'bg-emerald-500/12 text-emerald-300 border border-emerald-500/20', warn: 'bg-amber-500/12 text-amber-300 border border-amber-500/20', info: 'bg-sky-500/12 text-sky-300 border border-sky-500/20' }[tone]
   return (
-    <div className="card flex items-start gap-3 p-4 sm:p-5">
+    <div className="tint-card flex items-start gap-3 p-4 sm:p-5" style={{ '--c': TONE_C[tone] } as React.CSSProperties}>
       <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${toneCls}`}><Icon className="h-5 w-5" /></span>
       <div className="min-w-0">
         <p className="text-xs font-medium text-muted">{label}</p>
