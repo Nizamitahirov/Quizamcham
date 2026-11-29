@@ -1,14 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
-import { FileText, Megaphone, Printer, ScrollText, ShieldCheck, UserCheck } from 'lucide-react'
+import { FileText, Megaphone, Printer, ScrollText, ShieldCheck } from 'lucide-react'
 import { currentLang, t } from '../i18n/az'
 import { LEGAL, LEGAL_VERSION, type LegalId } from '../content/legal'
 import { Logo } from '../components/Brand'
 import { LangSwitch } from '../components/LangSwitch'
 
-const ICON: Record<LegalId, typeof ShieldCheck> = { privacy: ShieldCheck, terms: ScrollText, consent: UserCheck, marketing: Megaphone }
-const PATH: Record<LegalId, string> = { privacy: '/privacy', terms: '/terms', consent: '/consent', marketing: '/marketing-consent' }
+const ICON: Record<LegalId, typeof ShieldCheck> = { privacy: ShieldCheck, terms: ScrollText, marketing: Megaphone }
+const PATH: Record<LegalId, string> = { privacy: '/privacy', terms: '/terms', marketing: '/marketing-consent' }
 
-/** Hüquqi sənədlər: məxfilik siyasəti, istifadə şərtləri, fərdi məlumatların emalına razılıq, marketinq razılığı. */
+/** Hüquqi sənədlər: məxfilik siyasəti, istifadə şərtləri, marketinq razılığı. */
 export default function Privacy() {
   const { pathname } = useLocation()
   const docs = LEGAL[currentLang()]

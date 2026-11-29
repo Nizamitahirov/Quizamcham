@@ -155,7 +155,6 @@ export default function Account() {
             <section className="glass p-6">
               <h2 className="mb-3 flex items-center gap-2 text-lg font-black"><ShieldCheck className="h-5 w-5 text-accent" />{A.consentsTitle}</h2>
               <ul className="flex flex-col gap-3 text-sm">
-                <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" /><span><span className="font-semibold">{t.legal.consent}</span> <LegalLink onOpen={() => setDoc(['consent'])} /><span className="block text-xs text-white/50">{A.consentGiven(ts(profile.dataConsentAt ?? profile.termsAt), profile.consentVersion ?? LEGAL_VERSION)}</span><span className="block text-xs text-white/40">{A.withdrawData}</span></span></li>
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" /><span><span className="font-semibold">{t.legal.privacy} · {t.legal.terms}</span> <LegalLink onOpen={() => setDoc(['privacy', 'terms'])} /><span className="block text-xs text-white/50">{A.consentGiven(ts(profile.termsAt), profile.consentVersion ?? LEGAL_VERSION)}</span></span></li>
                 <li className="flex items-start justify-between gap-3 border-t border-white/10 pt-3">
                   <span><span className="font-semibold">{A.marketingOn}</span> <LegalLink onOpen={() => setDoc(['marketing'])} /><span className="block text-xs text-white/50">{A.marketingHint}</span>{profile.marketingAt && <span className="block text-xs text-white/40">{ts(profile.marketingAt)}</span>}</span>

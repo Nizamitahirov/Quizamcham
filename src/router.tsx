@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom'
+import { createBrowserRouter, Navigate } from 'react-router-dom'
 import { LANG_BASE } from './i18n/az'
 import { lazy, type ReactNode } from 'react'
 import App from './App'
@@ -58,7 +58,7 @@ export const router = createBrowserRouter([
       { path: '/join', element: S(<Join />) },
       { path: '/privacy', element: S(<Privacy />) },
       { path: '/terms', element: S(<Privacy />) },
-      { path: '/consent', element: S(<Privacy />) },
+      { path: '/consent', element: <Navigate to="/privacy" replace /> },
       { path: '/marketing-consent', element: S(<Privacy />) },
       { path: '/play', element: S(<Play />) },
       { path: '/q/:code', element: S(<Play />) },

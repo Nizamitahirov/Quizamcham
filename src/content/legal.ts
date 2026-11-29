@@ -1,5 +1,5 @@
 /**
- * Hüquqi sənədlər (məxfilik siyasəti, istifadə şərtləri, fərdi məlumatların emalına razılıq, marketinq razılığı).
+ * Hüquqi sənədlər (məxfilik siyasəti, istifadə şərtləri, marketinq razılığı).
  * Azərbaycan Respublikasının "Fərdi məlumatlar haqqında" Qanunu və GDPR-ın ən yaxşı təcrübələri əsasında hazırlanıb.
  * Versiya dəyişəndə LEGAL_VERSION artırılır — istifadəçinin verdiyi razılıq bu versiya ilə qeyd olunur.
  * Qeyd: operatorun hüquqi adı və VÖEN-i məlum olanda OPERATOR sahəsinə əlavə edin.
@@ -7,7 +7,7 @@
 export const LEGAL_VERSION = '2026-11-11'
 export const OPERATOR = { name: 'Jabr platformasının operatoru', nameEn: 'the operator of the Jabr platform', nameRu: 'оператор платформы Jabr', email: 'nt.nizamitahir@gmail.com', phone: '+994 99 777 70 09' }
 
-export type LegalId = 'privacy' | 'terms' | 'consent' | 'marketing'
+export type LegalId = 'privacy' | 'terms' | 'marketing'
 export interface LegalSection { h: string; p?: string[]; list?: string[] }
 export interface LegalDoc { id: LegalId; title: string; summary: string; sections: LegalSection[] }
 
@@ -114,17 +114,6 @@ const az: LegalDoc[] = [
     ],
   },
   {
-    id: 'consent', title: 'Fərdi məlumatların emalına razılıq',
-    summary: 'Qeydiyyat zamanı verdiyiniz razılığın tam mətni.',
-    sections: [
-      { h: 'Razılığın mətni', p: [`Mən, Jabr platformasında qeydiyyatdan keçməklə, "Fərdi məlumatlar haqqında" Azərbaycan Respublikası Qanununa uyğun olaraq ${O.name}na ("Operator") aşağıda göstərilən fərdi məlumatlarımın göstərilən məqsədlərlə toplanmasına, işlənməsinə, saxlanmasına və məhv edilməsinə azad, konkret və məlumatlı razılıq verirəm.`] },
-      { h: 'Məlumatlar', list: ['ad, soyad, e-poçt, Google profil şəkli;', 'telefon nömrəsi, ölkə, şəhər;', 'peşə və ya təhsil məlumatları (sektor, vəzifə, təşkilat, təhsil müəssisəsi, ixtisas, səviyyə);', 'maraq sahələri, platformanı necə tapdığım;', 'platformadakı fəaliyyətim: quizlər, oyunlar, nəticələr, müraciətlər.'] },
-      { h: 'Məqsədlər', list: ['hesabımın yaradılması və idarə olunması;', 'platformanın funksiyalarının (oyunlar, məşq, sertifikat, hesabat) göstərilməsi;', 'sınaq, plan və lisenziyaların idarə olunması, müraciətlərimə cavab verilməsi və mənimlə əlaqə saxlanılması;', 'xidmətin təhlükəsizliyi və təkmilləşdirilməsi.'] },
-      { h: 'Saxlama və ötürmə', p: ['Məlumatlarımın Avropa İttifaqında (Almaniya) yerləşən serverdə saxlanmasına (transsərhəd ötürməyə) və xidmət təminatçıları (Contabo GmbH, Google LLC, Cloudflare, Inc.) tərəfindən Operatorun tapşırığı ilə emal edilməsinə razıyam.'] },
-      { h: 'Müddət və geri götürmə', p: ['Razılıq hesabım silinənədək qüvvədədir. Onu istənilən vaxt "Hesabım" səhifəsində hesabı silməklə və ya Operatora yazılı müraciətlə geri götürə bilərəm. Razılığı geri götürdükdə platformadan istifadə mümkün olmayacaq; geri götürmə ondan əvvəlki emalın qanuniliyinə təsir etmir.'] },
-    ],
-  },
-  {
     id: 'marketing', title: 'Marketinq bildirişlərinə razılıq',
     summary: 'İstəyə bağlıdır — vermədikdə də platformadan tam istifadə edə bilərsiniz.',
     sections: [
@@ -222,17 +211,6 @@ const en: LegalDoc[] = [
     ],
   },
   {
-    id: 'consent', title: 'Consent to personal data processing',
-    summary: 'The full text of the consent you give at sign-up.',
-    sections: [
-      { h: 'Consent text', p: [`By signing up to the Jabr platform I give ${O.nameEn} ("Operator") my free, specific and informed consent, under the Law of the Republic of Azerbaijan "On Personal Data", to collect, process, store and destroy the personal data listed below for the stated purposes.`] },
-      { h: 'Data', list: ['first and last name, email, Google profile photo;', 'phone number, country, city;', 'work or education details (sector, position, organisation, institution, field, level);', 'interests and how I found the platform;', 'my activity on the platform: quizzes, games, results, requests.'] },
-      { h: 'Purposes', list: ['creating and managing my account;', 'providing platform features (games, practice, certificates, reports);', 'managing trials, plans and licenses, answering my requests and contacting me;', 'security and improvement of the service.'] },
-      { h: 'Storage and transfer', p: ['I agree that my data is stored on a server in the European Union (Germany) (cross-border transfer) and processed by service providers (Contabo GmbH, Google LLC, Cloudflare, Inc.) on the Operator’s instructions.'] },
-      { h: 'Duration and withdrawal', p: ['This consent is valid until my account is deleted. I can withdraw it at any time by deleting my account on "My account" or by writing to the Operator. Without this consent the platform cannot be used; withdrawal does not affect earlier processing.'] },
-    ],
-  },
-  {
     id: 'marketing', title: 'Consent to marketing messages',
     summary: 'Optional — you can use the platform fully without it.',
     sections: [
@@ -327,17 +305,6 @@ const ru: LegalDoc[] = [
       { h: '8. Прекращение', p: ['Вы можете удалить свой аккаунт в любой момент на странице «Мой аккаунт». Оператор может ограничить или закрыть аккаунты, нарушающие данные условия.'] },
       { h: '9. Применимое право', p: ['Настоящие условия регулируются законодательством Республики Азербайджан. Споры решаются путём переговоров, в случае невозможности — в судах Республики Азербайджан.'] },
       { h: '10. Контакт', p: [`${O.email} · ${O.phone}`] },
-    ],
-  },
-  {
-    id: 'consent', title: 'Согласие на обработку персональных данных',
-    summary: 'Полный текст согласия, которое вы даёте при регистрации.',
-    sections: [
-      { h: 'Текст согласия', p: [`Регистрируясь на платформе Jabr, я даю ${O.nameRu} («Оператор») своё свободное, конкретное и информированное согласие в соответствии с Законом Азербайджанской Республики «О персональных данных» на сбор, обработку, хранение и уничтожение нижеуказанных персональных данных для указанных целей.`] },
-      { h: 'Данные', list: ['имя и фамилия, электронная почта, фото профиля Google;', 'номер телефона, страна, город;', 'данные о работе или образовании (сектор, должность, организация, учебное заведение, направление, уровень);', 'интересы и способ знакомства с платформой;', 'моя активность на платформе: викторины, игры, результаты, запросы.'] },
-      { h: 'Цели', list: ['создание и управление моим аккаунтом;', 'предоставление функций платформы (игры, практика, сертификаты, отчёты);', 'управление пробными периодами, планами и лицензиями, обработка моих запросов и связь со мной;', 'обеспечение безопасности и улучшение сервиса.'] },
-      { h: 'Хранение и передача', p: ['Я согласен, что мои данные хранятся на сервере в Европейском Союзе (Германия) (трансграничная передача) и обрабатываются поставщиками услуг (Contabo GmbH, Google LLC, Cloudflare, Inc.) по инструкциям Оператора.'] },
-      { h: 'Срок действия и отзыв', p: ['Настоящее согласие действительно до удаления моего аккаунта. Я могу отозвать его в любой момент, удалив аккаунт на странице «Мой аккаунт» или написав Оператору. Без данного согласия использование платформы невозможно; отзыв не влияет на обработку, произведённую ранее.'] },
     ],
   },
   {

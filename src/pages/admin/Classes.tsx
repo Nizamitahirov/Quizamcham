@@ -21,6 +21,7 @@ import { DropMenu, EmptyState, Field, PctBadge, Progress, Segmented, Stat, Switc
 import { confirmDialog, promptDialog, toast } from '../../components/dialogs'
 import { QuizPicker, type PickedQuiz } from '../../components/QuizPicker'
 import { QRBlock } from '../../components/QRBlock'
+import { FilterSelect, SortTh, TableToolbar, useTable } from '../../components/TableTools'
 import type { AdminState } from '../../firebase/auth'
 
 const C = t.cls
@@ -397,6 +398,17 @@ function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: Cla
   const [banned, setBanned] = useState<BannedMember[]>([])
   const [bTick, setBTick] = useState(0)
   useEffect(() => { void listBanned(cls.id).then(setBanned) }, [cls.id, members.length, bTick])
+  const mrows = useMemo(() => members.map((m) => {
+    const mine = results.filter((r) => r.uid === m.uid)
+    return { m, done: mine.length, avg: mine.length ? Math.round(mine.reduce((a, r) => a + r.pct, 0) / mine.length) : null }
+  }), [members, results])
+  const [perf, setPerf] = useState<'all' | 'low' | 'none'>('all')
+  const mt = useTable(mrows, {
+    search: (x) => [x.m.name, x.m.email],
+    sorters: { name: (x) => x.m.name, joined: (x) => x.m.joinedAt?.toMillis() ?? 0, done: (x) => x.done, avg: (x) => x.avg },
+    initial: ['name', 'asc'],
+    filter: perf === 'all' ? undefined : (x) => (perf === 'none' ? x.done === 0 : x.avg != null && x.avg < 50),
+  })
   const removedList = banned.length > 0 && (
     <div className="card mt-4 p-4">
       <h3 className="font-bold">{C2.removedList} <span className="text-muted">({banned.length})</span></h3>
@@ -415,13 +427,14 @@ function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: Cla
   const remove = async (m: Member) => { if (await confirmDialog({ title: C2.removeTitle(m.name), danger: true, ok: C.remove })) void removeMember(cls.id, m).then(onChange) }
   return (
     <>
+    <TableToolbar tb={mt} placeholder={C.student} active={perf !== 'all'} onReset={() => setPerf('all')}>
+      <FilterSelect label={C.avg} value={perf} onChange={setPerf} options={[{ value: 'all', label: `${C.avg}: ${t.table.all}` }, { value: 'low', label: `${C.avg} < 50%` }, { value: 'none', label: C.notDone }]} />
+    </TableToolbar>
     <div className="card overflow-x-auto">
       <table className="table">
-        <thead><tr><th>{C.student}</th><th>{C2.joined}</th><th>{C2.completed}</th><th>{C.avg}</th><th className="w-12" /></tr></thead>
+        <thead><tr><SortTh k="name" tb={mt} className="">{C.student}</SortTh><SortTh k="joined" tb={mt} className="">{C2.joined}</SortTh><SortTh k="done" tb={mt} className="">{C2.completed}</SortTh><SortTh k="avg" tb={mt} className="">{C.avg}</SortTh><th className="w-12" /></tr></thead>
         <tbody>
-          {members.map((m) => {
-            const mine = results.filter((r) => r.uid === m.uid)
-            const avg = mine.length ? Math.round(mine.reduce((a, r) => a + r.pct, 0) / mine.length) : null
+          {mt.view.map(({ m, done, avg }) => {
             return (
               <tr key={m.uid}>
                 <td>
@@ -431,7 +444,7 @@ function MembersTab({ cls, members, tasks, results, onChange, onQr }: { cls: Cla
                   </div>
                 </td>
                 <td className="whitespace-nowrap text-muted">{m.joinedAt ? fmtDate(m.joinedAt.toDate()) : '—'}</td>
-                <td className="tabular">{mine.length}/{practice}</td>
+                <td className="tabular">{done}/{practice}</td>
                 <td>{avg == null ? <span className="text-muted">—</span> : <PctBadge pct={avg} />}</td>
                 <td><button className="btn btn-ghost-dark btn-icon btn-sm hover:text-red-300" aria-label={`${C.remove}: ${m.name}`} title={C.remove} onClick={() => void remove(m)}><UserMinus /></button></td>
               </tr>
@@ -463,6 +476,12 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [members, tasks])
   const byKey = useMemo(() => new Map(results.map((r) => [`${r.uid}_${r.taskId}`, r])), [results])
+  const rrows = useMemo(() => members.map((m) => {
+    const pcts = cols.filter((c) => c.kind === 'practice').map((c) => byKey.get(`${m.uid}_${c.id}`)?.pct).filter((x): x is number => x != null)
+    return { m, avg: pcts.length ? Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length) : null }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [members, byKey, tasks])
+  const rt = useTable(rrows, { search: (x) => [x.m.name, x.m.email], sorters: { name: (x) => x.m.name, avg: (x) => x.avg }, initial: ['name', 'asc'] })
   if (!members.length || !cols.length) return <EmptyState icon={Target} title={!members.length ? C.noMembers : C.noTasks} />
   const cell = (m: Member, c: ClassTask) => c.kind === 'assignment' ? (subOf(m.uid, c.id)?.grade ?? '') : c.kind === 'course' ? `${courseProg.get(c.id)?.get(m.uid) ?? 0}/${courseLen.get(c.id) ?? 0}` : byKey.get(`${m.uid}_${c.id}`)?.pct ?? ''
   const excel = () => void import('../../lib/xlsx').then((x) => x.downloadXlsx('jabr-class-results.xlsx', [{ name: C.tabs.results, rows: [[C.student, ...cols.map((c) => c.title)], ...members.map((m) => [m.name, ...cols.map((c) => cell(m, c))])] }]))
@@ -470,15 +489,14 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
   const colAvg = (c: ClassTask) => { const r = results.filter((x) => x.taskId === c.id && uids.has(x.uid)); return r.length ? Math.round(r.reduce((a, x) => a + x.pct, 0) / r.length) : null }
   return (
     <>
-      <div className="mb-3 flex justify-end"><ExcelOrLock onClick={excel} /></div>
+      <div className="mb-3 flex flex-wrap items-center gap-2"><TableToolbar tb={rt} placeholder={C.student} className="flex-1" /><ExcelOrLock onClick={excel} /></div>
       <div className="card overflow-x-auto">
         <table className="table">
           <thead>
-            <tr><th className="sticky left-0 z-10">{C.student}</th>{cols.map((c) => <th key={c.id} className="max-w-44 text-center" title={c.title}><span className="line-clamp-2 whitespace-normal">{c.title}</span></th>)}<th className="text-center">{C.avg}</th></tr>
+            <tr><SortTh k="name" tb={rt} className="sticky left-0 z-10">{C.student}</SortTh>{cols.map((c) => <th key={c.id} className="max-w-44 text-center" title={c.title}><span className="line-clamp-2 whitespace-normal">{c.title}</span></th>)}<SortTh k="avg" tb={rt} className="text-center" align="center">{C.avg}</SortTh></tr>
           </thead>
           <tbody>
-            {members.map((m) => {
-              const pcts = cols.filter((c) => c.kind === 'practice').map((c) => byKey.get(`${m.uid}_${c.id}`)?.pct).filter((x): x is number => x != null)
+            {rt.view.map(({ m, avg: rowAvg }) => {
               return (
                 <tr key={m.uid}>
                   <td className="sticky left-0 z-[1] bg-panel font-semibold">{m.name}</td>
@@ -493,7 +511,7 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
                     const fl = r?.flags ? Object.entries(r.flags).filter(([, v]) => (v ?? 0) > 0) : []
                     return <td key={c.id} className="text-center">{r ? <span className="inline-flex items-center gap-1"><PctBadge pct={r.pct} />{fl.length > 0 && <span className="chip chip-warn px-1.5" title={fl.map(([k, v]) => `${t.integrity.kinds[k] ?? k}: ${v}`).join('\n')}>⚠ {fl.reduce((a, [, v]) => a + (v ?? 0), 0)}</span>}</span> : late ? <span className="chip chip-bad">{C2.status.late}</span> : <span className="text-muted">{C.notDone}</span>}</td>
                   })}
-                  <td className="text-center font-semibold tabular">{pcts.length ? `${Math.round(pcts.reduce((a, b) => a + b, 0) / pcts.length)}%` : <span className="text-muted">{C.notDone}</span>}</td>
+                  <td className="text-center font-semibold tabular">{rowAvg != null ? `${rowAvg}%` : <span className="text-muted">{C.notDone}</span>}</td>
                 </tr>
               )
             })}

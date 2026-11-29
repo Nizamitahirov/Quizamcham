@@ -185,3 +185,39 @@ test('lisenziya bitir: panel zolağı → 1 kliklə uzat → ödəniş pəncər�
   await expect(page).toHaveURL(/\/pricing\?renew=pro/)
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Kartla ödəniş' })).toBeVisible()
 })
+
+test('cədvəl alətləri: oyunlar siyahısında axtarış, status filtri, sıralama və sıfırlama', async ({ page }) => {
+  const tr = await makeUser('trainer', 'Tabler')
+  await login(page, tr)
+  await page.goto('/admin')
+  type Mods = { createQuiz(u: string, p: object, q: object[]): Promise<string>; launchQuiz(q: string, u: string): Promise<string> }
+  const tf = { id: 'q1', type: 'truefalse', text: '2 + 2 = 4', timeLimit: 20, points: 'standard', options: [{ id: 't', text: 'Doğru' }, { id: 'f', text: 'Yanlış' }], correct: ['t'] }
+  const ids: string[] = []
+  for (const title of ['Alma testi', 'Bakı testi']) {
+    const gid = await page.evaluate(async ({ uid, title, q }) => {
+      const p1 = '/src/firebase/db.ts', p2 = '/src/lib/gameEngine.ts'
+      const qid = await ((await import(/* @vite-ignore */ p1)) as Mods).createQuiz(uid, { title }, [q])
+      return ((await import(/* @vite-ignore */ p2)) as Mods).launchQuiz(qid, uid)
+    }, { uid: tr.uid, title, q: tf })
+    ids.push(gid.split('/').pop()!)
+  }
+  await seed([{ op: 'update', path: `games/${ids[0]}`, data: { phase: 'finished' } }])
+  await page.setViewportSize({ width: 1280, height: 800 })
+  await page.goto('/admin/games')
+  const rows = page.locator('table tbody tr')
+  await expect(rows).toHaveCount(2)
+  await page.getByPlaceholder(/PIN/).fill('bakı')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Bakı testi')
+  await page.getByRole('button', { name: 'Sıfırla' }).click()
+  await expect(rows).toHaveCount(2)
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('finished')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Alma testi')
+  await page.getByRole('combobox', { name: 'Status' }).selectOption('all')
+  // quiz adına görə sıralama: artan → azalan
+  await page.getByRole('columnheader', { name: /Quiz/ }).getByRole('button').click()
+  await expect(rows.first()).toContainText('Alma testi')
+  await page.getByRole('columnheader', { name: /Quiz/ }).getByRole('button').click()
+  await expect(rows.first()).toContainText('Bakı testi')
+})

@@ -70,7 +70,7 @@ export async function completeOnboarding(user: User, p: Omit<UserProfile, 'email
     getDoc(doc(db, 'users', user.uid)).catch(() => null),
     getDoc(doc(db, 'admins', user.uid)).catch(() => null),
   ])
-  const common = { ...clean, displayName: user.displayName ?? '', photoURL: user.photoURL ?? '', onboarded: true, termsAt: serverTimestamp(), dataConsentAt: serverTimestamp(),
+  const common = { ...clean, displayName: user.displayName ?? '', photoURL: user.photoURL ?? '', onboarded: true, termsAt: serverTimestamp(),
     marketingAt: serverTimestamp(), consentVersion: LEGAL_VERSION, lastLoginAt: serverTimestamp() }
   if (prevUser?.exists()) {
     // tələbə → təlimçi/müəssisə keçidinə qaydalar icazə verir; digər hallarda əvvəlki tip saxlanılır

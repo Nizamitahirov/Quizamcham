@@ -385,6 +385,7 @@ export const en: Dict = {
     ],
     ctaNote: 'No card required',
   },
+  table: { search: 'Search…', results: (n: number, total: number) => (n === total ? `${total} rows` : `${n} / ${total}`), reset: 'Reset', all: 'All', none: 'Nothing found', status: 'Status', active: 'Active', finished: 'Finished', role: 'Role', period: 'Period', days: (n: number) => `Last ${n} days` },
   hero2: {
     navWho: 'Who it is for', navHow: 'How it works', catalog: 'Catalogue', menu: 'Menu', close: 'Close',
     facts: ['Join with a PIN or QR', 'No sign-up for players', 'Azərbaycan · Русский · English'],
