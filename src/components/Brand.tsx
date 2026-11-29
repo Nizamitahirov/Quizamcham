@@ -3,7 +3,7 @@
  * Yalnız loqo bu şriftdədir; interfeys Montserrat-dadır.
  */
 export const LOGO_FONT = '"Figtree", "Montserrat", sans-serif'
-export const LOGO_DOT = '#E3262E'
+export const LOGO_DOT = 'linear-gradient(135deg,#FF8A00,#E4002B)'
 export const LOGO_TRACKING = -0.035 // em
 
 export function Logo({ size = 40, dark = true, sub, mono }: { size?: number; dark?: boolean; sub?: string; mono?: boolean }) {

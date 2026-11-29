@@ -37,7 +37,7 @@ export function TimerRing({ endsAt, total, size = 72, pausedMs, sound = true, on
     <div className={`relative shrink-0 ${danger ? 'pulse-red' : ''}`} style={{ width: size, height: size }} role="timer" aria-label={`${sec}`}>
       <svg viewBox="0 0 100 100" width={size} height={size} className="-rotate-90">
         <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#F4F3EF" /><stop offset="100%" stopColor="#F4F3EF" /></linearGradient>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#FFD43B" /><stop offset="100%" stopColor="#FF7A00" /></linearGradient>
         </defs>
         <circle cx="50" cy="50" r={r} fill="rgba(14,14,16,.6)" stroke="rgba(255,255,255,.12)" strokeWidth="8" />
         <circle cx="50" cy="50" r={r} fill="none" stroke={danger ? '#ef4444' : `url(#${gid})`} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} />

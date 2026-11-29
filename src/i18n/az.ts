@@ -629,6 +629,14 @@ export const az = {
     lead: 'Suallarınızı yazın, PIN-i paylaşın. Auditoriya telefonla cavab verir, siz nəticəni elə həmin an görürsünüz.',
     start: 'Pulsuz başla', how: 'Necə işləyir', pinTitle: 'Oyuna qoşulursunuz?', pinHint: 'Aparıcının ekranındakı 6 rəqəmli PIN',
     live: 'Canlı', q: 'Azərbaycanın paytaxtı hansı şəhərdir?', answers: ['Bakı', 'Gəncə', 'Sumqayıt', 'Şəki'], answered: (n: number) => `${n} cavab`, joined: (n: number) => `${n} iştirakçı`, phone: 'İştirakçının telefonu', you: 'Cavabınız qəbul edildi',
+    demoHint: 'Telefonda cavab seçin', demoOk: 'Düzdür!', demoBad: 'Bu dəfə yox', demoAgain: 'Yenidən', points: (n: number) => `+${n} xal`,
+    gameTitle: 'Öyrənmək oyun kimi', gameSub: 'Hər cavab xal, hər gün seriya, hər nailiyyət nişan qazandırır — iştirakçılar özləri geri qayıdır.',
+    game: [
+      { t: 'Xal və reytinq', d: 'Sürətli və düzgün cavab daha çox xal gətirir. Reytinq hər sualdan sonra dəyişir.' },
+      { t: 'Gündəlik seriya', d: 'Hər gün məşq edin, alovu söndürməyin. Seriya böyüdükcə bonus artır.' },
+      { t: 'Nişanlar və səviyyələr', d: 'XP toplayın, səviyyə qaldırın, 12 nişanın hamısını açın.' },
+      { t: 'Podium və sertifikat', d: 'Ən yaxşılar podiuma çıxır, nəticə QR kodlu sertifikatla təsdiqlənir.' },
+    ],
     ctaNote: 'Kart tələb olunmur',
   },
   hero2: {

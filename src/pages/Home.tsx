@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ArrowRight, ArrowUpRight, Building2, Check, GraduationCap, Languages, Menu, Presentation, QrCode, Smartphone, UserCheck, X } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, Award, Building2, Check, Flame, GraduationCap, Languages, Menu, Presentation, QrCode, Smartphone, Trophy, UserCheck, X, Zap } from 'lucide-react'
 import { useAdmin } from '../firebase/auth'
 import { NotificationBell } from '../components/NotificationBell'
 import { studentNotices, trainerNotices } from '../lib/notifications'
@@ -10,6 +10,7 @@ import { CONTACT, useAccount } from '../lib/account'
 import { AccountMenu } from '../components/AccountMenu'
 import { useAccountLinks } from '../components/StudentShell'
 import { LangSwitch } from '../components/LangSwitch'
+import { PLAY, Shape, ShapeRow, playTile } from '../components/PlayShapes'
 import '../styles/home.css'
 
 /*
@@ -24,52 +25,67 @@ const H = t.hero2
 const P = t.hero3
 const CATALOG = { az: 'Quiz kataloqu', ru: 'Каталог квизов', en: 'Quiz catalogue' } as const
 // oyunun cavab rəngləri və formaları (AnswerTile ilə eyni ailə)
-const TILES = [
-  { c: 'var(--tile-a)', s: 'tri' }, { c: 'var(--tile-b)', s: 'dia' }, { c: 'var(--tile-c)', s: 'cir' }, { c: 'var(--tile-d)', s: 'sq' },
-] as const
-const VOTES = [68, 14, 11, 7]
+const VOTES = [16, 3, 3, 2] // canlı demo: başlanğıc səslər (cəmi 24)
 
-function Shape({ s }: { s: (typeof TILES)[number]['s'] }) {
-  return (
-    <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" aria-hidden fill="#fff">
-      {s === 'tri' && <path d="M10 3 18 17H2Z" />}
-      {s === 'dia' && <path d="M10 2 18 10 10 18 2 10Z" />}
-      {s === 'cir' && <circle cx="10" cy="10" r="7.5" />}
-      {s === 'sq' && <rect x="3" y="3" width="14" height="14" rx="2" />}
-    </svg>
-  )
-}
-
-/** Məhsulun özü — proyektordakı canlı sual və iştirakçının telefonu (statik HTML, şəkil yox). */
+/**
+ * Məhsulun özü — proyektordakı canlı sual + iştirakçının telefonu. İnteraktivdir: telefonda cavabı seçəndə
+ * proyektordakı zolaqlar dəyişir, düzgün cavabda konfetti və xal (izah + nadir sevinc anı).
+ */
 function Stage() {
-  const total = 24
+  const [pick, setPick] = useState<number | null>(null)
+  const phone = useRef<HTMLDivElement>(null)
+  const votes = VOTES.map((v, i) => v + (pick === i ? 1 : 0))
+  const total = votes.reduce((a, b) => a + b, 0)
+  const choose = (i: number) => {
+    if (pick !== null) return
+    setPick(i)
+    if (i === 0 && phone.current) void import('../components/Confetti').then((m) => m.burstFrom(phone.current!, 0.7))
+  }
+  const ok = pick === 0
   return (
-    <div className="hp-stage" aria-hidden>
-      <div className="hp-screen theme-dark">
+    <div className="hp-stage">
+      <span className="hp-deco float-soft" style={{ top: -18, left: '8%', '--r': '-12deg' } as React.CSSProperties} aria-hidden><Shape kind="tri" size={34} color="var(--play-yellow)" /></span>
+      <span className="hp-deco float-soft" style={{ top: '38%', left: -22, animationDelay: '-2s', '--r': '18deg' } as React.CSSProperties} aria-hidden><Shape kind="dia" size={26} color="var(--play-blue)" /></span>
+      <span className="hp-deco float-soft" style={{ bottom: 40, left: '22%', animationDelay: '-4s' } as React.CSSProperties} aria-hidden><Shape kind="cir" size={20} color="var(--play-green)" /></span>
+      <div className="hp-screen theme-dark" aria-hidden>
         <div className="hp-screen__top">
           <span className="hp-live"><i />{P.live}</span>
           <span>{P.answered(total)} · {P.joined(26)}</span>
         </div>
         <p className="hp-screen__q">{P.q}</p>
         <ul className="hp-bars">
-          {P.answers.map((a, i) => (
-            <li key={a} style={{ '--v': VOTES[i] / 100, '--d': `${280 + i * 70}ms` } as React.CSSProperties}>
-              <span className="hp-chip" style={{ background: TILES[i].c }}><Shape s={TILES[i].s} /></span>
-              <span className="hp-bar__label">{a}</span>
-              <span className="hp-bar"><i style={{ background: TILES[i].c }} /></span>
-              <span className="hp-bar__pct">{VOTES[i]}%</span>
-            </li>
-          ))}
+          {P.answers.map((a, i) => {
+            const pct = Math.round((votes[i] / total) * 100)
+            return (
+              <li key={a} className={pick !== null && i === 0 ? 'is-correct' : ''} style={{ '--v': pct / 100, '--d': `${280 + i * 70}ms` } as React.CSSProperties}>
+                <span className="hp-chip" style={{ background: PLAY[i].bg }}><Shape kind={PLAY[i].kind} size={14} color="#fff" /></span>
+                <span className="hp-bar__label">{a}</span>
+                <span className="hp-bar"><i style={{ background: PLAY[i].bg }} /></span>
+                <span className="hp-bar__pct">{pct}%</span>
+              </li>
+            )
+          })}
         </ul>
       </div>
-      <div className="hp-phone">
-        <span className="hp-phone__cap">{P.phone}</span>
-        <div className="hp-phone__grid">
-          {TILES.map((x, i) => (
-            <span key={i} className={i === 0 ? 'is-picked' : ''} style={{ background: x.c }}><Shape s={x.s} /></span>
+      <div ref={phone} className={`hp-phone ${pick !== null && !ok ? 'shake' : ''}`}>
+        <span className="hp-phone__cap">{pick === null ? P.demoHint : P.phone}</span>
+        <div className="hp-phone__grid" role="group" aria-label={P.q}>
+          {PLAY.map((x, i) => (
+            <button key={x.kind} type="button" onClick={() => choose(i)} disabled={pick !== null && pick !== i}
+              aria-label={P.answers[i]} aria-pressed={pick === i}
+              className={pick === null ? 'is-idle' : pick === i ? 'is-picked' : i === 0 ? 'is-answer' : ''} style={{ background: x.bg }}>
+              <Shape kind={x.kind} size={18} color="#fff" />
+            </button>
           ))}
         </div>
-        <span className="hp-phone__ok"><Check className="h-3.5 w-3.5" />{P.you}</span>
+        {pick === null ? (
+          <span className="hp-phone__note">{P.answers.slice(0, 2).join(' · ')} …</span>
+        ) : (
+          <div className={`hp-phone__res pop-in ${ok ? 'is-ok' : 'is-bad'}`} role="status">
+            <span>{ok ? <><Check className="h-3.5 w-3.5" />{P.demoOk} <b>{P.points(850)}</b></> : P.demoBad}</span>
+            <button type="button" onClick={() => setPick(null)}>{P.demoAgain}</button>
+          </div>
+        )}
       </div>
     </div>
   )
@@ -154,7 +170,7 @@ export default function Home() {
         {/* HERO */}
         <section className="hp-wrap hp-hero">
           <div className="hp-copy">
-            <span className="hp-eyebrow"><i />{P.eyebrow}</span>
+            <span className="hp-eyebrow"><ShapeRow size={11} gap={3} />{P.eyebrow}</span>
             <h1 className="hp-h1">{P.h1a} <em>{P.h1b}</em> {P.h1c}</h1>
             <p className="hp-lead">{P.lead}</p>
             <div className="hp-actions">
@@ -195,7 +211,7 @@ export default function Home() {
               { icon: Building2, ...L.who[2], to: '/pricing#request', cta: L.ctaOrg },
             ].map((c, i) => (
               <article key={c.title} className="hp-card rv" style={{ '--i': i } as React.CSSProperties}>
-                <span className="icon-tile"><c.icon className="h-5 w-5" /></span>
+                <span className={`icon-tile ${playTile(i)}`}><c.icon className="h-5 w-5" /></span>
                 <h3>{c.title}</h3>
                 <p>{c.desc}</p>
                 <Link to={c.to} className="hp-link">{c.cta}<ArrowUpRight className="h-4 w-4" /></Link>
@@ -212,12 +228,33 @@ export default function Home() {
           <ol className="hp-steps">
             {L.how.map((s, i) => (
               <li key={s.title} className="rv" style={{ '--i': i } as React.CSSProperties}>
-                <span className="hp-step__n">{i + 1}</span>
+                <span className="hp-step__n" style={{ background: PLAY[i % 4].bg }}>{i + 1}</span>
                 <h3>{s.title}</h3>
                 <p>{s.desc}</p>
               </li>
             ))}
           </ol>
+        </section>
+
+        {/* OYUNLAŞDIRMA */}
+        <section id="game" className="hp-wrap hp-sec" aria-labelledby="game-h">
+          <div className="hp-sec__head rv">
+            <h2 id="game-h" className="hp-h2">{P.gameTitle}</h2>
+            <p className="hp-sec__sub">{P.gameSub}</p>
+          </div>
+          <div className="hp-game">
+            {[Zap, Flame, Award, Trophy].map((I, i) => (
+              <article key={i} className="hp-game__card rv" style={{ '--i': i, '--c': PLAY[i].color } as React.CSSProperties}>
+                <span className={`hp-game__ico ${i === 1 ? 'is-flame' : ''}`} style={{ background: PLAY[i].bg }}><I className="h-5 w-5" /></span>
+                <h3>{P.game[i].t}</h3>
+                <p>{P.game[i].d}</p>
+                {i === 0 && <div className="hp-mini"><span>Aysel</span><b>2 450</b><span>Murad</span><b>2 310</b></div>}
+                {i === 1 && <div className="hp-mini hp-mini--days">{[1, 1, 1, 1, 1, 0, 0].map((on, d) => <i key={d} className={on ? 'on' : ''} />)}</div>}
+                {i === 2 && <div className="hp-mini hp-mini--xp"><i style={{ '--x': 0.68 } as React.CSSProperties} /><span>Lv 4 · 680 / 1000 XP</span></div>}
+                {i === 3 && <div className="hp-mini hp-mini--pod"><i style={{ height: 22 }} /><i style={{ height: 34 }} /><i style={{ height: 16 }} /></div>}
+              </article>
+            ))}
+          </div>
         </section>
 
         {/* SON ÇAĞIRIŞ */}

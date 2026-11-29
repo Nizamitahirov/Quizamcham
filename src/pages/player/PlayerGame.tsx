@@ -386,7 +386,7 @@ function RevealView({ game, player }: { game: Game; player: Player }) {
         <>
           <Sticker emoji={pick(STICKERS_OK, seed)} />
           <h2 className="text-4xl font-black">{pick(CORRECT, seed)}</h2>
-          <motion.div initial={{ scale: 0 }} animate={{ scale: [0, 1.3, 1] }} transition={{ delay: 0.3 }} className="font-display rounded-2xl px-6 py-2 text-4xl font-black" style={{ background: 'var(--grad)', boxShadow: 'var(--glow)' }}>
+          <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ delay: 0.25, type: 'spring', bounce: 0.45, duration: 0.5 }} className="font-display rounded-2xl px-6 py-2 text-4xl font-black" style={{ background: 'var(--grad)', boxShadow: 'var(--glow)' }}>
             {t.game.pointsPlus(r.points)}
           </motion.div>
           <div className="flex flex-wrap justify-center gap-2">

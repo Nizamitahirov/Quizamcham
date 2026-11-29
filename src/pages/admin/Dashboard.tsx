@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { playTile } from '../../components/PlayShapes'
 import { fmtDateTime } from '../../lib/format'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import type { Timestamp } from 'firebase/firestore'
@@ -70,24 +71,24 @@ export default function Dashboard() {
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-8">
       {/* səhifə başlığı: kağız üzərində sadə başlıq (tez-tez açılan səhifə — giriş animasiyası yoxdur) */}
-      <section className="mb-8 flex flex-wrap items-end gap-4">
-        <div className="mr-auto min-w-0 max-w-full">
-          <h1 className="break-words text-2xl sm:text-[32px]">{t.admin.welcome(name)}</h1>
-          <p className="mt-1 text-fg2">{t.admin.welcomeSub}</p>
+      <section className="brand-banner mb-6 flex flex-wrap items-center gap-4 p-6 sm:p-8">
+        <div className="relative mr-auto min-w-0 max-w-full">
+          <h1 className="break-words text-2xl text-[#fff] sm:text-[32px]">{t.admin.welcome(name)}</h1>
+          <p className="mt-1 text-[#fff]/85">{t.admin.welcomeSub}</p>
         </div>
         {admin.perms.createQuiz && (
-          <div className="flex flex-wrap gap-2">
-            <button className="btn btn-secondary" onClick={() => setAi(true)}><Bot />AI</button>
-            <button className="btn btn-primary" onClick={async () => nav(`/admin/quiz/${await createQuiz(user!.uid, { title: t.admin.untitled })}`)}><Plus />{t.admin.newQuiz}</button>
+          <div className="relative flex flex-wrap gap-2">
+            <button className="btn btn-on-brand-ghost" onClick={() => setAi(true)}><Bot />AI</button>
+            <button className="btn btn-on-brand" onClick={async () => nav(`/admin/quiz/${await createQuiz(user!.uid, { title: t.admin.untitled })}`)}><Plus />{t.admin.newQuiz}</button>
           </div>
         )}
       </section>
 
       {maint && <p className="mb-4 rounded-xl bg-green-500/10 px-4 py-2 text-sm font-semibold text-green-300" role="status">{maint}</p>}
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map((c) => (
+        {cards.map((c, i) => (
           <div key={c.label} className="card p-5">
-            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><c.icon className="h-5 w-5" /></div>
+            <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${playTile(i)}`}><c.icon className="h-5 w-5" /></div>
             <div className="text-xs font-semibold text-muted">{c.label}</div>
             <div className="mt-1 text-3xl font-black tracking-tight">{c.value}</div>
           </div>
