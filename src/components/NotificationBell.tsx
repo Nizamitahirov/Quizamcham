@@ -75,7 +75,7 @@ export function NotificationBell({ load, align = 'right' }: { load: (() => Promi
       </button>
       <AnimatePresence>
         {open && (
-          <motion.div role="dialog" aria-label={N.title} initial={{ opacity: 0, y: -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.14 }}
+          <motion.div role="dialog" aria-label={N.title} initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }} transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
             className={`absolute top-full z-50 mt-2 hidden w-[24rem] overflow-hidden rounded-2xl border border-line-strong bg-raised shadow-[var(--shadow-lg)] sm:block ${align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'}`}>
             {panel}
           </motion.div>

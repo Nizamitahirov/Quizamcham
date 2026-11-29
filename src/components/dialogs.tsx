@@ -43,9 +43,9 @@ function Shell({ children, onClose, label }: { children: ReactNode; onClose: () 
     return () => window.removeEventListener('keydown', h)
   }, [onClose])
   return (
-    <motion.div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+    <motion.div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/60 p-3 backdrop-blur-sm sm:items-center sm:p-4" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.15 } }} transition={{ duration: 0.2 }}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }} role="dialog" aria-modal="true" aria-label={label}>
-      <motion.div className="card w-full max-w-md p-6" initial={{ y: 24, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 12, opacity: 0 }} transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+      <motion.div className="card w-full max-w-md p-6" initial={{ y: 16, scale: 0.97, opacity: 0 }} animate={{ y: 0, scale: 1, opacity: 1 }} exit={{ y: 8, scale: 0.98, opacity: 0, transition: { duration: 0.15, ease: [0.23, 1, 0.32, 1] } }} transition={{ type: 'spring', bounce: 0, duration: 0.32 }}
         style={{ boxShadow: 'var(--shadow-lg)' }}>
         {children}
       </motion.div>
@@ -120,7 +120,7 @@ export function DialogHost() {
           {toasts.map((x) => {
             const Icon = TOAST_ICON[x.kind]
             return (
-              <motion.div key={x.id} layout initial={{ y: 16, opacity: 0, scale: 0.96 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 8, opacity: 0 }}
+              <motion.div key={x.id} layout initial={{ y: 16, opacity: 0, scale: 0.97 }} animate={{ y: 0, opacity: 1, scale: 1 }} exit={{ y: 8, opacity: 0, transition: { duration: 0.15 } }} transition={{ type: 'spring', bounce: 0, duration: 0.4 }}
                 className="glass-strong pointer-events-auto flex max-w-md items-center gap-3 rounded-2xl px-4 py-3 text-sm font-semibold" role={x.kind === 'error' ? 'alert' : 'status'}>
                 <Icon className={`h-5 w-5 shrink-0 ${TOAST_CLR[x.kind]}`} />
                 <span className="min-w-0 flex-1">{x.text}</span>
