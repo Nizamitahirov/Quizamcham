@@ -50,7 +50,8 @@ export function HostLobby({ game, players, onKick }: HostCtx & { onKick: (p: Pla
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3 lg:mb-6 lg:gap-6">
           <div className="min-w-0 flex-1">
             <div className="label-dark">{game.brand?.name || t.app.tagline}</div>
-            <h1 className="truncate text-2xl font-black sm:text-4xl xl:text-5xl">{game.title}</h1>
+            {/* proyektorda adın tam oxunması üçün: kəsmək əvəzinə 2 sətrə keçir */}
+            <h1 className="line-clamp-2 break-words text-2xl font-black leading-tight sm:text-4xl xl:text-5xl" title={game.title}>{game.title}</h1>
           </div>
           {game.host?.name && (
             <div className="glass flex shrink-0 items-center gap-3 py-2 pl-2 pr-5">

@@ -106,8 +106,8 @@ export default function Home() {
           <div className="hm-right appear appear--scale" style={d(0.34)}>
             {signedIn ? <><NotificationBell load={notices} /><AccountMenu uid={user!.uid} name={name} email={user!.email} photo={profile?.photoURL || user!.photoURL} badge={profile ? (profile.type === 'student' ? t.menu.student : t.menu.trainer) : undefined} links={links} /></> : <>
               <span className="hidden sm:block"><LangSwitch /></span>
-              <Link to="/start" className="hm-btn hm-btn--ghost hidden md:inline-flex">{t.acct.signIn}</Link>
-              <Link to="/start" className="hm-btn hm-btn--solid">{t.acct.signUp}</Link>
+              {/* giriş və qeydiyyat eyni axındır (/start) — bir düymə, iki eyni yerə aparan düymə yox */}
+              <Link to="/start" className="hm-btn hm-btn--solid">{t.ux.signInUp}</Link>
             </>}
             <button type="button" className="hm-burger" onClick={() => setMenu(true)} aria-label={H.menu} aria-expanded={menu}><Menu className="h-5 w-5" /></button>
           </div>
@@ -150,7 +150,7 @@ export default function Home() {
         <div className="hm-menu" role="dialog" aria-modal="true" aria-label={H.menu}>
           <button type="button" className="hm-burger absolute right-5 top-6" onClick={() => setMenu(false)} aria-label={H.close}><X className="h-5 w-5" /></button>
           {navLinks.map((n) => n.to ? <Link key={n.label} to={n.to} onClick={() => setMenu(false)}>{n.label}</Link> : <a key={n.label} href={n.href} onClick={() => setMenu(false)}>{n.label}</a>)}
-          <div className="mt-6 flex flex-wrap items-center gap-3"><LangSwitch />{!signedIn && <Link to="/start" className="hm-btn hm-btn--ghost">{t.acct.signIn}</Link>}</div>
+          <div className="mt-6 flex flex-wrap items-center gap-3"><LangSwitch />{!signedIn && <Link to="/start" className="hm-btn hm-btn--ghost">{t.ux.signInUp}</Link>}</div>
         </div>
       )}
 

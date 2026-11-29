@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate, useOutletContext, useParams } from 'react-router-dom'
 import {
   ArchiveRestore, Archive, ArrowLeft, BookOpen, CalendarClock, CheckCircle2, ClipboardList, Copy, Download, Gamepad2, GraduationCap,
-  FileText, Pencil, Plus, QrCode, Target, Trash2, TrendingUp, UserMinus, Users,
+  FileText, MoreHorizontal, Pencil, Plus, QrCode, Target, Trash2, TrendingUp, UserMinus, Users,
 } from 'lucide-react'
 import { Timestamp } from 'firebase/firestore'
 import { t } from '../../i18n/az'
@@ -17,7 +17,7 @@ import { FileDrop, FileList } from '../../components/Files'
 import { AssignmentReview } from './AssignmentReview'
 import { LockedCard, PremiumBadge, useFeature } from '../../components/Premium'
 import { Modal, PageHeader, Spinner } from '../../components/ui'
-import { EmptyState, Field, PctBadge, Progress, Segmented, Stat, SwitchRow, Tabs } from '../../components/kit'
+import { DropMenu, EmptyState, Field, PctBadge, Progress, Segmented, Stat, SwitchRow, Tabs } from '../../components/kit'
 import { confirmDialog, promptDialog, toast } from '../../components/dialogs'
 import { QuizPicker, type PickedQuiz } from '../../components/QuizPicker'
 import { QRBlock } from '../../components/QRBlock'
@@ -154,7 +154,7 @@ export function ClassDetail() {
     if (name && name.trim().length >= 2 && name !== cls.name) { await renameClass(cls.id, name).then(() => toast(C2.saved)).catch(() => toast(t.app.error, 'error')); reload() }
   }
   const del = async () => {
-    if (await confirmDialog({ title: `${C.delClass}?`, body: C2.delClassBody, danger: true })) void deleteClass(cls).then(() => nav('/admin/classes'))
+    if (await confirmDialog({ title: t.ux.delClass(cls.name, members.length), body: C2.delClassBody, danger: true, ok: C.delClass })) void deleteClass(cls).then(() => nav('/admin/classes'))
   }
   return (
     <div className="mx-auto max-w-6xl p-4 sm:p-8">
@@ -166,7 +166,8 @@ export function ClassDetail() {
         {cls.archived && <span className="chip chip-warn"><Archive className="h-3 w-3" />{C2.archivedTab}</span>}
         <div className="ml-auto flex gap-1">
           <button className="btn btn-ghost-dark btn-sm" onClick={() => void archiveClass(cls.id, !cls.archived).then(reload)}>{cls.archived ? <><ArchiveRestore />{C.unarchive}</> : <><Archive />{C.archive}</>}</button>
-          <button className="btn btn-ghost-dark btn-sm hover:text-red-300" onClick={() => void del()}><Trash2 />{C.delClass}</button>
+          {/* nadir və geri dönməz əməliyyat menyuda (təhlükəli düymə gündəlik düymələrin yanında deyil) */}
+          <DropMenu label={t.ux.actions} items={[{ label: C.delClass, icon: Trash2, danger: true, onClick: () => void del() }]}><MoreHorizontal /></DropMenu>
         </div>
       </div>
 
@@ -325,7 +326,10 @@ function TasksTab({ cid, tasks, members, results, onChange }: { cid: string; tas
   const [tick, setTick] = useState(0)
   const subs = useSubmissions(cid, tick)
   const [review, setReview] = useState<ClassTask | null>(null)
-  const del = async (x: ClassTask) => { if (await confirmDialog({ title: C2.delTask, body: C2.delTaskBody, danger: true })) void deleteTask(cid, x.id).then(onChange) }
+  const del = async (x: ClassTask) => {
+    const n = subs.filter((u) => u.taskId === x.id).length
+    if (await confirmDialog({ title: t.ux.delTask(x.title, n), body: C2.delTaskBody, danger: true, ok: C.del })) void deleteTask(cid, x.id).then(onChange)
+  }
   const sorted = [...tasks].sort((a, b) => (a.dueAt?.toMillis() ?? Infinity) - (b.dueAt?.toMillis() ?? Infinity))
   const uids = new Set(members.map((m) => m.uid))
   return (
@@ -372,7 +376,7 @@ function TasksTab({ cid, tasks, members, results, onChange }: { cid: string; tas
                       url={x.kind === 'assignment' ? `${location.origin}/learn/class/${cid}/task/${x.id}` : x.kind === 'practice' ? `${location.origin}/learn/${x.quizId}?class=${cid}&task=${x.id}` : `${location.origin}/join?pin=${x.pin}`} />
                   )}
                   <button className="btn btn-ghost-dark btn-icon btn-sm" aria-label={C2.editTask} title={C2.editTask} onClick={() => setForm({ edit: x })}><Pencil /></button>
-                  <button className="btn btn-ghost-dark btn-icon btn-sm hover:text-red-300" aria-label={C.del} title={C.del} onClick={() => void del(x)}><Trash2 /></button>
+                  <DropMenu label={t.ux.actions} items={[{ label: C.del, icon: Trash2, danger: true, onClick: () => void del(x) }]}><MoreHorizontal /></DropMenu>
                 </div>
               </li>
             )

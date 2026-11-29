@@ -30,10 +30,10 @@ function TypeOptions() {
   const allowed = useTypeAllowed()
   return <>{ALL_TYPES.map((x) => <option key={x} value={x} disabled={!allowed(x)}>{TYPE_ICON[x]} {t.types[x]}{allowed(x) ? '' : ` 👑 ${t.acct.plans[PREMIUM_TYPES[x] === 'premiumTypes' ? 'pro' : 'trainer'].title}`}</option>)}</>
 }
-import { Tabs } from '../../components/kit'
+import { DropMenu, Tabs } from '../../components/kit'
 import { SettingsForm } from '../../components/QuizSettingsForm'
-import { ListChecks, Library, BookOpenCheck, Sparkles, Users } from 'lucide-react'
-import { Lock, FolderInput, ImageUp, Tag, X, ArrowLeft, Copy, Download, Eye, GripVertical, Play, Plus, Save, Settings2, Trash2, Undo2, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
+import { Check, ListChecks, Library, BookOpenCheck, Sparkles, Users } from 'lucide-react'
+import { MoreHorizontal, Lock, FolderInput, ImageUp, Tag, X, ArrowLeft, Copy, Download, Eye, GripVertical, Play, Plus, Settings2, Trash2, Undo2, AlertTriangle, CheckCircle2, Loader2 } from 'lucide-react'
 import { az, catLabel, t } from '../../i18n/az'
 import { Modal, Spinner, Toggle } from '../../components/ui'
 import { TILE_COLORS, Shape } from '../../components/AnswerTile'
@@ -194,35 +194,46 @@ export default function QuizEditor() {
 
   return (
     <div className="mx-auto max-w-[1600px] p-3 sm:p-6">
-      {/* Yuxarı panel */}
-      <div className="card mb-4 flex flex-wrap items-center gap-2 p-3">
-        <Link to="/admin/quizzes" className="btn btn-ghost-dark btn-icon" aria-label={t.app.back}><ArrowLeft /></Link>
-        <input className="input w-14 px-1 text-center text-2xl" aria-label={t.editor.coverEmoji} value={quiz.coverEmoji} maxLength={4} onChange={(e) => setQuizField({ coverEmoji: e.target.value })} />
-        <input type="color" aria-label={t.editor.coverColor} className="h-[46px] w-12 cursor-pointer rounded-xl border border-line bg-panel p-1" value={quiz.coverColor} onChange={(e) => setQuizField({ coverColor: e.target.value })} />
-        <input className="input min-w-48 flex-1 text-base font-bold" aria-label={t.editor.title} placeholder={t.editor.title} value={quiz.title} maxLength={80} onChange={(e) => setQuizField({ title: e.target.value })} />
-        <div className="flex flex-wrap items-center gap-1">
-          <button className="btn btn-ghost-dark btn-icon" title={t.editor.preview} disabled={!current} onClick={() => setShowPreview(true)}><Eye /></button>
-          <button className="btn btn-ghost-dark btn-icon" title={t.editor.exportJson} onClick={() => download(`${quiz.title || 'quiz'}.json`, JSON.stringify(quizToJson(quiz, questions), null, 2), 'application/json')}><Download /></button>
-          <button className="btn btn-ghost-dark btn-icon" title={t.editor.undo} disabled={!undoCount} onClick={undo}><Undo2 /></button>
+      {/* Yuxarı panel: 1-ci sıra — başlıq, saxlanma vəziyyəti, əsas əməliyyatlar; 2-ci sıra — paylaşma və dərc */}
+      <div className="card mb-4 p-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <Link to="/admin/quizzes" className="btn btn-ghost-dark btn-icon" aria-label={t.app.back} title={t.app.back}><ArrowLeft /></Link>
+          <input className="input w-14 px-1 text-center text-2xl" aria-label={t.editor.coverEmoji} title={t.editor.coverEmoji} value={quiz.coverEmoji} maxLength={4} onChange={(e) => setQuizField({ coverEmoji: e.target.value })} />
+          <input type="color" aria-label={t.editor.coverColor} title={t.editor.coverColor} className="h-[46px] w-12 cursor-pointer rounded-xl border border-line bg-panel p-1" value={quiz.coverColor} onChange={(e) => setQuizField({ coverColor: e.target.value })} />
+          <input className="input min-w-48 flex-1 text-base font-bold" aria-label={t.editor.title} placeholder={t.editor.title} value={quiz.title} maxLength={80} onChange={(e) => setQuizField({ title: e.target.value })} />
+          {/* saxlanma vəziyyəti həmişə görünür: avtomatik saxlanılır / saxlanılır… / saxlanıldı / xəta (+ indi saxla) */}
+          {!readOnly && (
+            <span className={`flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold ${state === 'error' ? 'border-red-500/30 text-red-300' : state === 'saved' ? 'border-green-500/25 text-ok' : 'border-line text-muted'}`} role="status">
+              {state === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : state === 'error' ? <AlertTriangle className="h-4 w-4" /> : <CheckCircle2 className="h-4 w-4" />}
+              {status || t.ux.autosave}
+              {(state === 'error' || state === 'dirty') && <button type="button" className="ml-1 font-bold underline" onClick={() => void save()}>{t.ux.saveNow}</button>}
+            </span>
+          )}
+          <button className="btn btn-ghost-dark" disabled={!undoCount} onClick={undo} title={t.ux.undo}><Undo2 /><span className="hidden xl:inline">{t.ux.undo}</span></button>
+          <button className="btn btn-secondary" disabled={!current} onClick={() => setShowPreview(true)}><Eye />{t.ux.preview}</button>
+          <button className="btn btn-primary" disabled={launching || errCount > 0 || !questions.length || !admin.perms.runGames} title={errCount ? t.admin.cannotLaunch : undefined} onClick={() => void launch()}>
+            <Play className="fill-current" />{launching ? t.admin.launching : t.admin.launch}
+          </button>
         </div>
-        <span className={`flex items-center gap-1.5 text-xs font-semibold ${state === 'error' ? 'text-red-300' : state === 'saved' ? 'text-ok' : 'text-muted'}`} role="status">
-          {state === 'saving' ? <Loader2 className="h-4 w-4 animate-spin" /> : state === 'saved' && savedAt ? <CheckCircle2 className="h-4 w-4" /> : state === 'error' ? <AlertTriangle className="h-4 w-4" /> : null}{status}
-        </span>
-        {owner && quiz.ownerUid === admin.user?.uid && <CoEditors quizId={quiz.id} initial={quiz.editors ?? []} onChange={(editors) => setQuiz((x) => (x ? { ...x, editors } : x))} />}
-        {(admin.perms.publish || (admin.perms.createQuiz && quiz.ownerUid === admin.user?.uid)) && (
-          <PublishButton quizId={quiz.id} trusted={!!admin.perms.console} author={admin.user?.displayName || admin.user?.email?.split('@')[0] || ''} />
-        )}
-        {!readOnly && admin.perms.share && (
-          <button className={`btn ${quiz.shared ? 'btn-secondary text-green-300' : 'btn-ghost-dark'}`} title={t.admin.shareHint} aria-pressed={!!quiz.shared}
-            onClick={async () => {
-              const next = !quiz.shared
-              try { await setQuizShared(quiz.id, next); setQuiz((q) => (q ? { ...q, shared: next } : q)); void logAudit(next ? 'quiz_shared' : 'quiz_unshared', { target: quiz.id, details: { title: quiz.title } }) } catch { /* icazə yoxdur */ }
-            }}><Library />{quiz.shared ? t.admin.shared : t.admin.share}</button>
-        )}
-        <button className="btn btn-secondary" disabled={readOnly} onClick={() => void save()}><Save />{t.app.save}</button>
-        <button className="btn btn-primary" disabled={launching || errCount > 0 || !questions.length || !admin.perms.runGames} title={errCount ? t.admin.cannotLaunch : undefined} onClick={() => void launch()}>
-          <Play className="fill-current" />{launching ? t.admin.launching : t.admin.launch}
-        </button>
+        <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+          <span className="mr-1 text-xs font-semibold uppercase tracking-wider text-muted">{t.ux.shareBar}</span>
+          {owner && quiz.ownerUid === admin.user?.uid && <CoEditors quizId={quiz.id} initial={quiz.editors ?? []} onChange={(editors) => setQuiz((x) => (x ? { ...x, editors } : x))} />}
+          {(admin.perms.publish || (admin.perms.createQuiz && quiz.ownerUid === admin.user?.uid)) && (
+            <PublishButton quizId={quiz.id} trusted={!!admin.perms.console} author={admin.user?.displayName || admin.user?.email?.split('@')[0] || ''} />
+          )}
+          {!readOnly && admin.perms.share && (
+            <button className={`btn btn-sm ${quiz.shared ? 'btn-secondary text-green-300' : 'btn-ghost-dark'}`} title={t.admin.shareHint} aria-pressed={!!quiz.shared}
+              onClick={async () => {
+                const next = !quiz.shared
+                try { await setQuizShared(quiz.id, next); setQuiz((q) => (q ? { ...q, shared: next } : q)); void logAudit(next ? 'quiz_shared' : 'quiz_unshared', { target: quiz.id, details: { title: quiz.title } }) } catch { /* icazə yoxdur */ }
+              }}><Library />{quiz.shared ? t.admin.shared : t.admin.share}</button>
+          )}
+          <div className="ml-auto">
+            <DropMenu label={t.ux.more} items={[
+              { label: t.editor.exportJson, icon: Download, onClick: () => download(`${quiz.title || 'quiz'}.json`, JSON.stringify(quizToJson(quiz, questions), null, 2), 'application/json') },
+            ]}><MoreHorizontal /></DropMenu>
+          </div>
+        </div>
       </div>
       {readOnly && (
         <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-300">
@@ -328,6 +339,7 @@ function QuestionList({ questions, sel, errors, onSelect, onReorder, onAdd, onDu
 function QuestionEditor({ q, errors, onChange }: { q: Question; errors: string[]; onChange: (q: Question) => void }) {
   const [imgErr, setImgErr] = useState(false)
   const [imgBusy, setImgBusy] = useState(false)
+  const [showUrl, setShowUrl] = useState(false)
   const imgRef = useRef<HTMLInputElement>(null)
   const set = (patch: Partial<Question>) => onChange({ ...q, ...patch })
   const hasOptions = ['single', 'multi', 'truefalse', 'poll', 'order'].includes(q.type)
@@ -354,10 +366,12 @@ function QuestionEditor({ q, errors, onChange }: { q: Question; errors: string[]
         <div className="text-right text-xs text-slate-400">{q.text.length} / 200</div>
       </div>
       <div>
-        <label className="label" htmlFor="qimg">{t.editor.imageUrl}</label>
-        <div className="flex gap-2">
-          <input id="qimg" className="input flex-1" placeholder="https://…" value={q.imageUrl?.startsWith('data:') ? '' : q.imageUrl ?? ''} onChange={(e) => { setImgErr(false); set({ imageUrl: e.target.value || undefined }) }} />
+        <span className="label">{t.image.upload}</span>
+        <div className="flex flex-wrap items-center gap-2">
           <button type="button" className="btn btn-soft" disabled={imgBusy} onClick={() => imgRef.current?.click()}><ImageUp />{imgBusy ? t.image.processing : t.image.upload}</button>
+          {showUrl || q.imageUrl?.startsWith('http')
+            ? <input id="qimg" className="input min-w-48 flex-1" aria-label={t.editor.imageUrl} placeholder="https://…" value={q.imageUrl?.startsWith('data:') ? '' : q.imageUrl ?? ''} onChange={(e) => { setImgErr(false); set({ imageUrl: e.target.value || undefined }) }} />
+            : <button type="button" className="text-sm font-semibold text-muted underline hover:text-fg" onClick={() => setShowUrl(true)}>{t.ux.pasteLink}</button>}
           {q.imageUrl && <button type="button" className="btn btn-ghost-dark btn-icon" title={t.image.remove} onClick={() => set({ imageUrl: undefined })}><X /></button>}
           <input ref={imgRef} type="file" accept="image/*" className="hidden" onChange={async (e) => {
             const f = e.target.files?.[0]; e.target.value = ''
@@ -381,13 +395,15 @@ function QuestionEditor({ q, errors, onChange }: { q: Question; errors: string[]
               const ok = q.correct.includes(o.id)
               const canMark = q.type === 'single' || q.type === 'multi' || q.type === 'truefalse'
               return (
-                <div key={o.id} className="flex items-center gap-2 rounded-2xl p-2 shadow-sm" style={{ background: TILE_COLORS[i % 6] }}>
+                <div key={o.id} className={`flex items-center gap-2 rounded-2xl p-2 shadow-sm transition ${canMark ? (ok ? 'ring-4 ring-green-400 ring-offset-2 ring-offset-[var(--panel)]' : 'opacity-80') : ''}`} style={{ background: TILE_COLORS[i % 6] }}>
                   <Shape i={i} size={22} />
                   {q.type === 'order' && <span className="font-display text-[#fff]">{i + 1}.</span>}
                   <input className="input min-h-10 flex-1 py-1" aria-label={t.editor.option(i + 1)} placeholder={t.editor.option(i + 1)} value={o.text} maxLength={90} disabled={q.type === 'truefalse'} onChange={(e) => setOpt(o.id, e.target.value)} />
                   {canMark && (
-                    <button type="button" onClick={() => toggleCorrect(o.id)} aria-pressed={ok} title={t.editor.markCorrect}
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#fff] text-lg font-black ${ok ? 'bg-panel text-green-300' : 'text-white/70'}`}>✓</button>
+                    <button type="button" onClick={() => toggleCorrect(o.id)} aria-pressed={ok} title={ok ? t.ux.unmark : t.ux.markCorrect} aria-label={ok ? t.ux.unmark : t.ux.markCorrect}
+                      className={`flex h-10 shrink-0 items-center justify-center gap-1 rounded-full text-sm font-black transition ${ok ? 'min-w-10 bg-[#fff] px-2.5 text-[#047857] shadow' : 'w-10 border-2 border-dashed border-[#fff]/60 text-[#fff]/60 hover:border-[#fff] hover:text-[#fff]'}`}>
+                      <Check className="h-4 w-4" strokeWidth={3} />{ok && <span className="hidden 2xl:inline">{t.ux.correct}</span>}
+                    </button>
                   )}
                   {q.type !== 'truefalse' && q.options.length > 2 && (
                     <button type="button" onClick={() => delOpt(o.id)} className="shrink-0 px-1 text-white/80 hover:text-white" aria-label={t.app.delete}>✕</button>
