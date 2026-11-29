@@ -13,13 +13,15 @@
 /* ---------- tünd "mürəkkəb" (oyun ekranları; data-theme olmayanda) ---------- */
 :root {
   color-scheme: dark;
-  --brand: #E3262E;
-  --brand-hover: #C91F26;
-  --brand-2: #E3262E;
+  --brand: #F2301F;
+  --brand-hover: #D9241A;
+  --brand-2: #FF7A00;
   --brand-3: #F5A524;
   /* köhnə kod "var(--grad)" ilə fon verir — indi tək rəng */
-  --grad: linear-gradient(var(--brand), var(--brand));
-  --grad-soft: linear-gradient(rgba(227,38,46,.12), rgba(227,38,46,.12));
+  /* brend qradiyenti: narıncıdan qırmızıya (canlı, enerjili) */
+  --grad: linear-gradient(135deg, #FF8A00 0%, #FF4A1F 48%, #E4002B 100%);
+  --grad-hover: linear-gradient(135deg, #FF9A1F 0%, #FF5A2E 48%, #F0062F 100%);
+  --grad-soft: linear-gradient(135deg, rgba(255,138,0,.14), rgba(228,0,43,.12));
   --grad-line: linear-gradient(90deg, transparent, var(--line-strong), transparent);
 
   --canvas: #0E0E10;
@@ -42,7 +44,7 @@
   --surface: var(--panel-2);
   --paper: var(--panel);
 
-  --radius: 14px;
+  --radius: 16px;
   --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
   --shadow-lg: 0 2px 4px rgba(0,0,0,.3), 0 24px 48px -20px rgba(0,0,0,.6);
@@ -57,15 +59,25 @@
   --dur-fast: 180ms;
   --dur-base: 240ms;
 
-  --tile-a: #D7262E; --tile-b: #2563EB; --tile-c: #C27803; --tile-d: #15803D; --tile-e: #7C3AED; --tile-f: #BE185D;
+  --tile-a: #F7304F; --tile-b: #3D6BFF; --tile-c: #FF8F14; --tile-d: #0FBF7F; --tile-e: #8B47FF; --tile-f: #F2459F;
+  /* oyun palitrası — 4 cavab rəngi platformanın ikinci dili (forma: ▲ ◆ ● ■) */
+  --play-red: #F7304F; --play-blue: #3D6BFF; --play-yellow: #FFA21F; --play-green: #0FBF7F;
+  --play-red-grad: linear-gradient(145deg, #FF7A59 0%, #F7304F 55%, #E0124A 100%);
+  --play-blue-grad: linear-gradient(145deg, #3FB4FF 0%, #3D6BFF 55%, #5B3DF5 100%);
+  --play-yellow-grad: linear-gradient(145deg, #FFD43B 0%, #FFA21F 55%, #FF7A00 100%);
+  --play-green-grad: linear-gradient(145deg, #3BEAB0 0%, #0FBF7F 55%, #039A6B 100%);
+  --play-violet-grad: linear-gradient(145deg, #C17BFF 0%, #8B47FF 55%, #6A2BE8 100%);
+  --play-pink-grad: linear-gradient(145deg, #FF8AD0 0%, #F2459F 55%, #D42682 100%);
+  --play-red-soft: rgba(247,48,79,.12); --play-blue-soft: rgba(61,107,255,.12); --play-yellow-soft: rgba(255,162,31,.17); --play-green-soft: rgba(15,191,127,.14);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --color-brand: #E3262E;
-  --color-brand2: #E3262E;
+  --color-brand: #F2301F;
+  --color-brand2: #FF7A00;
   /* qırmızı mətn/ikon: açıq fonda tünd, tünd fonda açıq çalar */
   --color-accent: var(--accent-ink);
   --color-canvas: var(--canvas);
@@ -180,24 +192,27 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-loca
 @layer components {
 /* ---------- Fonlar: düz, sakit; dekorativ effektlər yoxdur ---------- */
 .bg-night, .bg-app { background: var(--canvas); }
-.bg-brand, .bg-grad-hot { background: var(--brand); }
+.bg-brand, .bg-grad-hot { background: var(--grad); }
 .bg-grad { background: var(--canvas); }
 .dot-grid { background-image: none; }
 /* köhnə dekorlar (yanan kürə, tor döşəmə, üzən fiqurlar) — konsepsiyaya uyğun deyil, söndürülüb */
 .grid-floor, .orb, .scan, .float-shape { display: none !important; }
 .noise::after { content: none; }
 
-.text-grad { color: var(--accent-ink); background: none; }
+.text-grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
 
 /* ---------- Düymələr: basışda dərhal cavab (scale .97), hover yalnız siçanla ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 40px; padding: .55rem 1rem; border-radius: 10px;
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 40px; padding: .55rem 1rem; border-radius: 12px;
   font-weight: 560; font-size: .9rem; letter-spacing: -0.01em; line-height: 1.1;
-  transition: transform var(--dur-press) var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
+  transition: transform 100ms var(--ease-out), box-shadow 100ms var(--ease-out), background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, opacity var(--dur-fast) ease;
   cursor: pointer; user-select: none; white-space: nowrap; border: 1px solid transparent; }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn:disabled { opacity: .4; cursor: not-allowed; }
 .btn svg { width: 1.05em; height: 1.05em; flex-shrink: 0; }
-.btn-primary { background: var(--brand); color: #fff; box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 1px 2px rgba(0,0,0,.12); }
+.btn-primary { background: var(--grad); color: #fff; box-shadow: 0 3px 0 #B0001F, 0 8px 18px -8px rgba(240,40,20,.55), 0 1px 0 rgba(255,255,255,.25) inset; text-shadow: 0 1px 0 rgba(0,0,0,.08); }
+/* oyun hissi: əsas düymə basılanda "aşağı düşür" (dərinlik kənarı yox olur) — dərhal, 100ms */
+.btn-primary:active:not(:disabled) { transform: translateY(2px) scale(.99); box-shadow: 0 1px 0 #B0001F, 0 3px 8px -4px rgba(240,40,20,.5), 0 1px 0 rgba(255,255,255,.25) inset; }
+.btn-primary:disabled { box-shadow: none; }
 .btn-secondary { background: var(--panel); color: var(--fg); border-color: var(--line-strong); box-shadow: var(--shadow-sm); }
 .btn-ghost { background: rgba(255,255,255,.06); color: var(--fg); border-color: var(--line); }
 .btn-ghost-dark { background: transparent; color: var(--fg-2); }
@@ -206,7 +221,7 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-loca
 .btn-danger { background: rgba(242,85,90,.1); color: #F87171; border-color: rgba(242,85,90,.22); }
 .btn-white { background: #fff; color: #16161A; box-shadow: var(--shadow); }
 @media (hover: hover) and (pointer: fine) {
-  .btn-primary:hover:not(:disabled) { background: var(--brand-hover); }
+  .btn-primary:hover:not(:disabled) { background: var(--grad-hover); }
   .btn-secondary:hover:not(:disabled) { background: var(--panel-2); }
   .btn-ghost:hover:not(:disabled) { background: rgba(255,255,255,.1); }
   .btn-ghost-dark:hover:not(:disabled) { background: rgba(255,255,255,.07); color: var(--fg); }
@@ -233,7 +248,33 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-loca
 .clip-round { clip-path: inset(0 round 1.5rem); -webkit-mask-image: -webkit-radial-gradient(white, black); }
 .hairline-top::after { content: none; }
 .icon-tile { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; color: var(--accent-ink); background: var(--accent-soft); }
-.icon-tile-solid { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; color: #fff; background: var(--brand); }
+/* Birbank üslubunda brend banner: narıncı→qırmızı qradiyent, ağ mətn, iri yumşaq forma dekoru */
+.brand-banner { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; background: var(--grad); color: #fff; box-shadow: 0 20px 40px -24px rgba(228,0,43,.6); }
+.brand-banner::before { content: ""; position: absolute; z-index: -1; right: -60px; top: -80px; width: 260px; height: 260px; border-radius: 56px; background: rgba(255,255,255,.12); transform: rotate(28deg); }
+.brand-banner::after { content: ""; position: absolute; z-index: -1; right: 140px; bottom: -110px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.08); }
+.brand-banner .btn-primary { background: #fff; color: #E4002B; box-shadow: 0 3px 0 rgba(0,0,0,.16); text-shadow: none; }
+.brand-banner .btn-primary:active:not(:disabled) { box-shadow: 0 1px 0 rgba(0,0,0,.16); }
+/* seriya alovu "yanır" — yalnız seriya varsa */
+.flame-live { animation: flame-live 1.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@keyframes flame-live { 0%,100% { transform: scale(1) rotate(-4deg); } 50% { transform: scale(1.12) rotate(4deg); } }
+.btn-on-brand { background: #fff; color: #E4002B; box-shadow: 0 3px 0 rgba(0,0,0,.16); }
+.btn-on-brand:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,.16); }
+.btn-on-brand-ghost { background: rgba(255,255,255,.16); color: #fff; border-color: rgba(255,255,255,.35); }
+@media (hover: hover) and (pointer: fine) { .btn-on-brand-ghost:hover:not(:disabled) { background: rgba(255,255,255,.24); } .btn-on-brand:hover:not(:disabled), .brand-banner .btn-primary:hover:not(:disabled) { background: #FFF4EE; } }
+.tile-red { color: #E0124A; background: var(--play-red-soft); }
+.tile-blue { color: #2F55E6; background: var(--play-blue-soft); }
+.tile-yellow { color: #C25E00; background: var(--play-yellow-soft); }
+.tile-green { color: #04855A; background: var(--play-green-soft); }
+:is(.theme-dark, .bg-night) :is(.tile-yellow) { color: #FFC14D; }
+:is(.theme-dark, .bg-night) :is(.tile-green) { color: #4ADE80; }
+:is(.theme-dark, .bg-night) :is(.tile-blue) { color: #7EA6FF; }
+/* yavaş "üzmə" — yalnız dekorativ, nadir səhifələrdə (ana səhifə, boş vəziyyət); reduced-motion-da dayanır */
+.float-soft { animation: float-soft 6s ease-in-out infinite; }
+@keyframes float-soft { 0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-8px) rotate(calc(var(--r, 0deg) + 6deg)); } }
+/* sevinc anı: yumşaq sıçrayış (nadir — düzgün cavab, nişan, səviyyə) */
+.pop-in { animation: pop-in 420ms var(--ease-spring) both; }
+@keyframes pop-in { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: none; } }
+.icon-tile-solid { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; flex-shrink: 0; color: #fff; background: var(--grad); }
 
 /* ---------- Form ---------- */
 .input, .input-dark { width: 100%; min-height: 40px; padding: .55rem .8rem; border-radius: 10px; border: 1px solid var(--line-strong); background: rgba(255,255,255,.04); color: var(--fg);
@@ -334,6 +375,8 @@ html[data-theme="light"] :is(.theme-dark, .bg-night, .bg-grad, .bg-brand, .bg-gr
   Laysız qayda (utility qatından güclüdür); tünd sahələrdə --muted tünd dəyərdədir, ona görə orada da düzgün qalır.
 */
 html[data-theme="light"] :is(.text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60) { color: var(--muted); }
+/* brend qırmızısı mətn kimi kağızda 4.5:1-ə çatmır — mətn/ikon üçün tünd çalar */
+html[data-theme="light"] .text-brand { color: var(--accent-ink); }
 html[data-theme="light"] :is(.text-white\/65, .text-white\/70, .text-white\/75, .text-white\/80) { color: var(--fg-2); }
 
 /* reduced-motion: hərəkət yox, amma vəziyyət dəyişikliyi qısa solma ilə qalır */

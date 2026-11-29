@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { playTile } from '../../components/PlayShapes'
 import { Link, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Award, BookOpen, Flame, History, Layers, Play, Search, Sparkles, Star, Target, Trophy } from 'lucide-react'
@@ -157,17 +158,17 @@ function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon:
   const frac = Math.min(1, (g.xp - g.levelFrom) / Math.max(1, g.levelTo - g.levelFrom))
   const R = 46, C = 2 * Math.PI * R
   return (
-    <section className="card hairline-top relative grid gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
+    <section className="brand-banner relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
       <div className="relative flex flex-col gap-4">
         <div>
-          <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{A.learnHello(name)}</h1>
-          <p className="mt-1.5 max-w-xl text-fg2">{A.learnSub}</p>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#fff] sm:text-4xl">{A.learnHello(name)}</h1>
+          <p className="mt-1.5 max-w-xl text-[#fff]/85">{A.learnSub}</p>
         </div>
         <div className="flex flex-wrap gap-2">{cta}</div>
         <div className="mt-2 grid max-w-lg grid-cols-3 gap-2">
           {stats.map((s) => (
-            <div key={s.label} className="raised px-3 py-2.5">
-              <p className="flex items-center gap-1.5 text-[11px] font-medium text-muted"><s.icon className="h-3.5 w-3.5" />{s.label}</p>
+            <div key={s.label} className="rounded-xl bg-[#fff]/15 px-3 py-2.5 text-[#fff]">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#fff]/80"><s.icon className="h-3.5 w-3.5" />{s.label}</p>
               <p className="mt-0.5 font-display text-xl font-extrabold tabular">{s.v}</p>
             </div>
           ))}
@@ -176,21 +177,21 @@ function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon:
       <div className="relative flex items-center gap-6 lg:flex-col lg:justify-center lg:gap-4">
         <div className="relative h-32 w-32 shrink-0">
           <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90" aria-hidden>
-            <defs><linearGradient id="lvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E3262E" /><stop offset="1" stopColor="#E3262E" /></linearGradient></defs>
-            <circle cx="55" cy="55" r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
+            <defs><linearGradient id="lvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#FFE3A3" /></linearGradient></defs>
+            <circle cx="55" cy="55" r={R} fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="9" />
             <motion.circle cx="55" cy="55" r={R} fill="none" stroke="url(#lvl)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C}
               initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - frac) }} transition={{ duration: 1, ease: 'easeOut' }} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`${G.level(g.level)} · ${G.xp(g.xp)}`}>
-            <span className="text-[10px] font-semibold text-muted">{L2.level}</span>
-            <span className="font-display text-4xl font-black leading-none">{g.level}</span>
-            <span className="mt-0.5 text-[11px] font-semibold text-accent tabular">{G.xp(g.xp)}</span>
+            <span className="text-[10px] font-semibold text-[#fff]/80">{L2.level}</span>
+            <span className="font-display text-4xl font-black leading-none text-[#fff]">{g.level}</span>
+            <span className="mt-0.5 text-[11px] font-semibold text-[#fff] tabular">{G.xp(g.xp)}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 lg:items-center lg:text-center">
-          <p className="flex items-center gap-1.5 font-semibold"><Flame className={`h-5 w-5 ${g.streak ? 'text-accent' : 'text-muted'}`} />{G.streak(g.streak)}</p>
-          <p className="text-xs text-muted">{g.today ? L2.todayDone : G.practiceToday}</p>
-          <p className="text-xs text-muted">{G.toNext(g.levelTo - g.xp)}</p>
+          <p className="flex items-center gap-1.5 font-semibold text-[#fff]"><Flame className={`h-5 w-5 ${g.streak ? 'flame-live text-[#FFE3A3]' : 'text-[#fff]/60'}`} />{G.streak(g.streak)}</p>
+          <p className="text-xs text-[#fff]/80">{g.today ? L2.todayDone : G.practiceToday}</p>
+          <p className="text-xs text-[#fff]/80">{G.toNext(g.levelTo - g.xp)}</p>
         </div>
       </div>
     </section>
@@ -204,11 +205,11 @@ function Badges({ g }: { g: Gamify }) {
     <section>
       <SectionTitle icon={Award} aside={<span className="chip chip-muted">{L2.badgesEarned(earned, g.badges.length)}</span>}>{G.badges}</SectionTitle>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12">
-        {g.badges.map((b) => (
+        {g.badges.map((b, bi) => (
           <li key={b.id} title={G.names[b.id]} aria-label={`${G.names[b.id]}${b.earned ? ' ✓' : ''}`}
-            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? 'border-brand/25 bg-gradient-to-b from-brand/[.12] to-transparent' : 'border-line bg-white/[.02]'}`}>
+            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? `border-transparent ${playTile(bi)} pop-in` : 'border-dashed border-line bg-white/[.02]'}`}>
             <span className={`text-2xl ${b.earned ? '' : 'opacity-25 grayscale'}`}>{b.emoji}</span>
-            <span className={`text-[11px] font-medium leading-tight ${b.earned ? 'text-fg2' : 'text-muted/60'}`}>{G.names[b.id]}</span>
+            <span className={`text-[11px] font-medium leading-tight ${b.earned ? 'font-semibold text-fg' : 'text-muted'}`}>{G.names[b.id]}</span>
           </li>
         ))}
       </ul>

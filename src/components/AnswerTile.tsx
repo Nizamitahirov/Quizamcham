@@ -2,7 +2,8 @@ import { motion } from 'framer-motion'
 import { Check, X } from 'lucide-react'
 
 export const TILE_COLORS = ['var(--tile-a)', 'var(--tile-b)', 'var(--tile-c)', 'var(--tile-d)', 'var(--tile-e)', 'var(--tile-f)']
-export const TILE_HEX = ['#E11D2A', '#2563EB', '#B45309', '#047857', '#7C3AED', '#BE185D']
+export const TILE_HEX = ['#F7304F', '#3D6BFF', '#FF8F14', '#0FBF7F', '#8B47FF', '#F2459F']
+const TILE_GRAD = ['var(--play-red-grad)', 'var(--play-blue-grad)', 'var(--play-yellow-grad)', 'var(--play-green-grad)', 'var(--play-violet-grad)', 'var(--play-pink-grad)']
 export const TILE_NAMES = ['A', 'B', 'C', 'D', 'E', 'F']
 
 export function Shape({ i, size = 28 }: { i: number; size?: number }) {
@@ -17,8 +18,8 @@ export function Shape({ i, size = 28 }: { i: number; size?: number }) {
   }
 }
 
-// düz rəng: parıltı/qradiyent yoxdur — proyektorda da, telefonda da aydın oxunur
-const tileBg = (i: number) => TILE_HEX[i % 6]
+// canlı qradiyent (oyun palitrası); mətn ağ + yüngül kölgə — açıq çalarlarda da oxunur
+const tileBg = (i: number) => TILE_GRAD[i % 6]
 
 interface Props {
   index: number
@@ -49,7 +50,7 @@ export function AnswerTile({ index, text, onClick, selected, dimmed, checked, co
       whileTap={disabled ? undefined : { scale: 0.97 }}
       aria-pressed={selected || checked}
       aria-label={`${TILE_NAMES[index]}: ${text}`}
-      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl text-left font-bold text-[#fff] shadow-[0_3px_0_rgba(0,0,0,.22)] disabled:cursor-default ${big ? 'min-h-28 p-6 text-3xl' : 'min-h-[68px] p-3.5 text-base'} ${selected || checked ? 'ring-4 ring-[#fff]' : ''}`}
+      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl text-left font-bold text-[#fff] [text-shadow:0_1px_2px_rgba(0,0,0,.28)] shadow-[0_4px_0_rgba(0,0,0,.2),0_10px_22px_-12px_rgba(0,0,0,.45)] disabled:cursor-default ${big ? 'min-h-28 p-6 text-3xl' : 'min-h-[68px] p-3.5 text-base'} ${selected || checked ? 'ring-4 ring-[#fff]' : ''}`}
       style={{ background: tileBg(index) }}
     >
       <span data-tile-icon className={`relative flex shrink-0 items-center justify-center rounded-xl bg-black/15 ${big ? 'h-16 w-16' : 'h-11 w-11'}`}><Shape i={index} size={big ? 36 : 22} /></span>
