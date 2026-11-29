@@ -12,7 +12,7 @@ import { SCORED_TYPES } from '../../lib/scoring'
 import { download } from '../../lib/csv'
 import { t } from '../../i18n/az'
 import { Spinner } from '../../components/ui'
-import { ArrowLeft, Download, Star } from 'lucide-react'
+import { ArrowLeft, Check, Download, MessageSquare, Star, X } from 'lucide-react'
 import { useFeedback } from '../../lib/feedback'
 import { AssignmentPanel } from './AssignmentPanel'
 import { Avatar } from '../../components/Avatar'
@@ -58,7 +58,12 @@ export default function GameReport() {
           <thead className="bg-surface text-[11px] uppercase tracking-wider text-muted">
             <tr>
               <th className="p-3">#</th><th className="p-3">{t.games.player}</th><th className="p-3">{t.games.score}</th><th className="p-3">{t.games.correct}</th><th className="p-3">{t.games.accuracy}</th><th className="p-3">{t.games.avgTime}</th>
-              {r.qstats.map((s) => <th key={s.index} className="p-3 text-center" title={s.q.text}>S{s.index + 1}</th>)}
+              {r.qstats.map((s) => (
+                <th key={s.index} className="p-3 text-center">
+                  {/* sütun başlığı sualın özünə aparır: ipucunda mətn, kliklə aşağıdakı analitikaya keçid */}
+                  <a href={`#rq-${s.index}`} title={t.ux.qcol(s.index + 1, s.q.text)} aria-label={t.ux.qcol(s.index + 1, s.q.text)} className="rounded-md px-1.5 py-0.5 underline decoration-dotted underline-offset-4 hover:bg-white/10">S{s.index + 1}</a>
+                </th>
+              ))}
             </tr>
           </thead>
           <tbody>
@@ -75,7 +80,10 @@ export default function GameReport() {
                   {r.qstats.map((s) => {
                     const h = p.history.find((x) => x.q === s.index)
                     const scored = SCORED_TYPES.has(s.q.type)
-                    return <td key={s.index} className="p-3 text-center" title={answerText(s.q, h?.answer)}>{!h || h.answer == null ? '·' : scored ? (h.correct ? '✅' : '❌') : '💬'}</td>
+                    return <td key={s.index} className="p-3 text-center" title={answerText(s.q, h?.answer)}>{!h || h.answer == null ? <span className="text-muted" aria-label="—">·</span> : scored
+                      ? (h.correct ? <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-300" aria-label="✓"><Check className="h-4 w-4" strokeWidth={3} /></span>
+                        : <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-red-500/15 text-red-300" aria-label="✕"><X className="h-4 w-4" strokeWidth={3} /></span>)
+                      : <MessageSquare className="mx-auto h-4 w-4 text-muted" />}</td>
                   })}
                 </tr>
               )
@@ -102,7 +110,7 @@ export default function GameReport() {
           const total = Math.max(1, s.answered)
           const scored = SCORED_TYPES.has(s.q.type)
           return (
-            <div key={s.index} className="card p-4">
+            <div key={s.index} id={`rq-${s.index}`} className="card scroll-mt-6 p-4 target:ring-2 target:ring-orange-400">
               <p className="mb-1 text-xs font-extrabold uppercase text-muted">S{s.index + 1} · {t.types[s.q.type]}</p>
               <p className="mb-3 font-bold">{s.q.text}</p>
               <div className="mb-3 flex flex-wrap gap-4 text-sm">
@@ -116,7 +124,7 @@ export default function GameReport() {
                     const n = s.distribution[o.id] ?? 0
                     return (
                       <div key={o.id} className="flex items-center gap-2 text-sm">
-                        <span className="w-40 truncate">{s.q.correct.includes(o.id) && s.q.type !== 'poll' ? '✅ ' : ''}{o.text}</span>
+                        <span className="w-40 truncate">{s.q.correct.includes(o.id) && s.q.type !== 'poll' && <Check className="mr-1 inline h-4 w-4 text-emerald-300" strokeWidth={3} />}{o.text}</span>
                         <div className="h-5 flex-1 rounded bg-surface"><div className="h-5 rounded" style={{ width: `${(n / total) * 100}%`, background: TILE_COLORS[i % 6] }} /></div>
                         <span className="w-8 text-right font-bold">{n}</span>
                       </div>

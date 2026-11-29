@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowRight, Building2, Check, CreditCard, GraduationCap, Loader2, Lock, Mail, MessageCircle, Phone, Send, Sparkles, X } from 'lucide-react'
+import { ArrowRight, Building2, Check, CreditCard, GraduationCap, Loader2, Lock, Mail, MessageCircle, Minus, Phone, Send, Sparkles, X } from 'lucide-react'
+import { TIERS, TIER_ORDER, tierRank, type Tier } from '../../lib/roles'
 import { payQuote, payStatus, startCheckout, type PayMonths, type PayPlan, type PayStatus } from '../../lib/pay'
 import { CONTACT, loadPricing, requestLicense, useAccount, type PricePlan } from '../../lib/account'
 import { LOCALE, t } from '../../i18n/az'
@@ -12,6 +13,7 @@ const A = t.acct
 type PlanKey = 'trainer' | 'pro' | 'business' | 'institution' | 'event' | 'custom'
 const P = t.pricing2
 const Y = P.pay
+const fmtAzn = (n: number) => `${n.toFixed(2).replace(/\.00$/, '')} ₼`
 
 /** Planlar, qiymətlər (konsoldan idarə olunur), lisenziya müraciəti və birbaşa əlaqə. */
 export default function Pricing() {
@@ -39,6 +41,8 @@ export default function Pricing() {
   // ───── kartla ödəniş (Payriff)
   const [quote, setQuote] = useState<Awaited<ReturnType<typeof payQuote>>>(null)
   const [payFor, setPayFor] = useState<PayPlan | null>(null)
+  // aylıq / illik (illik — 2 ay pulsuz; qiymətlər serverin kotirovkasından)
+  const [yearly, setYearly] = useState(false)
   useEffect(() => { void payQuote().then(setQuote) }, [])
   const canPay = !!quote?.configured && profile?.type !== 'student' && profile?.type !== 'institution'
 
@@ -59,6 +63,16 @@ export default function Pricing() {
           <p className="mt-3 text-white/65">{A.pricingSub}</p>
           <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-200"><GraduationCap className="h-4 w-4" />{P.studentsFree}</p>
         </div>
+        {canPay && quote && (
+          <div className="mx-auto -mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="radiogroup" aria-label={t.ux.monthly + ' / ' + t.ux.yearly}>
+            {([false, true] as const).map((y) => (
+              <button key={String(y)} type="button" role="radio" aria-checked={yearly === y} onClick={() => setYearly(y)}
+                className={`flex min-h-[40px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition ${yearly === y ? 'bg-[#fff] text-onlight' : 'text-white/75 hover:text-white'}`}>
+                {y ? t.ux.yearly : t.ux.monthly}{y && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${yearly ? 'bg-[#D1FAE5] text-[#065F46]' : 'bg-emerald-500/20 text-emerald-300'}`}>{t.ux.yearlyBadge}</span>}
+              </button>
+            ))}
+          </div>
+        )}
         {/* Təlimçi planları — iştirakçı sayına görə (host ödəyir, iştirakçı heç vaxt) */}
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {(['free', 'trainer', 'pro', 'business'] as const).map((k) => {
@@ -71,7 +85,10 @@ export default function Pricing() {
                   <p className="text-sm text-white/60">{p.desc}</p>
                 </div>
                 <div className="font-display text-3xl font-black">
-                  {pr?.price ? <>{pr.price}<span className="text-base font-semibold text-white/55"> {pr.period}</span></> : <span className="text-xl">{A.priceOnRequest}</span>}
+                  {yearly && k !== 'free' && quote?.prices[k as PayPlan]?.[12]
+                    ? <>{fmtAzn(quote.prices[k as PayPlan][12])}<span className="text-base font-semibold text-white/55"> {t.ux.perYear}</span>
+                        <span className="mt-1 block font-sans text-xs font-semibold text-emerald-300">{t.ux.perMonthYearly((quote.prices[k as PayPlan][12] / 12).toFixed(2).replace(/\.00$/, ''))}</span></>
+                    : pr?.price ? <>{pr.price}<span className="text-base font-semibold text-white/55"> {pr.period}</span></> : <span className="text-xl">{A.priceOnRequest}</span>}
                 </div>
                 <ul className="flex flex-1 flex-col gap-2">
                   {p.feats.map((x) => <li key={x} className="flex items-start gap-2 text-sm text-white/80"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" />{x}</li>)}
@@ -89,6 +106,7 @@ export default function Pricing() {
             )
           })}
         </section>
+        <ComparePlans />
         {/* Qalan hər şey — fərdi paket (məktəb, şirkət, tədbir, böyük auditoriya) */}
         <section className="card hairline-top relative grid items-center gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
           <span className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--grad)' }} />
@@ -147,13 +165,13 @@ export default function Pricing() {
           </div>
         </section>
       </main>
-      {payFor && quote && <PayDialog plan={payFor} prices={quote.prices[payFor]} onClose={() => setPayFor(null)} onInvoice={() => { setPlan(payFor); setPayFor(null); document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' }) }} />}
+      {payFor && quote && <PayDialog plan={payFor} prices={quote.prices[payFor]} initial={yearly ? 12 : 1} onClose={() => setPayFor(null)} onInvoice={() => { setPlan(payFor); setPayFor(null); document.getElementById('request')?.scrollIntoView({ behavior: 'smooth' }) }} />}
     </div>
   )
 }
 
-function PayDialog({ plan, prices, onClose, onInvoice }: { plan: PayPlan; prices: Record<PayMonths, number>; onClose: () => void; onInvoice: () => void }) {
-  const [months, setMonths] = useState<PayMonths>(1)
+function PayDialog({ plan, prices, initial = 1, onClose, onInvoice }: { plan: PayPlan; prices: Record<PayMonths, number>; initial?: PayMonths; onClose: () => void; onInvoice: () => void }) {
+  const [months, setMonths] = useState<PayMonths>(initial)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   useEffect(() => { const k = (e: KeyboardEvent) => e.key === 'Escape' && !busy && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k) }, [busy, onClose])
@@ -193,7 +211,7 @@ function PayDialog({ plan, prices, onClose, onInvoice }: { plan: PayPlan; prices
         {err && <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-200" role="alert">{err}</p>}
         <button type="button" onClick={go} disabled={busy} className="btn btn-primary btn-lg mt-4 w-full">{busy ? <Loader2 className="animate-spin" /> : <CreditCard />}{Y.go}</button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-white/50"><Lock className="h-3.5 w-3.5" />{Y.secure}</p>
-        <button type="button" onClick={onInvoice} disabled={busy} className="mt-2 w-full text-center text-xs font-semibold text-white/60 underline-offset-4 hover:text-white hover:underline">{Y.invoice}</button>
+        <button type="button" onClick={onInvoice} disabled={busy} className="btn btn-ghost mt-2 w-full text-sm"><Building2 className="h-4 w-4" />{Y.invoice}</button>
       </div>
     </div>
   )
@@ -233,5 +251,41 @@ function PayResult() {
       </span>
       {paid && <Link to="/admin" className="btn btn-primary btn-sm">{Y.toPanel}</Link>}
     </div>
+  )
+}
+
+/** Planların eyni sırada müqayisəsi (H6: yadda saxlamaq yox, tanımaq) — kartlardakı fərqli siyahıları bir cədvəldə düzür. */
+const CMP_MIN: (Tier | null)[] = [null, null, 'free', 'free', 'trainer', 'trainer', 'trainer', 'trainer', 'pro', 'pro', 'pro', 'pro', 'business', 'business']
+function ComparePlans() {
+  const tiers = TIER_ORDER
+  return (
+    <section className="glass overflow-hidden p-0" aria-labelledby="cmp-h">
+      <h2 id="cmp-h" className="px-6 pt-6 text-2xl font-black">{t.ux.compareTitle}</h2>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[640px] text-left text-sm">
+          <thead>
+            <tr className="border-b border-white/10 text-white/60">
+              <th className="px-6 py-3 font-semibold">{t.ux.feature}</th>
+              {tiers.map((k) => <th key={k} className={`px-4 py-3 text-center font-bold ${k === 'pro' ? 'text-[#fff]' : ''}`}>{A.plans[k].title}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {t.ux.cmpRows.map((row, i) => (
+              <tr key={row} className="border-b border-white/5 last:border-0">
+                <th scope="row" className="px-6 py-3 font-medium text-white/85">{row}</th>
+                {tiers.map((k) => (
+                  <td key={k} className={`px-4 py-3 text-center ${k === 'pro' ? 'bg-white/[.04]' : ''}`}>
+                    {i === 0 ? <b className="tabular">{TIERS[k].players}</b>
+                      : i === 1 ? <b className="tabular">{TIERS[k].ai}</b>
+                        : tierRank(k) >= tierRank(CMP_MIN[i]!) ? <Check className="mx-auto h-5 w-5 text-green-400" aria-label={t.ux.yes} />
+                          : <Minus className="mx-auto h-4 w-4 text-white/30" aria-label={t.ux.no} />}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
   )
 }

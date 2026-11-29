@@ -3,7 +3,7 @@ import { fmtDateTime } from '../../lib/format'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import type { Timestamp } from 'firebase/firestore'
-import { ArrowRight, Copy, Link2, RefreshCw, Bot, Gamepad2, ListChecks, Plus, QrCode, Target, Users, Sparkles } from 'lucide-react'
+import { ArrowRight, Copy, Link2, RefreshCw, Bot, Gamepad2, ListChecks, Play, Plus, QrCode, Target, Users, Sparkles } from 'lucide-react'
 import { createQuiz, listGames, listQuizzes, loadProfile, parseQuizJson } from '../../firebase/db'
 import { t } from '../../i18n/az'
 import { confirmDialog, toast } from '../../components/dialogs'
@@ -13,6 +13,7 @@ import { QRDownload } from '../../components/QRBlock'
 import { AiImport } from '../../components/AiImport'
 import { TemplateGallery } from '../../components/ImportModals'
 import type { AdminState } from '../../firebase/auth'
+import { launchQuiz } from '../../lib/gameEngine'
 import { orgGamesScope, orgScope, scopeUid, visibleGames } from '../../lib/access'
 import { runMaintenance } from '../../lib/maintenance'
 import type { GameStats, Phase } from '../../types'
@@ -24,12 +25,19 @@ export default function Dashboard() {
   const { user } = admin
   const nav = useNavigate()
   const [quizCount, setQuizCount] = useState<number | null>(null)
+  const [firstQuiz, setFirstQuiz] = useState<{ id: string; title: string } | null>(null)
+  const [launching, setLaunching] = useState(false)
   const [games, setGames] = useState<G[] | null>(null)
   const [ai, setAi] = useState(false)
   const [maint, setMaint] = useState('')
   const [tpl, setTpl] = useState(false)
   useEffect(() => {
-    void listQuizzes(scopeUid(admin), admin.perms.library, orgScope(admin)).then((q) => setQuizCount(q.length)).catch(() => setQuizCount(0))
+    void listQuizzes(scopeUid(admin), admin.perms.library, orgScope(admin)).then((q) => {
+      setQuizCount(q.length)
+      // boş vəziyyət üçün: istifadəçinin sualı olan ən son quizi (bir kliklə ilk oyun)
+      const mine = q.filter((x) => x.ownerUid === user?.uid && x.count > 0)
+      if (mine[0]) setFirstQuiz({ id: mine[0].id, title: mine[0].title })
+    }).catch(() => setQuizCount(0))
     const load = () => void listGames(200, scopeUid(admin), orgGamesScope(admin)).then((g) => setGames(visibleGames(admin, g as G[]))).catch(() => setGames([]))
     load()
     // baxım: sessiyada bir dəfə
@@ -95,7 +103,24 @@ export default function Dashboard() {
             <h2 className="text-lg font-bold">{t.admin.recentGames}</h2>
             <Link to="/admin/games" className="flex items-center gap-1 text-sm font-semibold text-brand">{t.admin.seeAll}<ArrowRight className="h-4 w-4" /></Link>
           </div>
-          {!games ? <Spinner /> : games.length === 0 ? <p className="py-8 text-center text-sm text-muted">{t.games.empty}</p> : (
+          {!games ? <Spinner /> : games.length === 0 ? (
+            /* boş vəziyyət: nə edəcəyini göstər (blank slate) */
+            <div className="flex flex-col items-center gap-3 px-4 py-8 text-center">
+              <span className="icon-tile h-14 w-14"><Gamepad2 className="h-6 w-6" /></span>
+              <h3 className="text-lg font-bold">{firstQuiz ? t.ux.firstGame : t.ux.firstQuiz}</h3>
+              <p className="max-w-sm text-sm text-muted">{firstQuiz ? t.ux.firstGameSub : t.ux.firstQuizSub}</p>
+              {firstQuiz && admin.perms.runGames ? (
+                <button className="btn btn-primary mt-1" disabled={launching} onClick={async () => { setLaunching(true); try { nav(await launchQuiz(firstQuiz.id, user!.uid)) } finally { setLaunching(false) } }}>
+                  <Play className="fill-current" />{launching ? t.admin.launching : `${t.admin.launch}: ${firstQuiz.title}`}
+                </button>
+              ) : admin.perms.createQuiz && (
+                <div className="mt-1 flex flex-wrap justify-center gap-2">
+                  <button className="btn btn-primary" onClick={() => setAi(true)}><Bot />{t.admin.aiTitle}</button>
+                  <button className="btn btn-secondary" onClick={() => setTpl(true)}><Sparkles />{t.templates.title}</button>
+                </div>
+              )}
+            </div>
+          ) : (
             <ul className="divide-y divide-line">
               {games.slice(0, 6).map((g) => (
                 <li key={g.id}>
@@ -120,7 +145,6 @@ export default function Dashboard() {
             <div className="flex flex-col gap-2">
               {admin.perms.createQuiz && <button className="btn btn-secondary justify-start" onClick={() => setAi(true)}><Bot className="text-brand" />{t.admin.aiTitle}</button>}
               {admin.perms.createQuiz && <button className="btn btn-secondary justify-start" onClick={() => setTpl(true)}><Sparkles className="text-brand" />{t.templates.title}</button>}
-              <Link className="btn btn-secondary justify-start" to="/admin/quizzes"><ListChecks className="text-brand" />{t.admin.quizzes}</Link>
             </div>
           </div>
           {user?.uid && <PermanentQr uid={user.uid} />}
@@ -157,7 +181,7 @@ function PermanentQr({ uid }: { uid: string }) {
           <button className="btn btn-ghost-dark btn-sm" onClick={() => void navigator.clipboard.writeText(url).then(() => toast(t.cls2.copiedLink), () => {})}><Copy />{t.cls.copy}</button>
         </div>
         <div className="flex flex-wrap gap-2">
-          <QRDownload url={url} filename={`jabr-qr-${qr.code}.png`} label={t.admin.downloadQr} className="btn btn-primary flex-1" />
+          <QRDownload url={url} filename={`jabr-qr-${qr.code}.png`} label={t.admin.downloadQr} className="btn btn-secondary flex-1" />
           <button className="btn btn-ghost-dark" disabled={busy} onClick={() => void reset()}><RefreshCw className={busy ? 'animate-spin' : ''} />{t.qr2.reset}</button>
         </div>
       </>}

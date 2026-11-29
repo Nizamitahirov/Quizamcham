@@ -37,6 +37,18 @@ import { flagSevere } from '../../lib/integrity'
 import { Modal } from '../../components/ui'
 import type { Game, Player, Question } from '../../types'
 
+/** Siçan son 3 saniyədə tərpənibsə true — köməkçi ipuclarını yalnız aparıcıya göstərmək üçün. */
+function usePointerActive(ms = 3000) {
+  const [on, setOn] = useState(false)
+  useEffect(() => {
+    let id = 0
+    const move = () => { setOn(true); clearTimeout(id); id = window.setTimeout(() => setOn(false), ms) }
+    window.addEventListener('pointermove', move); window.addEventListener('keydown', move)
+    return () => { window.removeEventListener('pointermove', move); window.removeEventListener('keydown', move); clearTimeout(id) }
+  }, [ms])
+  return on
+}
+
 export default function HostGame() {
   const { gameId } = useParams()
   const admin = useAdmin()
@@ -55,6 +67,7 @@ export default function HostGame() {
 }
 
 function HostConsole({ gameId, uid, isOwner }: { gameId: string; uid: string; isOwner: boolean }) {
+  const pointerActive = usePointerActive()
   const nav = useNavigate()
   const { data: game, loading, missing } = useGame(gameId)
   const [questions, setQuestions] = useState<Question[] | null>(null)
@@ -337,7 +350,8 @@ function HostConsole({ gameId, uid, isOwner }: { gameId: string; uid: string; is
           </div>
         )}
         <span className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-          <span className="chip chip-dark text-base"><Users className="h-4 w-4" />{active.length}</span>
+          {/* lobbidə say böyük nişanda artıq var — təkrarlanmasın */}
+          {game.phase !== 'lobby' && <span className="chip chip-dark text-base"><Users className="h-4 w-4" />{active.length}</span>}
           <span className="font-display whitespace-nowrap rounded-xl border border-white/15 bg-white/[.06] px-2.5 py-1 text-base font-black tracking-widest sm:px-4 sm:py-1.5 sm:text-xl">PIN {game.pin}</span>
         </span>
       </header>
@@ -373,7 +387,8 @@ function HostConsole({ gameId, uid, isOwner }: { gameId: string; uid: string; is
           {game.settings.qa !== false && <button className="btn btn-ghost" onClick={() => setQaOpen((o) => !o)}><MessageCircleQuestion />{t.qa.hostTitle(qaOpenCount)}</button>}
           {(game.settings.integrity ?? 'off') !== 'off' && <IntegrityButton gameId={game.id} open={igOpen} setOpen={setIgOpen} />}
           {game.phase !== 'lobby' && <button className="btn btn-ghost" onClick={endGame}><Flag />{t.host.endGame}</button>}
-          <span className="ml-auto hidden text-xs text-white/40 xl:inline">{t.host.shortcuts}</span>
+          {/* qısayol ipucu yalnız aparıcı siçanı tərpədəndə (proyektorda zala görünməsin) */}
+          <span className={`ml-auto hidden text-xs text-white/60 transition-opacity duration-300 xl:inline ${pointerActive ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!pointerActive}>{t.host.shortcuts}</span>
           {autoLeft != null && <span className="chip chip-dark text-sm">{t.host.autoNext(autoLeft)}</span>}
           {game.phase !== 'countdown' && (
             <button className="btn btn-primary btn-lg min-w-52" onClick={next} disabled={busy || (game.phase === 'lobby' && activeCount === 0)} title={game.phase === 'lobby' && activeCount === 0 ? t.host.minPlayers : undefined}>
