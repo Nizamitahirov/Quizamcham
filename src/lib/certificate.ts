@@ -45,7 +45,7 @@ function mix(hex: string, k: number) {
   return `#${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (to - v) * a).toString(16).padStart(2, '0')).join('')}`
 }
 /** Mətni enə sığdırır (lazım olsa şrifti kiçildir). */
-function fit(g: CanvasRenderingContext2D, text: string, weight: number, px: number, maxW: number, family = 'Montserrat') {
+function fit(g: CanvasRenderingContext2D, text: string, weight: number, px: number, maxW: number, family = '"Inter Variable", Inter, sans-serif') {
   let s = px
   do { g.font = `${weight} ${s}px ${family}`; if (g.measureText(text).width <= maxW) break; s -= 2 } while (s > 18)
   return s
@@ -70,7 +70,7 @@ async function qrImage(url: string, color: string) {
 
 export async function renderCertificate(d: CertView): Promise<Blob> {
   await document.fonts?.ready
-  await Promise.all([document.fonts?.load('800 72px Figtree'), document.fonts?.load('900 72px Montserrat')].map((p) => p?.catch(() => {})))
+  await Promise.all([document.fonts?.load('800 72px Figtree'), document.fonts?.load('800 72px "Inter Variable"')].map((p) => p?.catch(() => {})))
   const design = d.design ?? null
   const tpl: CertTemplate = design?.template ?? 'classic'
   const accent = design?.color && HEX.test(design.color) ? design.color : ''
@@ -79,10 +79,10 @@ export async function renderCertificate(d: CertView): Promise<Blob> {
   const ink = '#0F1129', soft = '#6B6F8A'
   const grad = (x0: number, y0: number, x1: number, y1: number) => {
     const gr = g.createLinearGradient(x0, y0, x1, y1)
-    if (accent) { gr.addColorStop(0, mix(accent, -0.12)); gr.addColorStop(1, mix(accent, 0.22)) } else { gr.addColorStop(0, '#E8202A'); gr.addColorStop(1, '#FF8A1A') }
+    if (accent) { gr.addColorStop(0, mix(accent, -0.12)); gr.addColorStop(1, mix(accent, 0.22)) } else { gr.addColorStop(0, '#E3262E'); gr.addColorStop(1, '#E3262E') }
     return gr
   }
-  const solid = accent || '#E8202A'
+  const solid = accent || '#E3262E'
 
   // ───────── fon və çərçivə (şablona görə)
   const L = tpl === 'modern' ? 300 : 0 // modern: sol tərəfdə rəngli zolaq
@@ -107,7 +107,7 @@ export async function renderCertificate(d: CertView): Promise<Blob> {
   const lx = tpl === 'modern' ? L + 110 : 140, ly = 190
   g.textBaseline = 'alphabetic'
   drawWordmark(g, lx, ly, 60, ink, 'left')
-  g.font = '800 60px Figtree, Montserrat, sans-serif'
+  g.font = '800 60px Figtree, "Inter Variable", sans-serif'
   const jw = g.measureText('Jabr').width - 0.035 * 60 * 3 + 60 * 0.33
   if (design && (design.logo || design.org)) {
     const sx = lx + jw + 34
@@ -131,13 +131,13 @@ export async function renderCertificate(d: CertView): Promise<Blob> {
   g.textAlign = 'center'; g.textBaseline = 'middle'
   const title = design?.title || t.cert.title
   g.fillStyle = tpl === 'minimal' ? ink : grad(cx - 400, 0, cx + 400, 0); fit(g, title, 900, tpl === 'minimal' ? 62 : 72, maxW); g.fillText(title, cx, 345)
-  g.fillStyle = soft; g.font = '600 32px Montserrat'; g.fillText(t.cert.given, cx, 435)
+  g.fillStyle = soft; g.font = '600 32px "Inter Variable", Inter, sans-serif'; g.fillText(t.cert.given, cx, 435)
   g.fillStyle = ink; fit(g, d.name, 900, 96, maxW); g.fillText(d.name, cx, 535)
   g.fillStyle = tpl === 'minimal' ? solid : grad(cx - 260, 0, cx + 260, 0); g.fillRect(cx - 260, 600, 520, tpl === 'minimal' ? 3 : 5)
   g.fillStyle = soft; fit(g, d.completed, 600, 32, maxW); g.fillText(d.completed, cx, 668)
   const quiz = `“${d.quiz}”`
   g.fillStyle = ink; fit(g, quiz, 800, 46, maxW); g.fillText(quiz, cx, 742)
-  if (d.result) { g.fillStyle = solid; g.font = '800 36px Montserrat'; g.fillText(d.result, cx, 818) }
+  if (d.result) { g.fillStyle = solid; g.font = '800 36px "Inter Variable", Inter, sans-serif'; g.fillText(d.result, cx, 818) }
   if (d.place >= 1 && d.place <= 3) await drawBadge(g, d.place as Place, cx - 70, 850, 140)
 
   // ───────── alt sıra: imza (sol) · tarix (orta) · QR (sağ, sabit yer)
@@ -146,19 +146,19 @@ export async function renderCertificate(d: CertView): Promise<Blob> {
   if (design?.signature) { try { const s = await loadImg(design.signature), h = 96, w = Math.min(340, (s.width / s.height) * h); g.drawImage(s, left, by - 30 - h, w, h) } catch { /* noop */ } }
   g.textAlign = 'left'; g.fillStyle = ink; fit(g, signer || '—', 700, 30, 380); g.fillText(signer || '—', left, by - 10)
   g.fillStyle = '#C9CCDA'; g.fillRect(left, by + 14, 380, 3)
-  g.fillStyle = soft; g.font = '600 24px Montserrat'; g.fillText(design?.signerTitle || t.cert.trainer, left, by + 48)
+  g.fillStyle = soft; g.font = '600 24px "Inter Variable", Inter, sans-serif'; g.fillText(design?.signerTitle || t.cert.trainer, left, by + 48)
   const mid = left + (tpl === 'modern' ? 430 : 560)
-  g.fillStyle = ink; g.font = '700 30px Montserrat'; g.fillText(fmtDate(d.date), mid, by - 10)
+  g.fillStyle = ink; g.font = '700 30px "Inter Variable", Inter, sans-serif'; g.fillText(fmtDate(d.date), mid, by - 10)
   g.fillStyle = '#C9CCDA'; g.fillRect(mid, by + 14, 250, 3)
-  g.fillStyle = soft; g.font = '600 24px Montserrat'; g.fillText(t.cert.date, mid, by + 48)
+  g.fillStyle = soft; g.font = '600 24px "Inter Variable", Inter, sans-serif'; g.fillText(t.cert.date, mid, by + 48)
   if (d.url && d.code) {
     const q = 160, qx = W - 130 - q, qy = by - 135
     g.fillStyle = '#FFFFFF'; roundRect(g, qx - 10, qy - 10, q + 20, q + 20, 14); g.fill()
     try { g.drawImage(await qrImage(d.url, ink), qx, qy, q, q) } catch { /* noop */ }
-    g.textAlign = 'center'; g.fillStyle = soft; g.font = '600 17px Montserrat'; g.fillText(d.url.replace(/^https?:\/\//, ''), qx + q / 2, qy + q + 34)
-    g.textAlign = 'right'; g.fillStyle = soft; g.font = '600 20px Montserrat'
+    g.textAlign = 'center'; g.fillStyle = soft; g.font = '600 17px "Inter Variable", Inter, sans-serif'; g.fillText(d.url.replace(/^https?:\/\//, ''), qx + q / 2, qy + q + 34)
+    g.textAlign = 'right'; g.fillStyle = soft; g.font = '600 20px "Inter Variable", Inter, sans-serif'
     g.fillText(t.cert.verify, qx - 24, qy + 62)
-    g.fillStyle = ink; g.font = '800 28px Montserrat'; g.fillText(d.code, qx - 24, qy + 102)
+    g.fillStyle = ink; g.font = '800 28px "Inter Variable", Inter, sans-serif'; g.fillText(d.code, qx - 24, qy + 102)
   }
   return new Promise((res) => c.toBlob((b) => res(b!), 'image/png'))
 }

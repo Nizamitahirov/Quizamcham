@@ -306,7 +306,7 @@ export default function AvatarStudio() {
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_460px]">
         <section className="theme-dark relative overflow-hidden rounded-[var(--radius)] border border-line lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]"
           style={{ background: `radial-gradient(85% 65% at 50% 38%, color-mix(in srgb, ${bg[0]} 72%, #fff) 0%, ${bg[0]} 45%, ${bg[1]} 100%)` }}>
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(8,9,20,.45)_100%)]" />
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(8,9,20,.16)_100%)]" />
           <div className="h-[56dvh] min-h-80 lg:h-full">{ready ? <Stage cfg={cfg} capRef={capRef} hq={hq} view={CAT_VIEW[cat]} spin={spin} /> : <div className="flex h-full items-center justify-center"><Spinner /></div>}</div>
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
             <button className={tool} onClick={() => change(randomAvatar())} aria-label={V.random} title={V.random}><Dices /><span className="hidden sm:inline">{V.random}</span></button>

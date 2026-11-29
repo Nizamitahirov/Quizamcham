@@ -7,11 +7,11 @@ export type Lang = 'az' | 'ru' | 'en'
 export const pickLang = (v: unknown): Lang => (v === 'ru' || v === 'en' ? v : 'az')
 
 const C = {
-  canvas: '#090A13', panel: '#10122A', raised: '#171A33', line: '#23263F', fg: '#F3F4FB', fg2: '#C3C6DC', muted: '#8C90AE',
-  brand: '#F0262F', brand2: '#FF7A1A', gradient: 'linear-gradient(135deg,#EE1D2C 0%,#FF4D1F 52%,#FF8A1A 100%)',
+  canvas: '#F6F5F1', panel: '#FFFFFF', raised: '#F3F2EE', line: '#E6E4DE', fg: '#16161A', fg2: '#46464E', muted: '#76757E',
+  brand: '#E3262E', brand2: '#C81F27', gradient: 'none',
 }
 const FONT = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
-const DISPLAY = "'Montserrat','Inter','Segoe UI',Helvetica,Arial,sans-serif"
+const DISPLAY = "'Inter','Segoe UI',Helvetica,Arial,sans-serif"
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export interface EmailParts {
@@ -46,7 +46,7 @@ export function renderEmail(p: EmailParts, baseUrl: string): { html: string; tex
   const paras = p.intro.map((x) => `<p style="margin:0 0 14px;font:400 15px/1.6 ${FONT};color:${C.fg2};">${esc(x)}</p>`).join('')
   const button = p.cta ? `
     <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:26px 0 8px;">
-      <tr><td align="center" bgcolor="${C.brand}" style="border-radius:12px;background:${C.brand};background-image:${C.gradient};box-shadow:0 10px 30px -10px rgba(240,38,47,.65);">
+      <tr><td align="center" bgcolor="${C.brand}" style="border-radius:12px;background:${C.brand};">
         <a href="${esc(p.cta.url)}" target="_blank" style="display:inline-block;padding:15px 30px;font:700 15px/1 ${FONT};color:#FFFFFF;text-decoration:none;border-radius:12px;">${esc(p.cta.label)} &rarr;</a>
       </td></tr>
     </table>
@@ -71,7 +71,7 @@ export function renderEmail(p: EmailParts, baseUrl: string): { html: string; tex
 <html lang="${p.lang}" xmlns="http://www.w3.org/1999/xhtml">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="color-scheme" content="dark light"><meta name="supported-color-schemes" content="dark light">
+<meta name="color-scheme" content="light"><meta name="supported-color-schemes" content="light">
 <title>${esc(p.title)}</title>
 <style>
   @media (max-width:600px){ .wrap{padding:16px 10px !important} .card{padding:28px 22px !important} .h1{font-size:24px !important} }
@@ -80,19 +80,19 @@ export function renderEmail(p: EmailParts, baseUrl: string): { html: string; tex
 </head>
 <body style="margin:0;padding:0;background:${C.canvas};" bgcolor="${C.canvas}">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">${esc(p.preheader)}&#8199;&#65279;&#847;&#8199;&#65279;&#847;&#8199;&#65279;&#847;</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.canvas}" style="background:${C.canvas};background-image:radial-gradient(60rem 30rem at 100% -10%,rgba(255,122,26,.18),transparent 60%),radial-gradient(50rem 30rem at -10% 110%,rgba(240,38,47,.16),transparent 60%);">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="${C.canvas}" style="background:${C.canvas};">
   <tr><td align="center" class="wrap" style="padding:36px 16px;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;">
       <!-- loqo -->
       <tr><td style="padding:0 6px 22px;">
-        <a href="${esc(site)}" target="_blank" style="text-decoration:none;font:800 30px/1 ${DISPLAY};letter-spacing:-1px;color:#FFFFFF;">Jabr<span style="color:${C.brand2};">.</span></a>
-        <div style="margin-top:6px;font:600 10px/1 ${FONT};letter-spacing:2.5px;text-transform:uppercase;color:${C.muted};">${esc(f.site)}</div>
+        <a href="${esc(site)}" target="_blank" style="text-decoration:none;font:800 30px/1 ${DISPLAY};letter-spacing:-1px;color:${C.fg};">Jabr<span style="color:${C.brand};">.</span></a>
+        <div style="margin-top:6px;font:600 10px/1 ${FONT};color:${C.muted};">${esc(f.site)}</div>
       </td></tr>
       <!-- kart -->
       ${hero ? `<tr><td style="border:1px solid ${C.line};border-bottom:0;border-radius:20px 20px 0 0;background:${C.panel};"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${hero}</table></td></tr>` : ''}
       <tr><td class="card" bgcolor="${C.panel}" style="background:${C.panel};border:1px solid ${C.line};${hero ? 'border-top:0;border-radius:0 0 20px 20px;' : 'border-radius:20px;'}padding:36px 34px;">
-        <div style="height:4px;width:56px;border-radius:4px;background:${C.brand};background-image:${C.gradient};margin:0 0 22px;"></div>
-        <h1 class="h1" style="margin:0 0 16px;font:800 27px/1.25 ${DISPLAY};letter-spacing:-.5px;color:${C.fg};">${esc(p.title)}</h1>
+        <div style="height:4px;width:56px;border-radius:4px;background:${C.brand};margin:0 0 22px;"></div>
+        <h1 class="h1" style="margin:0 0 16px;font:700 26px/1.25 ${DISPLAY};letter-spacing:-.6px;color:${C.fg};">${esc(p.title)}</h1>
         ${paras}${feats}${facts}${button}${note}
       </td></tr>
       <!-- alt hissə -->

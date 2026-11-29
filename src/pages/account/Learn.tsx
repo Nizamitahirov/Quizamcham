@@ -90,7 +90,7 @@ export default function Learn() {
                 const color = i.coverColor ?? '#F0262F'
                 return (
                   <motion.article key={i.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 9) * 0.03 }} className="card card-hover group flex flex-col overflow-hidden">
-                    <Link to={`/learn/${i.id}`} className="relative flex h-24 items-center gap-3 overflow-hidden px-5" style={{ background: `radial-gradient(120% 140% at 0% 0%, ${color}50, transparent 62%)` }}>
+                    <Link to={`/learn/${i.id}`} className="relative flex h-24 items-center gap-3 overflow-hidden px-5" style={{ background: `${color}12` }}>
                       <span className="pointer-events-none absolute -right-3 -top-5 select-none text-[96px] leading-none opacity-[.12] transition group-hover:scale-110">{i.coverEmoji ?? '🎯'}</span>
                       <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 text-2xl shadow-lg" style={{ background: `${color}33` }}>{i.coverEmoji ?? '🎯'}</span>
                       {r && r.count > 0 && <span className="chip relative ml-auto bg-black/30 text-amber-200" aria-label={t.rating.avg(r.avg, r.count)}><Star className="h-3 w-3 fill-current" />{r.avg.toFixed(1)}<span className="text-muted">({r.count})</span></span>}

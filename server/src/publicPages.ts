@@ -61,17 +61,18 @@ function shareLinks(url: string, title: string, label: string) {
   return `<p class="share">${esc(label)}: ${links.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener nofollow">${n}</a>`).join(' · ')}</p>`
 }
 
-const CSS = `*{box-sizing:border-box}body{margin:0;background:#090A13;color:#C3C6DC;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:#FF8A3D}main{max-width:860px;margin:0 auto;padding:28px 18px 64px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-.logo{font-weight:900;font-size:22px;color:#fff;text-decoration:none;letter-spacing:-.02em}.logo span{color:#FF7A1A}
-h1{color:#fff;font-size:clamp(26px,5vw,38px);line-height:1.15;margin:.2em 0 .4em}h2{color:#fff;font-size:20px;margin:32px 0 12px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}.chips li{border:1px solid #2A2D45;border-radius:999px;padding:3px 12px;font-size:13px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.btn{display:inline-block;padding:12px 20px;border-radius:12px;font-weight:700;text-decoration:none}
-.btn-p{background:#FF7A1A;color:#fff}.btn-s{border:1px solid #3A3D5C;color:#fff}
-ol.qs{padding-left:22px}ol.qs li{margin:0 0 14px}ol.qs ul{margin:6px 0 0;padding-left:18px;color:#9A9DB8;font-size:15px}
+const CSS = `*{box-sizing:border-box}body{margin:0;background:#F6F5F1;color:#46464E;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#C81F27}main{max-width:860px;margin:0 auto;padding:28px 18px 64px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.logo{font-weight:800;font-size:22px;color:#16161A;text-decoration:none;letter-spacing:-.03em}.logo span{color:#E3262E}
+h1{color:#16161A;font-size:clamp(26px,5vw,40px);line-height:1.1;letter-spacing:-.03em;margin:.2em 0 .4em}h2{color:#16161A;font-size:20px;letter-spacing:-.02em;margin:32px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}.chips li{background:rgba(22,22,26,.055);border-radius:999px;padding:3px 12px;font-size:13px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none}
+.btn-p{background:#E3262E;color:#fff}.btn-s{border:1px solid #D9D7D0;background:#fff;color:#16161A}
+ol.qs{padding-left:22px}ol.qs li{margin:0 0 14px}ol.qs ul{margin:6px 0 0;padding-left:18px;color:#76757E;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;list-style:none;padding:0}
-.card{display:block;height:100%;border:1px solid #23263C;border-radius:16px;padding:14px 16px;background:#11131F;text-decoration:none;color:#C3C6DC}
-.share{font-size:14px;color:#8E91AD}.card b{display:block;color:#fff;font-size:16px;margin-bottom:4px}.card small{color:#8E91AD}footer{margin-top:48px;font-size:14px;color:#8E91AD}`
+.card{display:block;height:100%;border:1px solid #E6E4DE;border-radius:14px;padding:14px 16px;background:#fff;text-decoration:none;color:#46464E}
+.share{font-size:14px;color:#76757E}.card b{display:block;color:#16161A;font-size:16px;margin-bottom:4px}.card small{color:#76757E}footer{margin-top:48px;font-size:14px;color:#76757E}`
+
 
 function page(lang: Lang, o: { title: string; desc: string; url: string; body: string; jsonLd?: unknown; noindex?: boolean }) {
   const ld = o.jsonLd ? `<script type="application/ld+json">${JSON.stringify(o.jsonLd).replace(/</g, '\\u003c')}</script>` : ''
@@ -80,7 +81,7 @@ function page(lang: Lang, o: { title: string; desc: string; url: string; body: s
 <meta name="robots" content="${o.noindex ? 'noindex' : 'index, follow, max-image-preview:large'}"><link rel="canonical" href="${o.url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Jabr"><meta property="og:url" content="${o.url}">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:image" content="${SITE}/og-image.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#090A13">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6F5F1">
 <link rel="icon" type="image/png" href="/icons/favicon-64.png"><style>${CSS}</style>${ld}</head>
 <body><main><header><a class="logo" href="/">Jabr<span>.</span></a><a href="/quizzes">${esc(T[lang].catalog)}</a></header>${o.body}
 <footer><a href="/">${esc(T[lang].home)}</a> · <a href="/quizzes">${esc(T[lang].catalog)}</a> · <a href="/pricing">Jabr</a></footer></main></body></html>`

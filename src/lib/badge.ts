@@ -39,7 +39,7 @@ export function placeBadgeSvg(place: Place, opts: { withText?: boolean; label?: 
   const text = opts.withText !== false
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
   <defs>
-    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8202A"/><stop offset="1" stop-color="#FF8A1A"/></linearGradient>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3262E"/><stop offset="1" stop-color="#E3262E"/></linearGradient>
     <linearGradient id="${id}m" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="${m.hi}"/><stop offset=".45" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.lo}"/></linearGradient>
     <linearGradient id="${id}e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.edge}"/></linearGradient>
     <radialGradient id="${id}s" cx=".32" cy=".26" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
@@ -58,8 +58,8 @@ export function placeBadgeSvg(place: Place, opts: { withText?: boolean; label?: 
     <path d="M100 40 l4.2 8.6 9.4 1.4 -6.8 6.6 1.6 9.4 -8.4 -4.4 -8.4 4.4 1.6 -9.4 -6.8 -6.6 9.4 -1.4z" fill="${m.edge}" opacity=".8"/>
     <circle cx="100" cy="100" r="78" fill="url(#${id}s)"/>
   </g>
-  ${text ? `<text x="100" y="122" text-anchor="middle" font-family="Montserrat, Arial Black, sans-serif" font-weight="900" font-size="64" fill="${m.ink}">${place}</text>
-  <text x="100" y="146" text-anchor="middle" font-family="Montserrat, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="${m.ink}">${opts.label ?? ''}</text>` : ''}
+  ${text ? `<text x="100" y="122" text-anchor="middle" font-family="'Inter Variable', Inter, Arial Black, sans-serif" font-weight="900" font-size="64" fill="${m.ink}">${place}</text>
+  <text x="100" y="146" text-anchor="middle" font-family="'Inter Variable', Inter, Arial, sans-serif" font-weight="800" font-size="13" letter-spacing="2" fill="${m.ink}">${opts.label ?? ''}</text>` : ''}
 </svg>`
 }
 
