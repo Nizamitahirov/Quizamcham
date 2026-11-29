@@ -263,9 +263,9 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="datetime-loca
 @media (hover: hover) and (pointer: fine) { .btn-on-brand-ghost:hover:not(:disabled) { background: rgba(255,255,255,.24); } .btn-on-brand:hover:not(:disabled), .brand-banner .btn-primary:hover:not(:disabled) { background: #FFF4EE; } }
 /* göstərici ikonları şəbəkədəki sırasına görə oyun rənglərini alır (▲ ◆ ● ■) */
 .kpi-ico { color: #E0124A; background: var(--play-red-soft); }
-:nth-child(4n+2) > .kpi-ico, :nth-child(4n+2) > * > .kpi-ico { color: #2F55E6; background: var(--play-blue-soft); }
-:nth-child(4n+3) > .kpi-ico, :nth-child(4n+3) > * > .kpi-ico { color: #C25E00; background: var(--play-yellow-soft); }
-:nth-child(4n+4) > .kpi-ico, :nth-child(4n+4) > * > .kpi-ico { color: #04855A; background: var(--play-green-soft); }
+:nth-child(4n+2) > .kpi-ico { color: #2F55E6; background: var(--play-blue-soft); }
+:nth-child(4n+3) > .kpi-ico { color: #C25E00; background: var(--play-yellow-soft); }
+:nth-child(4n+4) > .kpi-ico { color: #04855A; background: var(--play-green-soft); }
 .tile-red { color: #E0124A; background: var(--play-red-soft); }
 .tile-blue { color: #2F55E6; background: var(--play-blue-soft); }
 .tile-yellow { color: #C25E00; background: var(--play-yellow-soft); }
