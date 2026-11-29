@@ -342,6 +342,13 @@ html[data-theme="light"] :is(.text-white\/65, .text-white\/70, .text-white\/75, 
   .btn:active:not(:disabled) { transform: none; }
   * { transition-property: opacity, color, background-color, border-color !important; transition-duration: 120ms !important; }
 }
+/* iOS Safari 16px-dən kiçik şriftli sahəyə fokuslananda səhifəni böyüdür — toxunma cihazlarında sahələr 16px */
+@layer components {
+  @media (pointer: coarse) {
+    /* komponent layında: iri utility şriftləri (məs. PIN sahəsi text-3xl) üstün qalır */
+    .input, .input-dark, select, textarea { font-size: 16px; }
+  }
+}
 @media (prefers-reduced-transparency: reduce) {
   .glass, .glass-strong { background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; }
 }

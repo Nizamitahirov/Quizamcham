@@ -98,7 +98,7 @@ export function AccountMenu({ uid, name, email, photo, badge, links, compact = f
         {open && (
           <>
             {/* masaüstü: açılan panel */}
-            <motion.div role="menu" initial={{ opacity: 0, y: placement === 'up' ? 6 : -6, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.14 }}
+            <motion.div role="menu" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }} transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }}
               className={`absolute ${wide ? 'left-0' : 'right-0'} z-50 hidden w-72 overflow-hidden rounded-2xl border border-line-strong bg-raised shadow-[var(--shadow-lg)] sm:block ${placement === 'up' ? 'bottom-full mb-2 origin-bottom-right' : 'top-full mt-2 origin-top-right'}`}>
               {panel}
             </motion.div>

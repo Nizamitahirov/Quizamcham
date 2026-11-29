@@ -162,7 +162,8 @@ export function Progress({ value, className = '', label }: { value: number; clas
   // ekran oxuyucusu üçün ad (verilməyibsə faiz) — axe: aria-progressbar-name
   return (
     <div className={`h-1.5 overflow-hidden rounded-full bg-white/[.07] ${className}`} role="progressbar" aria-label={label ?? `${Math.round(value)}%`} aria-valuenow={Math.round(value)} aria-valuemin={0} aria-valuemax={100}>
-      <motion.div className="h-full rounded-full" style={{ background: 'var(--grad)' }} initial={{ width: 0 }} animate={{ width: `${Math.max(0, Math.min(100, value))}%` }} transition={{ type: 'spring', stiffness: 120, damping: 22 }} />
+      {/* yalnız transform (scaleX) — en animasiyası layout-u yenidən hesablayır */}
+      <motion.div className="h-full w-full origin-left rounded-full bg-brand" initial={{ scaleX: 0 }} animate={{ scaleX: Math.max(0, Math.min(100, value)) / 100 }} transition={{ type: 'spring', bounce: 0, duration: 0.5 }} />
     </div>
   )
 }
@@ -200,8 +201,8 @@ export function DropMenu({ items, label, children, align = 'right', className = 
       {createPortal(
         <AnimatePresence>
           {pos && (
-            <motion.div ref={menu} role="menu" initial={{ opacity: 0, y: pos.up ? 4 : -4, scale: 0.97 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, scale: 0.97 }} transition={{ duration: 0.12 }}
-              style={{ position: 'fixed', top: pos.top, bottom: pos.bottom, left: pos.left, right: pos.right }}
+            <motion.div ref={menu} role="menu" initial={{ opacity: 0, scale: 0.97 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.97, transition: { duration: 0.1 } }} transition={{ duration: 0.15, ease: [0.23, 1, 0.32, 1] }}
+              style={{ position: 'fixed', top: pos.top, bottom: pos.bottom, left: pos.left, right: pos.right, transformOrigin: `${pos.up ? 'bottom' : 'top'} ${pos.right !== undefined ? 'right' : 'left'}` }}
               className="z-[80] max-h-80 min-w-52 overflow-y-auto rounded-xl border border-line-strong bg-raised p-1 shadow-[var(--shadow-lg)]">
               {visible.map((it) => (
                 <button key={it.label} type="button" role="menuitem" onClick={(e) => { e.stopPropagation(); close(); it.onClick() }}

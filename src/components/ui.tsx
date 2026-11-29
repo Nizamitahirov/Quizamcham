@@ -67,7 +67,7 @@ export function Modal({ open, onClose, title, children, wide, sub }: { open: boo
   if (!open) return null
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-0 backdrop-blur-sm sm:items-center sm:p-4" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }} role="dialog" aria-modal="true" aria-label={title}>
-      <motion.div initial={{ y: 30, opacity: 0, scale: 0.98 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+      <motion.div initial={{ y: 16, opacity: 0, scale: 0.97 }} animate={{ y: 0, opacity: 1, scale: 1 }} transition={{ type: 'spring', bounce: 0, duration: 0.32 }}
         className={`card flex max-h-[92dvh] w-full flex-col overflow-hidden rounded-b-none sm:rounded-b-[var(--radius)] ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`} style={{ boxShadow: 'var(--shadow-lg)' }}>
         <div className="flex items-start gap-3 border-b border-line px-6 py-4">
           <div className="min-w-0 flex-1">
