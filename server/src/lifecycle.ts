@@ -9,6 +9,8 @@ import { commit, loadDoc, pool } from './store.js'
 import { sendMail } from './mailer.js'
 import { pickLang, renewEmail } from './emails.js'
 import type { Doc, J } from './values.js'
+import { dueReminder } from './reminderRule.js'
+export { dueReminder }
 
 const DAY = 86_400_000
 export const TRIAL_MS = 3 * DAY
@@ -30,21 +32,6 @@ export async function trialFromFirstGame(uid: string, now = Date.now()) {
     { op: 'update', path: `admins/${uid}`, data: { firstGameAt: { __t: now }, trialEndsAt: { __t: end } } },
     ...(email ? [{ op: 'set' as const, path: markerPath(email), data: { endsAt: { __t: end }, gameAnchored: true } }] : []),
   ])
-}
-
-/** Hansı xatırlatma vaxtıdır (yoxdursa null). Açar eyni bitmə tarixi üçün bir dəfə göndərilməni təmin edir. */
-export function dueReminder(a: Doc | null, now: number): { key: string; days: number; until: number; trial: boolean; plan: string } | null {
-  if (!a || a.source !== 'signup' || a.disabled === true) return null
-  const lic = ms(a.licenseUntil)
-  if (lic) {
-    if (lic <= now) return null
-    const step = [1, 3, 7].find((d) => lic - now <= d * DAY)
-    if (!step) return null
-    return { key: `lic:${lic}:${step}`, days: Math.max(1, Math.ceil((lic - now) / DAY)), until: lic, trial: false, plan: String(a.plan ?? 'pro') }
-  }
-  const end = ms(a.trialEndsAt) || (ms(a.createdAt) ? ms(a.createdAt) + TRIAL_MS : 0)
-  if (!end || end <= now || end - now > DAY) return null
-  return { key: `trial:${end}:1`, days: 1, until: end, trial: true, plan: 'pro' }
 }
 
 export async function sendReminders(now = Date.now()): Promise<number> {
