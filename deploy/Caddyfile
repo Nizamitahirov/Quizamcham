@@ -32,6 +32,11 @@
 		header /sw.js Cache-Control "no-cache"
 		header /robots.txt Cache-Control "public, max-age=3600"
 		header /sitemap.xml Cache-Control "public, max-age=3600"
+		# Android tətbiqi: düzgün MIME (yoxsa telefon .zip kimi saxlayır) və yükləmə adı
+		@apk path /download/*.apk
+		header @apk Content-Type "application/vnd.android.package-archive"
+		header @apk Content-Disposition "attachment; filename=\"Jabr.apk\""
+		header @apk Cache-Control "no-cache"
 	}
 
 	# Təhlükəsizlik başlıqları: HSTS, CSP (yalnız öz mənbələrimiz; Google girişi yönləndirmə ilə işləyir), icazələr
