@@ -1,7 +1,8 @@
 import { Section } from '../../components/kit'
+import { FilterSelect, SortTh, TableToolbar, useTable } from '../../components/TableTools'
 import { IntegrityTable, useIntegrityRows } from '../../components/IntegrityPanel'
 import { ShieldAlert } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { fmtDateTime } from '../../lib/format'
 import { Link, useParams } from 'react-router-dom'
 import { doc, getDoc } from 'firebase/firestore'
@@ -32,6 +33,18 @@ export default function GameReport() {
     void getDoc(doc(db, 'games', gameId)).then((s) => setGame(s.exists() ? ({ ...(s.data() as Game), id: s.id }) : null))
     void loadReport(gameId).then(setR).catch(() => setDenied(true))
   }, [gameId, tick])
+  // iştirakçı cədvəli: axtarış, nəticə filtri, sıralama (orta vaxt bir dəfə hesablanır)
+  const [res, setRes] = useState<'all' | 'pass' | 'fail'>('all')
+  const prows = useMemo(() => (r?.players ?? []).map((p) => {
+    const times = p.history.filter((h) => h.answer != null && h.timeMs != null).map((h) => h.timeMs as number)
+    return { p, acc: r && r.scoredCount ? (p.correctCount ?? 0) / r.scoredCount : null, avgMs: times.length ? times.reduce((a, b) => a + b, 0) / times.length : null }
+  }), [r])
+  const tb = useTable(prows, {
+    search: (x) => [x.p.firstName, x.p.lastName],
+    sorters: { rank: (x) => -x.p.rank, name: (x) => `${x.p.firstName} ${x.p.lastName}`, score: (x) => x.p.score, correct: (x) => x.p.correctCount ?? 0, acc: (x) => x.acc, time: (x) => (x.avgMs == null ? null : -x.avgMs) },
+    initial: ['rank', 'desc'],
+    filter: res === 'all' ? undefined : (x) => (x.acc ?? 0) >= 0.5 === (res === 'pass'),
+  })
   if (denied) return <div className="mx-auto max-w-3xl p-8"><p className="card p-6 text-sm font-semibold text-amber-300">{t.admin.noAccess}</p></div>
   if (!r || !game) return <div className="p-10"><Spinner /></div>
   const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -53,11 +66,14 @@ export default function GameReport() {
 
       {(game.settings?.integrity ?? 'off') !== 'off' && <ReportIntegrity gameId={game.id} />}
 
+      <TableToolbar tb={tb} placeholder={t.games.player} active={res !== 'all'} onReset={() => setRes('all')}>
+        <FilterSelect label={t.games.accuracy} value={res} onChange={setRes} options={[{ value: 'all', label: `${t.games.accuracy}: ${t.table.all}` }, { value: 'pass', label: '≥ 50%' }, { value: 'fail', label: '< 50%' }]} />
+      </TableToolbar>
       <div className="card mb-8 overflow-x-auto">
         <table className="w-full text-left text-sm">
           <thead className="bg-surface text-[11px] text-muted">
             <tr>
-              <th className="p-3">#</th><th className="p-3">{t.games.player}</th><th className="p-3">{t.games.score}</th><th className="p-3">{t.games.correct}</th><th className="p-3">{t.games.accuracy}</th><th className="p-3">{t.games.avgTime}</th>
+              <SortTh k="rank" tb={tb}>#</SortTh><SortTh k="name" tb={tb}>{t.games.player}</SortTh><SortTh k="score" tb={tb}>{t.games.score}</SortTh><SortTh k="correct" tb={tb}>{t.games.correct}</SortTh><SortTh k="acc" tb={tb}>{t.games.accuracy}</SortTh><SortTh k="time" tb={tb}>{t.games.avgTime}</SortTh>
               {r.qstats.map((s) => (
                 <th key={s.index} className="p-3 text-center">
                   {/* sütun başlığı sualın özünə aparır: ipucunda mətn, kliklə aşağıdakı analitikaya keçid */}
@@ -67,16 +83,15 @@ export default function GameReport() {
             </tr>
           </thead>
           <tbody>
-            {r.players.map((p) => {
-              const times = p.history.filter((h) => h.answer != null && h.timeMs != null).map((h) => h.timeMs as number)
+            {tb.view.map(({ p, avgMs }) => {
               return (
                 <tr key={p.uid} className="border-t border-line">
                   <td className="p-3 font-display">{p.rank}</td>
                   <td className="p-3"><span className="flex items-center gap-2"><Avatar avatar={p.avatar} size={28} /><b>{p.firstName} {p.lastName}</b></span></td>
                   <td className="p-3 font-bold">{p.score}</td>
-                  <td className="p-3">{p.correctCount} / {r.scoredCount}</td>
-                  <td className="p-3">{r.scoredCount ? pct(p.correctCount / r.scoredCount) : '—'}</td>
-                  <td className="p-3">{times.length ? `${(times.reduce((a, b) => a + b, 0) / times.length / 1000).toFixed(1)} s` : '—'}</td>
+                  <td className="p-3">{p.correctCount ?? 0} / {r.scoredCount}</td>
+                  <td className="p-3">{r.scoredCount ? pct((p.correctCount ?? 0) / r.scoredCount) : '—'}</td>
+                  <td className="p-3">{avgMs != null ? `${(avgMs / 1000).toFixed(1)} s` : '—'}</td>
                   {r.qstats.map((s) => {
                     const h = p.history.find((x) => x.q === s.index)
                     const scored = SCORED_TYPES.has(s.q.type)
@@ -90,6 +105,7 @@ export default function GameReport() {
             })}
           </tbody>
         </table>
+        {tb.view.length === 0 && <p className="p-6 text-center text-sm text-muted">{t.table.none}</p>}
       </div>
 
       <div className="card mb-8 p-5">

@@ -9,6 +9,7 @@ import type { AdminState } from '../../firebase/auth'
 import { LOCALE, t } from '../../i18n/az'
 import { PageHeader, Spinner } from '../../components/ui'
 import { EmptyState, Section } from '../../components/kit'
+import { FilterSelect, SortTh, TableToolbar, useTable } from '../../components/TableTools'
 import type { GameStats, LeaderEntry } from '../../types'
 
 type G = { id: string; hostUid?: string; title?: string; quizId?: string; phase?: string; playerCount?: number; createdAt?: Timestamp; stats?: GameStats | null; leaderboard?: LeaderEntry[] }
@@ -20,8 +21,11 @@ export default function Analytics() {
   const [games, setGames] = useState<G[] | null>(null)
   useEffect(() => { void listGames(500, scopeUid(admin), orgGamesScope(admin)).then((g) => setGames(visibleGames(admin, g as G[]).filter((x) => x.phase === 'finished'))).catch(() => setGames([])) }, [admin])
 
+  const [period, setPeriod] = useState<'all' | '30' | '90' | '365'>('all')
   const data = useMemo(() => {
-    const gs = games ?? []
+    // dövr filtri: yalnız son N gündə bitmiş oyunlar
+    const since = period === 'all' ? 0 : Date.now() - Number(period) * 86_400_000
+    const gs = (games ?? []).filter((g) => !since || (g.createdAt?.toMillis() ?? 0) >= since)
     const players = gs.reduce((a, g) => a + (g.stats?.players ?? g.playerCount ?? 0), 0)
     const accs = gs.filter((g) => g.stats).map((g) => g.stats!.avgAccuracy)
     // həftələr (bazar ertəsi başlanğıcı)
@@ -51,10 +55,12 @@ export default function Analytics() {
     const hardest = gs.filter((g) => g.stats?.hardest).map((g) => ({ game: g.title ?? '', ...g.stats!.hardest! })).sort((a, b) => a.accuracy - b.accuracy).slice(0, 8)
     return {
       count: gs.length, players, accuracy: accs.length ? accs.reduce((a, b) => a + b, 0) / accs.length : 0, avgPlayers: gs.length ? players / gs.length : 0,
-      weeks, byQuiz: [...byQuiz.values()].sort((a, b) => b.runs - a.runs),
-      top: [...people.values()].filter((p) => p.played > 1).sort((a, b) => b.played - a.played || b.points - a.points).slice(0, 10), hardest,
+      weeks, byQuiz: [...byQuiz.values()].map((q) => ({ ...q, avg: q.acc.length ? q.acc.reduce((a, b) => a + b, 0) / q.acc.length : null })),
+      top: [...people.values()].filter((p) => p.played > 1), hardest,
     }
-  }, [games])
+  }, [games, period])
+  const tq = useTable(data.byQuiz, { search: (q) => q.title, sorters: { title: (q) => q.title, runs: (q) => q.runs, people: (q) => q.people, acc: (q) => q.avg }, initial: ['runs', 'desc'] })
+  const tp = useTable(data.top, { search: (p) => p.name, sorters: { name: (p) => p.name, played: (p) => p.played, points: (p) => p.points, best: (p) => -p.best }, initial: ['played', 'desc'] })
 
   if (!games) return <div className="p-10"><Spinner /></div>
   const pct = (x: number) => `${Math.round(x * 100)}%`
@@ -66,7 +72,9 @@ export default function Analytics() {
   ]
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-8">
-      <PageHeader title={A.title} sub={A.sub} />
+      <PageHeader title={A.title} sub={A.sub}>
+        <FilterSelect label={t.table.period} value={period} onChange={setPeriod} options={[{ value: 'all', label: `${t.table.period}: ${t.table.all}` }, { value: '30', label: t.table.days(30) }, { value: '90', label: t.table.days(90) }, { value: '365', label: t.table.days(365) }]} />
+      </PageHeader>
       {data.count === 0 ? <EmptyState icon={BarChart3} title={A.empty} action={<Link to="/admin/quizzes" className="btn btn-primary btn-sm"><Play className="fill-current" />{t.admin.launch}</Link>} /> : (
         <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -81,22 +89,32 @@ export default function Analytics() {
           <Section icon={BarChart3} title={A.weekly} sub={A.weeklySub}><WeeklyColumns weeks={data.weeks} /></Section>
           <div className="grid gap-4 lg:grid-cols-2">
             <Section icon={Gamepad2} title={A.byQuiz}>
+              <TableToolbar tb={tq} placeholder={A.quiz} className="mb-3" />
+              <div className="max-h-[420px] overflow-y-auto">
               <table className="w-full text-left text-sm">
-                <thead className="text-[11px] text-muted"><tr><th className="pb-2">{A.quiz}</th><th className="pb-2 text-right">{A.runs}</th><th className="pb-2 text-right">{A.people}</th><th className="pb-2 text-right">{A.acc}</th></tr></thead>
-                <tbody>{data.byQuiz.map((q) => (
+                <thead className="text-[11px] text-muted"><tr><SortTh k="title" tb={tq} className="pb-2">{A.quiz}</SortTh><SortTh k="runs" tb={tq} className="pb-2" align="right">{A.runs}</SortTh><SortTh k="people" tb={tq} className="pb-2" align="right">{A.people}</SortTh><SortTh k="acc" tb={tq} className="pb-2" align="right">{A.acc}</SortTh></tr></thead>
+                <tbody>{tq.view.map((q) => (
                   <tr key={q.key} className="border-t border-line"><td className="py-2 pr-2 font-semibold">{q.title}</td><td className="py-2 text-right tabular-nums">{q.runs}</td><td className="py-2 text-right tabular-nums">{q.people}</td>
-                    <td className="py-2 text-right tabular-nums">{q.acc.length ? pct(q.acc.reduce((a, b) => a + b, 0) / q.acc.length) : '—'}</td></tr>
+                    <td className="py-2 text-right tabular-nums">{q.avg != null ? pct(q.avg) : '—'}</td></tr>
                 ))}</tbody>
               </table>
+              {tq.view.length === 0 && <p className="py-4 text-center text-sm text-muted">{t.table.none}</p>}
+              </div>
             </Section>
             <Section icon={Trophy} title={A.top} sub={A.topSub}>
               {data.top.length === 0 ? <p className="text-sm text-muted">—</p> : (
+                <>
+                <TableToolbar tb={tp} placeholder={A.name} className="mb-3" />
+                <div className="max-h-[420px] overflow-y-auto">
                 <table className="w-full text-left text-sm">
-                  <thead className="text-[11px] text-muted"><tr><th className="pb-2">{A.name}</th><th className="pb-2 text-right">{A.played}</th><th className="pb-2 text-right">{A.points}</th><th className="pb-2 text-right">{A.best}</th></tr></thead>
-                  <tbody>{data.top.map((p) => (
+                  <thead className="text-[11px] text-muted"><tr><SortTh k="name" tb={tp} className="pb-2">{A.name}</SortTh><SortTh k="played" tb={tp} className="pb-2" align="right">{A.played}</SortTh><SortTh k="points" tb={tp} className="pb-2" align="right">{A.points}</SortTh><SortTh k="best" tb={tp} className="pb-2" align="right">{A.best}</SortTh></tr></thead>
+                  <tbody>{tp.view.map((p) => (
                     <tr key={p.key} className="border-t border-line"><td className="py-2 font-semibold">{p.name}</td><td className="py-2 text-right tabular-nums">{p.played}</td><td className="py-2 text-right tabular-nums">{p.points.toLocaleString(LOCALE)}</td><td className="py-2 text-right tabular-nums">#{p.best}</td></tr>
                   ))}</tbody>
                 </table>
+                {tp.view.length === 0 && <p className="py-4 text-center text-sm text-muted">{t.table.none}</p>}
+                </div>
+                </>
               )}
             </Section>
           </div>

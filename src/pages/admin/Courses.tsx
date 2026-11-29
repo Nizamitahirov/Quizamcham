@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { FilterSelect, SortTh, TableToolbar, useTable } from '../../components/TableTools'
 import { useOutletContext } from 'react-router-dom'
 import { BookOpen, Copy, Download, Eye, GripVertical, Link2, ListOrdered, Loader2, MoreHorizontal, Pencil, Plus, Save, Target, Trash2, TrendingUp, Users, X } from 'lucide-react'
 import { DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core'
@@ -102,11 +103,18 @@ export default function Courses() {
 }
 
 function ProgressTable({ course, rows }: { course: Course; rows: CourseProgress[] }) {
-  if (!rows.length) return <p className="py-8 text-center text-sm text-muted">{K2.noProgress}</p>
   const total = course.items.length
   const count = (r: CourseProgress) => r.done.filter((q) => course.items.some((i) => i.quizId === q)).length
-  const sorted = [...rows].sort((a, b) => count(b) - count(a))
-  const avg = Math.round((sorted.reduce((s, r) => s + count(r) / total, 0) / sorted.length) * 100)
+  const [st, setSt] = useState<'all' | 'done' | 'progress'>('all')
+  const tb = useTable(rows, {
+    search: (r) => r.name,
+    sorters: { name: (r) => r.name || '', steps: (r) => count(r), done: (r) => r.completedAt?.toMillis() ?? null },
+    initial: ['steps', 'desc'],
+    filter: st === 'all' ? undefined : (r) => !!r.completedAt === (st === 'done'),
+  })
+  if (!rows.length) return <p className="py-8 text-center text-sm text-muted">{K2.noProgress}</p>
+  const sorted = tb.view
+  const avg = Math.round((rows.reduce((s, r) => s + count(r) / total, 0) / rows.length) * 100)
   const exportXlsx = async () => {
     const { downloadXlsx } = await import('../../lib/xlsx')
     const head = [K2.student, ...course.items.map((i, n) => `${n + 1}. ${i.title}`), K2.steps, K2.completedAt]
@@ -116,12 +124,15 @@ function ProgressTable({ course, rows }: { course: Course; rows: CourseProgress[
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        <TableToolbar tb={tb} placeholder={K2.student} className="" active={st !== 'all'} onReset={() => setSt('all')}>
+          <FilterSelect label={t.table.status} value={st} onChange={setSt} options={[{ value: 'all', label: `${t.table.status}: ${t.table.all}` }, { value: 'done', label: K2.completedAt }, { value: 'progress', label: K2.inProgress }]} />
+        </TableToolbar>
         <span className="chip chip-muted">{K2.avg(avg)}</span>
         <button className="btn btn-secondary btn-sm ml-auto" onClick={() => void exportXlsx()}><Download />{K2.exportXlsx}</button>
       </div>
       <div className="-mx-6 overflow-x-auto">
         <table className="table">
-          <thead><tr><th>{K2.student}</th><th>{K2.steps}</th><th className="hidden sm:table-cell">{course.items.map((_, n) => n + 1).join(' · ')}</th><th>{K2.completedAt}</th></tr></thead>
+          <thead><tr><SortTh k="name" tb={tb} className="">{K2.student}</SortTh><SortTh k="steps" tb={tb} className="">{K2.steps}</SortTh><th className="hidden sm:table-cell">{course.items.map((_, n) => n + 1).join(' · ')}</th><SortTh k="done" tb={tb} className="">{K2.completedAt}</SortTh></tr></thead>
           <tbody>
             {sorted.map((r) => {
               const n = count(r)

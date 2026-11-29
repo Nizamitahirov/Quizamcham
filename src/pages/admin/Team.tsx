@@ -4,6 +4,7 @@ import { useOutletContext } from 'react-router-dom'
 import { AlertTriangle, Ban, Check, Copy, Crown, KeyRound, Lock, Minus, RotateCcw, Save, ShieldCheck, ShieldAlert, SlidersHorizontal, Trash2, UserCog, UserPlus, Users, X } from 'lucide-react'
 import { t } from '../../i18n/az'
 import { PageHeader, Spinner } from '../../components/ui'
+import { FilterSelect, NoMatches, TableToolbar, useTable } from '../../components/TableTools'
 import { Field, Section, Segmented } from '../../components/kit'
 import { createMember, listAdmins, loadAccess, removeMember, saveAccess, sendReset, setMemberPerms, setRestricted, setRole, type AdminRow } from '../../lib/team'
 import { canManageMember, DEFAULT_ACCESS, isSuperRole, PERM_GROUPS, PERM_KEYS, roleDefault, type AccessConfig, type PermKey, type PermMap, type Role } from '../../lib/roles'
@@ -37,6 +38,12 @@ export default function Team() {
   const [access, setAccess] = useState<AccessConfig | null>(null)
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const [openPerms, setOpenPerms] = useState<string | null>(null)
+  const [roleF, setRoleF] = useState<'all' | Role>('all')
+  const [stateF, setStateF] = useState<'all' | 'ok' | 'attention'>('all')
+  const tb = useTable(rows, {
+    search: (r) => [r.name, r.email],
+    filter: roleF === 'all' && stateF === 'all' ? undefined : (r) => (roleF === 'all' || r.role === roleF) && (stateF === 'all' || (stateF === 'attention') === (r.disabled || r.mustChangePassword)),
+  })
   const reload = useCallback(() => { void listAdmins().then(setRows).catch(() => setRows([])) }, [])
   const reloadAccess = useCallback(() => { void loadAccess().then(setAccess) }, [])
   useEffect(() => { reload(); reloadAccess() }, [reload, reloadAccess])
@@ -81,8 +88,13 @@ export default function Team() {
         <Section icon={Users} title={T.members} sub={superAdmin ? T.roleHint : T.adminOnlyTrainers} className="flex flex-col" bodyClassName="flex flex-1 flex-col">
           {!rows ? <div className="p-5"><Spinner /></div> : (
             <>
+              <TableToolbar tb={tb} className="border-b border-line p-4" active={roleF !== 'all' || stateF !== 'all'} onReset={() => { setRoleF('all'); setStateF('all') }}>
+                <FilterSelect label={t.table.role} value={roleF} onChange={setRoleF} options={[{ value: 'all', label: `${t.table.role}: ${t.table.all}` }, { value: 'super', label: T.kpi.admins + ' (super)' }, { value: 'admin', label: T.kpi.admins }, { value: 'trainer', label: T.kpi.trainers }]} />
+                <FilterSelect label={t.table.status} value={stateF} onChange={setStateF} options={[{ value: 'all', label: `${t.table.status}: ${t.table.all}` }, { value: 'ok', label: t.table.active }, { value: 'attention', label: T.kpi.attention }]} />
+              </TableToolbar>
+              {tb.view.length === 0 && rows.length > 0 && <div className="p-4"><NoMatches onReset={() => { tb.setQ(''); setRoleF('all'); setStateF('all') }} /></div>}
               <ul className="divide-y divide-line">
-                {rows.map((r) => (
+                {tb.view.map((r) => (
                   <MemberRow key={r.uid} r={r} me={admin} access={access} open={openPerms === r.uid}
                     onTogglePerms={() => setOpenPerms((x) => (x === r.uid ? null : r.uid))} run={run} />
                 ))}

@@ -639,6 +639,7 @@ export const az = {
     ],
     ctaNote: 'Kart tələb olunmur',
   },
+  table: { search: 'Axtar…', results: (n: number, total: number) => (n === total ? `${total} sətir` : `${n} / ${total}`), reset: 'Sıfırla', all: 'Hamısı', none: 'Heç nə tapılmadı', status: 'Status', active: 'Aktiv', finished: 'Bitib', role: 'Rol', period: 'Dövr', days: (n: number) => `Son ${n} gün` },
   hero2: {
     navWho: 'Kimlər üçün', navHow: 'Necə işləyir', catalog: 'Kataloq', menu: 'Menyu', close: 'Bağla',
     facts: ['PIN və ya QR ilə qoşulma', 'Oyunçuya qeydiyyat lazım deyil', 'Azərbaycan · Русский · English'],

@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom'
 import { currentLang, urlLang } from '../i18n/az'
 import { LANGS, PAGES, pageUrl } from './seoPages'
 
-const PUBLIC = new Set([...Object.keys(PAGES), '/consent', '/marketing-consent'])
+const PUBLIC = new Set([...Object.keys(PAGES), '/marketing-consent'])
 
 function setMeta(sel: string, attr: string, value: string, create: () => HTMLElement) {
   let el = document.head.querySelector(sel) as HTMLElement | null

@@ -385,6 +385,7 @@ export const ru: Dict = {app: { name: 'Jabr', tagline: 'Живой интера�
     ],
     ctaNote: 'Карта не нужна',
   },
+  table: { search: 'Поиск…', results: (n: number, total: number) => (n === total ? `Строк: ${total}` : `${n} / ${total}`), reset: 'Сбросить', all: 'Все', none: 'Ничего не найдено', status: 'Статус', active: 'Активные', finished: 'Завершённые', role: 'Роль', period: 'Период', days: (n: number) => `Последние ${n} дн.` },
   hero2: {
     navWho: 'Для кого', navHow: 'Как это работает', catalog: 'Каталог', menu: 'Меню', close: 'Закрыть',
     facts: ['Вход по PIN или QR', 'Игрокам не нужна регистрация', 'Azərbaycan · Русский · English'],

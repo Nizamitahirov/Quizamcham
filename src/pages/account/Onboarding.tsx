@@ -45,7 +45,6 @@ export default function Onboarding() {
   const [step, setStep] = useState(0)
   const [d, setD] = useState<Draft>({ type: 'trainer', firstName: '', lastName: '', phone: '', country: 'Azərbaycan', city: '', interests: [], marketing: false })
   const [terms, setTerms] = useState(false)
-  const [dataOk, setDataOk] = useState(false)
   const [docModal, setDoc] = useState<{ ids: LegalId[]; accept: () => void } | null>(null)
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
@@ -79,7 +78,7 @@ export default function Onboarding() {
       if (d.type === 'trainer' && (!d.sector || !d.position?.trim())) return A.required
       if (d.type === 'institution' && (!d.orgType || !d.organization?.trim() || !d.position?.trim())) return A.required
       if (d.type === 'student' && !d.level) return A.required
-      if (!terms || !dataOk) return A.consentRequired
+      if (!terms) return A.consentRequired
     }
     return ''
   }
@@ -195,7 +194,6 @@ export default function Onboarding() {
               <fieldset className="flex flex-col divide-y divide-white/10 rounded-xl bg-white/5 px-4 text-sm">
                 <legend className="sr-only">{A.consents}</legend>
                 {[
-                  { id: 'c-data', on: dataOk, set: setDataOk, label: A.consentData, docs: ['consent'] as LegalId[], req: true },
                   { id: 'c-terms', on: terms, set: setTerms, label: A.consentTerms, docs: ['privacy', 'terms'] as LegalId[], req: true },
                   { id: 'c-mkt', on: !!d.marketing, set: (v: boolean) => set({ marketing: v }), label: A.consentMarketing, docs: ['marketing'] as LegalId[], req: false },
                 ].map((c) => (

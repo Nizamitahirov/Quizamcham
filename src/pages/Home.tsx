@@ -278,7 +278,6 @@ export default function Home() {
           <nav aria-label={t.legal.docs}>
             <Link to="/privacy">{t.legal.privacy}</Link>
             <Link to="/terms">{t.legal.terms}</Link>
-            <Link to="/consent">{t.legal.consent}</Link>
             <Link to="/pricing">{t.acct.pricingTitle}</Link>
             {/* ictimai kataloq serverdə hazırlanır (SPA-dan kənar) */}
             <a href="/quizzes">{CATALOG[currentLang()]}</a>

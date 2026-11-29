@@ -2,6 +2,7 @@ import { MailUserDialog, tplFor, type MailTarget } from '../../components/MailUs
 import { monitorStatus, type MonitorCheck } from '../../lib/ai'
 import { confirmDialog, alertDialog, toast } from '../../components/dialogs'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { FilterSelect, SortTh, TableToolbar, useTable } from '../../components/TableTools'
 import { Award, Eye, EyeOff, MoreHorizontal, Trash2, BellRing, BookOpen, Briefcase, ChevronDown, Copy, Coins, CreditCard, Rocket, CalendarClock, Clock, Download, GraduationCap, Hourglass, Inbox, Mail, MessageCircle, Phone, RefreshCw, Save, Search, ShieldCheck, Tag, TrendingUp, UserPlus, Users } from 'lucide-react'
 import { LOCALE, t } from '../../i18n/az'
 import { payList, type PayRow } from '../../lib/pay'
@@ -216,18 +217,25 @@ const STATUS_TONE: Record<Status, string> = {
 }
 
 function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
-  const [q, setQ] = useState('')
   const [f, setF] = useState<'all' | Status>('all')
   const [open, setOpen] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
-  const shown = rows.filter((r) => (f === 'all' || r.status === f) && (!q || `${r.name} ${r.email} ${r.phone} ${r.org} ${r.position}`.toLowerCase().includes(q.toLowerCase())))
+  const tb = useTable(rows, {
+    search: (r) => [r.name, r.email, r.phone, r.org, r.position],
+    sorters: { name: (r) => r.name, type: (r) => r.type, org: (r) => r.org || null, status: (r) => r.status, activity: (r) => r.quizzes + r.games + r.attempts, joined: (r) => r.joined?.getTime() ?? null },
+    initial: ['joined', 'desc'],
+    filter: f === 'all' ? undefined : (r) => r.status === f,
+  })
+  const shown = tb.view
+  const q = tb.q, setQ = tb.setQ
   const act = async (uid: string, fn: () => Promise<unknown>) => { setBusy(uid); try { await fn() } catch { void alertDialog(t.team.errors.forbidden) } finally { setBusy(null); reload() } }
   const filters: ('all' | Status)[] = ['all', 'trial', 'expired', 'licensed', 'student', 'team']
   return (
     <Section icon={Users} title={`${C.users} · ${rows.length}`} bodyClassName="p-0">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
         <Segmented size="sm" value={f} options={filters.map((x) => ({ value: x, label: x === 'all' ? C.all : C.status[x] }))} onChange={setF} />
-        <label className="relative ml-auto w-full sm:w-80">
+        <span className="chip chip-muted tabular ml-auto">{t.table.results(shown.length, rows.length)}</span>
+        <label className="relative w-full sm:w-80">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
           <input className="input pl-9" placeholder={C.search} value={q} onChange={(e) => setQ(e.target.value)} aria-label={C.search} />
         </label>
@@ -236,7 +244,9 @@ function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={C.users}>
           <table className="w-full min-w-[980px] text-sm">
             <thead className="bg-surface/60 text-left text-xs text-muted">
-              <tr>{[C.cols.name, C.cols.contact, C.cols.type, C.cols.org, C.cols.status, C.cols.activity, C.cols.joined, ''].map((h, i) => <th key={i} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
+              <tr>{([['name', C.cols.name], ['', C.cols.contact], ['type', C.cols.type], ['org', C.cols.org], ['status', C.cols.status], ['activity', C.cols.activity], ['joined', C.cols.joined], ['', '']] as const).map(([k, h], i) => k
+                ? <SortTh key={i} k={k} tb={tb} className="px-4 py-2.5 font-semibold">{h}</SortTh>
+                : <th key={i} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
               {shown.map((r) => (
@@ -391,6 +401,12 @@ function ContactToday({ rows, data }: { rows: Row[]; data: ConsoleData }) {
 function Leads({ data, reload }: { data: ConsoleData; reload: () => void }) {
   const [notes, setNotes] = useState<Record<string, string>>({})
   const order: LeadStatus[] = ['new', 'contacted', 'won', 'lost']
+  const [ls, setLs] = useState<'all' | LeadStatus>('all')
+  const tl = useTable(data.leads, {
+    search: (l) => [l.name, l.email, l.phone, l.organization, l.message],
+    sorters: { date: (l) => l.createdAt?.toMillis() ?? 0 }, initial: ['date', 'desc'],
+    filter: ls === 'all' ? undefined : (l) => l.status === ls,
+  })
   return (
     <Section icon={Inbox} title={`${C.leadsTitle} · ${data.leads.length}`} className="flex flex-col" bodyClassName="flex-1 p-0">
       {data.leads.length === 0 ? (
@@ -404,8 +420,13 @@ function Leads({ data, reload }: { data: ConsoleData; reload: () => void }) {
           </div>
         </div>
       ) : (
+        <>
+        <TableToolbar tb={tl} className="border-b border-line px-5 py-3" active={ls !== 'all'} onReset={() => setLs('all')}>
+          <FilterSelect label={t.table.status} value={ls} onChange={setLs} options={[{ value: 'all', label: `${t.table.status}: ${t.table.all}` }, ...order.map((s) => ({ value: s, label: C.leadStatus[s] }))]} />
+        </TableToolbar>
+        {tl.view.length === 0 && <p className="p-6 text-center text-sm text-muted">{t.table.none}</p>}
         <ul className="divide-y divide-line">
-          {data.leads.map((l) => (
+          {tl.view.map((l) => (
             <li key={l.id} className="flex flex-col gap-2 px-5 py-4">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-bold">{l.name}</span>
@@ -427,6 +448,7 @@ function Leads({ data, reload }: { data: ConsoleData; reload: () => void }) {
             </li>
           ))}
         </ul>
+        </>
       )}
     </Section>
   )
@@ -522,6 +544,13 @@ function MailTestButton() {
 function Payments() {
   const [d, setD] = useState<{ items: PayRow[]; configured?: boolean } | null>(null)
   useEffect(() => { void payList().then(setD).catch(() => setD(null)) }, [])
+  const [ps, setPs] = useState<'all' | 'PAID' | 'REVIEW' | 'FAILED'>('all')
+  const tp = useTable(d?.items ?? null, {
+    search: (x) => [x.email, x.plan],
+    sorters: { date: (x) => x.createdAt, email: (x) => x.email, amount: (x) => x.amount, status: (x) => x.status },
+    initial: ['date', 'desc'],
+    filter: ps === 'all' ? undefined : (x) => x.status === ps,
+  })
   if (!d || (!d.items.length && d.configured)) return null
   const Y = t.pricing2.pay
   const paid = d.items.filter((x) => x.status === 'PAID'), review = d.items.filter((x) => x.status === 'REVIEW').length
@@ -532,10 +561,15 @@ function Payments() {
       actions={<span className={`chip ${review ? 'chip-bad' : 'chip-ok'}`}>{paid.length} · {sum.toFixed(2)} ₼{review ? ` · ${Y.st.REVIEW}: ${review}` : ''}</span>}>
       {!d.configured && <p className="mb-2 text-sm text-amber-300">{Y.adminOff}</p>}
       {!d.items.length ? <p className="text-sm text-fg2">{Y.adminEmpty}</p> : (
-        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={Y.adminTitle}>
+        <>
+        <TableToolbar tb={tp} placeholder={C.cols.contact} className="mb-3" active={ps !== 'all'} onReset={() => setPs('all')}>
+          <FilterSelect label={t.table.status} value={ps} onChange={setPs} options={[{ value: 'all', label: `${t.table.status}: ${t.table.all}` }, { value: 'PAID', label: Y.st.PAID }, { value: 'REVIEW', label: Y.st.REVIEW }, { value: 'FAILED', label: Y.st.FAILED }]} />
+        </TableToolbar>
+        <div className="max-h-[480px] overflow-auto" tabIndex={0} role="region" aria-label={Y.adminTitle}>
           <table className="w-full min-w-[560px] text-sm">
+            <thead className="text-left text-xs text-muted"><tr><SortTh k="date" tb={tp} className="pb-2 pr-3">{t.games.date}</SortTh><SortTh k="email" tb={tp} className="pb-2 pr-3">{C.cols.contact}</SortTh><th className="pb-2 pr-3">{C.cols.type}</th><SortTh k="amount" tb={tp} className="pb-2 pr-3" align="right">₼</SortTh><SortTh k="status" tb={tp} className="pb-2" align="right">{t.table.status}</SortTh></tr></thead>
             <tbody>
-              {d.items.slice(0, 20).map((x) => (
+              {tp.view.map((x) => (
                 <tr key={x.id} className="border-t border-line first:border-0">
                   <td className="py-2 pr-3 text-fg2">{new Date(x.createdAt).toLocaleString(LOCALE, { dateStyle: 'short', timeStyle: 'short' })}</td>
                   <td className="py-2 pr-3 font-medium">{x.email}</td>
@@ -546,7 +580,9 @@ function Payments() {
               ))}
             </tbody>
           </table>
+          {tp.view.length === 0 && <p className="py-4 text-center text-sm text-muted">{t.table.none}</p>}
         </div>
+        </>
       )}
     </Section>
   )
