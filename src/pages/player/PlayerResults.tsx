@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Award, Check, ChevronDown, Download, Share2, X } from 'lucide-react'
+import { Award, Check, ChevronDown, Download, Share2, Sparkles, X } from 'lucide-react'
 import { PlaceBadge } from '../../components/PlaceBadge'
 import { LOCALE, t } from '../../i18n/az'
 import { Avatar } from '../../components/Avatar'
@@ -151,6 +151,14 @@ export default function PlayerResults({ game, player }: { game: Game; player: Pl
             )
           })}
         </ol>
+      )}
+      {/* oyunçudan təlimçiyə: brendli (Business) oyunlarda göstərilmir */}
+      {!game.brand?.name && (
+        <a href="/start?ref=player" target="_blank" rel="noreferrer" data-testid="player-cta" className="glass flex items-center gap-4 p-4 transition hover:bg-white/[.12]">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl" style={{ background: 'var(--grad)' }}><Sparkles className="h-5 w-5" /></span>
+          <span className="min-w-0 flex-1"><b className="block">{t.cap.ctaTitle}</b><span className="text-xs text-white/65">{t.cap.ctaSub}</span></span>
+          <span className="btn btn-primary btn-sm shrink-0">{t.cap.ctaBtn}</span>
+        </a>
       )}
     </div>
   )

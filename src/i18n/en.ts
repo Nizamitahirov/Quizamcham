@@ -386,6 +386,13 @@ export const en: Dict = {
     cmpRows: ['Players per game', 'AI quizzes per month', 'Unlimited quizzes and basic question types', 'Publish to the catalog', 'Matching and fill-in-the-blank questions', 'Classes and groups', 'Excel reports', 'Shared editing', 'Find-on-image questions and answer confidence points', 'AI insights and AI checking of open answers', 'Courses and certificates', 'Anti-cheating monitor', 'Branding: logo and colours', 'Priority support'],
     signInUp: 'Sign in / Sign up',
   },
+  cap: {
+    seats: (n: number, m: number) => `${n} / ${m} seats`, free: 'Free plan', plan: 'Plan limit',
+    near: (left: number) => `${left} seats left`, full: 'Lobby is full — new players cannot join',
+    raise: 'Raise the limit', raised: (m: number) => `Limit raised to ${m} players ✓`,
+    hint: 'After payment the limit rises in this game automatically — no need to restart it.',
+    ctaTitle: 'Create your own quiz', ctaSub: 'Live quizzes for lessons, training and events — first 3 days free.', ctaBtn: 'Start free',
+  },
   landing: {
     whoTitle: 'Who is it for?',
     who: [

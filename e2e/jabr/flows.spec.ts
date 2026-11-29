@@ -130,3 +130,29 @@ test('kartla ödəniş: dialoq, müddət və məbləğ, qayıdış bildirişi', 
   await page.goto('/pricing?pay=000000000000000000000000')
   await expect(page.locator('[data-pay-status]')).toContainText('Ödəniş tamamlanmadı', { timeout: 45_000 })
 })
+
+test('lobbi plan limiti: n/10 xəbərdarlığı, ödənişdən sonra limit avtomatik artır', async ({ page }) => {
+  const tr = await makeUser('trainer', 'Capper')
+  const past = Date.now() - 86_400_000
+  await seed([{ op: 'update', path: `admins/${tr.uid}`, data: { licenseUntil: ts(past), trialEndsAt: ts(past), plan: 'trainer' } }])
+  await login(page, tr)
+  await page.goto('/admin')
+  // brauzerdə Vite modulları: yol dəyişəndədir ki, tsc onu həll etməyə çalışmasın
+  type Mods = { createQuiz(u: string, p: object, q: object[]): Promise<string>; launchQuiz(q: string, u: string): Promise<string> }
+  const qid = await page.evaluate(async (uid) => {
+    const path = '/src/firebase/db.ts'
+    const m = (await import(/* @vite-ignore */ path)) as Mods
+    return m.createQuiz(uid, { title: 'Limit testi' }, [{ id: 'q1', type: 'truefalse', text: '2 + 2 = 4', timeLimit: 20, points: 'standard', options: [{ id: 't', text: 'Doğru' }, { id: 'f', text: 'Yanlış' }], correct: ['t'] }] as never)
+  }, tr.uid)
+  const gid = (await page.evaluate(async ({ qid, uid }) => { const path = '/src/lib/gameEngine.ts'; return ((await import(/* @vite-ignore */ path)) as Mods).launchQuiz(qid, uid) }, { qid, uid: tr.uid })).split('/').pop()!
+  await seed(Array.from({ length: 9 }, (_, i) => ({ op: 'set' as const, path: `games/${gid}/players/p${i}`, data: { firstName: `Oyunçu${i}`, lastName: 'T', score: 0, streak: 0, history: [], joinedAt: ts(), avatar: { emoji: '🦊', color: '#f97316' } } })))
+  await page.goto(`/host/${gid}`)
+  const cap = page.getByTestId('lobby-cap')
+  await expect(cap).toContainText('9 / 10')
+  await expect(cap).toContainText('Limitə 1 yer qalıb')
+  await expect(cap.getByRole('link', { name: /Limiti artır/ })).toHaveAttribute('href', '/pricing')
+  // host ödəniş edir → plan canlı yenilənir → oyunun limiti qaldırılır
+  await seed([{ op: 'update', path: `admins/${tr.uid}`, data: { licenseUntil: ts(Date.now() + 30 * 86_400_000) } }])
+  await expect(cap).toContainText('Limit 50 iştirakçıya qaldırıldı', { timeout: 15_000 })
+  expect(((await getDoc(`games/${gid}`))?.settings as { maxPlayers: number }).maxPlayers).toBe(50)
+})
