@@ -98,10 +98,12 @@ export interface PlanInfo {
   tier: Tier
   trial: boolean
   players: number
+  /** sınaq hələ ilk canlı oyuna bağlanmayıb: ilk oyun Pro sınağını 3 gün açır (server, lifecycle.ts) */
+  gameTrial?: boolean
 }
 
 type TsLike = { toMillis(): number } | null | undefined
-type PlanDoc = { source?: unknown; createdAt?: TsLike; trialEndsAt?: TsLike; licenseUntil?: TsLike; plan?: unknown }
+type PlanDoc = { source?: unknown; createdAt?: TsLike; trialEndsAt?: TsLike; licenseUntil?: TsLike; plan?: unknown; firstGameAt?: TsLike }
 const mk = (p: Omit<PlanInfo, 'players'>): PlanInfo => ({ ...p, players: p.selfServe ? TIERS[p.tier].players : 100000 })
 /** owner: müəssisə təlimçisi üçün sahibin sənədi (lisenziya oradan gəlir). Rules-dakı playerCap ilə eyni məntiq. */
 export function planInfo(d: PlanDoc | null, now = Date.now(), owner?: PlanDoc | null): PlanInfo {
@@ -116,7 +118,7 @@ export function planInfo(d: PlanDoc | null, now = Date.now(), owner?: PlanDoc | 
   const end = d.licenseUntil?.toMillis() ?? d.trialEndsAt?.toMillis() ?? (d.createdAt ? d.createdAt.toMillis() + TRIAL_DAYS * 86_400_000 : 0)
   const active = now < end
   const tier: Tier = !active ? 'free' : licensed ? planTier(d.plan) : 'pro'
-  return mk({ selfServe: true, licensed: !!d.licenseUntil, endsAt: end ? new Date(end) : null, active, free: !active, tier, trial: active && !licensed })
+  return mk({ selfServe: true, licensed: !!d.licenseUntil, endsAt: end ? new Date(end) : null, active, free: !active, tier, trial: active && !licensed, gameTrial: !d.licenseUntil && !d.firstGameAt })
 }
 
 /** Təşkilat: müəssisə sahibi (lisenziya planı "institution") və ya onun təlimçisi. */

@@ -156,3 +156,32 @@ test('lobbi plan limiti: n/10 xəbərdarlığı, ödənişdən sonra limit avtom
   await expect(cap).toContainText('Limit 50 iştirakçıya qaldırıldı', { timeout: 15_000 })
   expect(((await getDoc(`games/${gid}`))?.settings as { maxPlayers: number }).maxPlayers).toBe(50)
 })
+
+test('AI sualları: "yoxlanmayıb" nişanı, Yoxladım, başlatmazdan əvvəl xəbərdarlıq', async ({ page }) => {
+  const tr = await makeUser('trainer', 'Aiuser')
+  await login(page, tr)
+  await page.goto('/admin')
+  type Mods = { createQuiz(u: string, p: object, q: object[]): Promise<string> }
+  const tf = (id: string) => ({ id, type: 'truefalse', text: `Sual ${id}`, timeLimit: 20, points: 'standard', options: [{ id: 't', text: 'Doğru' }, { id: 'f', text: 'Yanlış' }], correct: ['t'], aiReview: true })
+  const qid = await page.evaluate(async ({ uid, qs }) => { const path = '/src/firebase/db.ts'; return ((await import(/* @vite-ignore */ path)) as Mods).createQuiz(uid, { title: 'AI quiz' }, qs) }, { uid: tr.uid, qs: [tf('q1'), tf('q2')] })
+  await page.goto(`/admin/quiz/${qid}`)
+  await expect(page.getByTestId('ai-review')).toContainText('2 AI sualı yoxlanmayıb')
+  await page.getByTestId('ai-check-q').getByRole('button', { name: 'Yoxladım' }).click()
+  await expect(page.getByTestId('ai-review')).toContainText('1 AI sualı yoxlanmayıb')
+  await page.getByRole('button', { name: /Oyunu başlat/ }).first().click()
+  const dlg = page.getByRole('dialog')
+  await expect(dlg).toContainText('1 AI sualı yoxlanmayıb')
+  await dlg.getByRole('button', { name: /Ləğv|İmtina/ }).click()
+  await page.getByTestId('ai-review').getByRole('button', { name: 'Hamısını yoxladım' }).click()
+  await expect(page.getByTestId('ai-review')).toBeHidden()
+})
+
+test('lisenziya bitir: panel zolağı → 1 kliklə uzat → ödəniş pəncərəsi', async ({ page }) => {
+  const tr = await makeUser('trainer', 'Renewer')
+  await seed([{ op: 'update', path: `admins/${tr.uid}`, data: { plan: 'pro', licenseUntil: ts(Date.now() + 5 * 86_400_000) } }])
+  await login(page, tr)
+  await page.goto('/admin')
+  await page.getByTestId('renew').click()
+  await expect(page).toHaveURL(/\/pricing\?renew=pro/)
+  await expect(page.getByRole('dialog').getByRole('heading', { name: 'Kartla ödəniş' })).toBeVisible()
+})

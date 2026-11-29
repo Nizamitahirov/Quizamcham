@@ -523,9 +523,10 @@ export const az = {
     planCustom: 'Fərdi təklif',
     // sınaq zolağı
     trialLeft: (d: number, h: number) => `Pro sınaq: ${d > 0 ? `${d} gün ` : ''}${h} saat qalıb — sonra pulsuz plan (oyunda 10 iştirakçıyadək)`,
+    trialEndedGame: 'Pulsuz plandasınız. İlk canlı oyununuzu başladanda Pro sınağı 3 gün yenidən açılır — böyük auditoriya üçün də.', trialGameNote: 'ilk canlı oyunla sınaq ən azı 3 gün davam edir', renew: '1 kliklə uzat',
     trialEnded: 'Pulsuz plandasınız: oyunlarda ən çox 10 iştirakçı. Böyük auditoriya üçün lisenziya alın.',
     freeCapHint: 'Pulsuz planda bir oyunda ən çox 10 iştirakçı ola bilər.', freeLobby: (n: number, m: number) => `Pulsuz plan: ${n}/${m} iştirakçı`,
-    licensedUntil: (d: string) => `Lisenziya: ${d}-dək`, licenseEnded: 'Lisenziyanın müddəti bitib — yeniləmək üçün müraciət edin.',
+    licensedUntil: (d: string) => `Lisenziya: ${d}-dək`, licenseEnded: 'Lisenziyanın müddəti bitib — kartla 1 kliklə uzadın, oyunlarınız və hesabatlarınız yerindədir.',
     getLicense: 'Lisenziya al', freePlan: 'Pulsuz plan',
     // kataloqda dərc
     publish: 'Kataloqda dərc et', published: 'Kataloqdadır', update: 'Kataloqu yenilə', unpublish: 'Kataloqdan çıxar',
@@ -629,6 +630,7 @@ export const az = {
     madeBy: 'Hazırlayan',
   },
   ux: {
+    aiUnchecked: (n: number) => `${n} AI sualı yoxlanmayıb`, aiReviewHint: 'Hər sualın mətnini və düzgün cavabını yoxlayıb “Yoxladım” basın.', aiCheckAll: 'Hamısını yoxladım', aiCheckQ: 'Bu sualı AI yaradıb — mətni və düzgün cavabı yoxlayın.', aiChecked: 'Yoxladım', aiLaunchWarn: 'Yoxlanmamış sualda səhv düzgün cavab ola bilər. Yenə də oyunu başlatmaq istəyirsiniz?', launchAnyway: 'Yenə də başlat',
     autosave: 'Avtomatik yadda saxlanılır', saveNow: 'İndi saxla', correct: 'Düzgün', markCorrect: 'Düzgün cavab kimi işarələ', unmark: 'Düzgün cavab işarəsini götür',
     pasteLink: 'və ya şəkil linkini yapışdır', shareBar: 'Paylaşma və dərc', more: 'Digər əməliyyatlar', preview: 'Önizlə', undo: 'Geri al',
     firstGame: 'İlk canlı oyununuzu başladın', firstGameSub: 'Quiziniz hazırdır — oyunu açın, iştirakçılar telefonla PIN və ya QR ilə qoşulsun.', firstQuiz: 'İlk quizinizi yaradın', firstQuizSub: 'AI ilə, şablondan və ya sıfırdan — bir neçə dəqiqəyə hazır olur.',
@@ -720,6 +722,7 @@ export const az = {
     banner: 'Bu quiz AI ilə hazırlanıb. İstifadədən əvvəl hər sualı və düzgün cavabı yoxlayın.',
   },
   aiReport: { title: 'AI təhlil', sub: 'Zəif mövzular və növbəti addımlar — bir kliklə', run: 'Təhlil et', again: 'Yenidən', strengths: 'Güclü tərəflər', gaps: 'Zəif yerlər', actions: 'Növbəti addımlar',
+    preview: 'Önizləmə — oyununuzun real göstəriciləri', correctPct: (p: string) => `${p} düzgün`, topWrong: (a: string) => `ən çox seçilən səhv: ${a}`, previewLocked: 'AI tövsiyələri Pro planında', previewNote: 'Pro ilə AI hər zəif mövzunun səbəbini izah edir və növbəti dərs üçün konkret addımlar yazır. Sertifikatlar da açılır.', unlock: 'Pro ilə aç', fakeActions: ['Növbəti dərsdə bu mövzunu nümunə ilə təkrarlayın', 'Səhv cavab verənlərə qısa tapşırıq göndərin', 'Çətin sualı iki sadə sualla əvəz edin'],
     grade: 'AI ilə qiymətləndir', rubric: 'Rubrika / gözlənilən cavab (istəyə bağlı)', rubricPh: 'məs. cavabda bu 3 məqam olmalıdır: …', gradeRun: 'Qiymətləndir', gradeNote: 'AI təklifidir (0–100). Yekun qiyməti siz verirsiniz.' },
   cls: {
     nav: 'Siniflər', title: 'Siniflər və qruplar', sub: 'Tələbələri kodla toplayın, tapşırıq verin və nəticələri izləyin',

@@ -76,7 +76,8 @@ export default function QuizList() {
 
   const importData = async (raw: unknown, fromAi = false) => {
     const { quiz, questions } = parseQuizJson(raw)
-    const id = await createQuiz(user!.uid, folder && folder !== NO_FOLDER && folder !== OTHERS ? { ...quiz, folder } : quiz, questions)
+    const qs = fromAi ? questions.map((q) => ({ ...q, aiReview: true })) : questions
+    const id = await createQuiz(user!.uid, folder && folder !== NO_FOLDER && folder !== OTHERS ? { ...quiz, folder } : quiz, qs)
     nav(`/admin/quiz/${id}`, fromAi ? { state: { ai: true } } : undefined)
   }
   const onFile = async (f: File | undefined) => {
@@ -89,6 +90,8 @@ export default function QuizList() {
       const data = await loadQuiz(id)
       if (!data?.questions.length) { toast(t.admin.noQuestions, 'error'); return }
       if (data.questions.some((x) => validateQuestion(x).length)) { toast(t.admin.cannotLaunch, 'error'); return }
+      const unchecked = data.questions.filter((x) => x.aiReview).length
+      if (unchecked && !(await confirmDialog({ title: t.ux.aiUnchecked(unchecked), body: t.ux.aiLaunchWarn, ok: t.ux.launchAnyway }))) return
       nav(await launchQuiz(id, user!.uid))
     } catch { toast(t.app.error, 'error') } finally { setBusyId(null) }
   }
