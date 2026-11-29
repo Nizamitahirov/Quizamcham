@@ -22,7 +22,7 @@ export function PhotoUpload({ value, onChange, size = 72, children }: { value?: 
   return (
     <div className="flex items-center gap-3">
       <button type="button" onClick={() => input.current?.click()} disabled={busy} aria-label={P.upload} title={P.upload}
-        className="group relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-orange-400" style={{ width: size, height: size }}>
+        className="group relative shrink-0 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand" style={{ width: size, height: size }}>
         {children}
         <span className={`absolute inset-0 flex items-center justify-center rounded-full bg-black/55 text-[#fff] transition ${busy ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`}>
           {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <Camera className="h-5 w-5" />}

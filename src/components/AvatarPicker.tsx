@@ -38,7 +38,7 @@ export function AvatarPicker({ value, onChange }: { value: AvatarData; onChange:
       </div>
       {mine3d && (
         <button type="button" role="radio" aria-checked={value.style === '3d'} onClick={() => onChange({ ...mine3d, accessory: value.accessory })}
-          className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition ${value.style === '3d' ? 'border-orange-400/60 bg-orange-500/10' : 'border-line bg-white/[.03] hover:bg-white/[.06]'}`}>
+          className={`flex items-center gap-3 rounded-2xl border p-2.5 text-left transition ${value.style === '3d' ? 'border-brand/60 bg-brand/10' : 'border-line bg-white/[.03] hover:bg-white/[.06]'}`}>
           <Avatar avatar={mine3d} size={44} />
           <span className="flex-1 text-sm font-semibold">{t.av.mine}</span>
           <span className="chip chip-brand">3D</span>
@@ -46,14 +46,14 @@ export function AvatarPicker({ value, onChange }: { value: AvatarData; onChange:
       )}
       {me && !thumb && (
         <a href="/avatar" target="_blank" rel="noopener" className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong p-2.5 text-sm font-semibold text-fg2 hover:text-fg">
-          <Sparkles className="h-4 w-4 text-orange-300" />{t.av.create}
+          <Sparkles className="h-4 w-4 text-accent" />{t.av.create}
         </a>
       )}
       <div className="grid grid-cols-6 gap-2" role="radiogroup" aria-label={t.join.chooseAvatar}>
         {PRESETS.map((a) => (
           <motion.button type="button" key={a.style + a.seed} role="radio" aria-checked={isSel(a)} whileTap={{ scale: 0.85 }}
             onClick={() => onChange({ ...a, accessory: value.accessory })}
-            className={`flex aspect-square items-center justify-center rounded-2xl transition ${isSel(a) ? 'bg-white/20 ring-2 ring-orange-400' : 'hover:bg-white/10'}`}>
+            className={`flex aspect-square items-center justify-center rounded-2xl transition ${isSel(a) ? 'bg-white/20 ring-2 ring-brand' : 'hover:bg-white/10'}`}>
             <Avatar avatar={a} size={42} />
           </motion.button>
         ))}
@@ -62,11 +62,11 @@ export function AvatarPicker({ value, onChange }: { value: AvatarData; onChange:
       <div>
         <span className="label-dark">{t.join.accessory}</span>
         <div className="grid grid-cols-7 gap-1.5">
-          <button type="button" className={`flex h-11 items-center justify-center rounded-xl text-xs font-bold ${!value.accessory ? 'bg-white/20 ring-2 ring-orange-400' : 'bg-white/8'}`} style={{ background: !value.accessory ? undefined : 'rgba(255,255,255,.06)' }} onClick={() => onChange({ ...value, accessory: undefined })}>
+          <button type="button" className={`flex h-11 items-center justify-center rounded-xl text-xs font-bold ${!value.accessory ? 'bg-white/20 ring-2 ring-brand' : 'bg-white/8'}`} style={{ background: !value.accessory ? undefined : 'rgba(255,255,255,.06)' }} onClick={() => onChange({ ...value, accessory: undefined })}>
             {t.join.noAccessory}
           </button>
           {ACCESSORIES.map((e) => (
-            <button type="button" key={e} aria-label={e} className={`flex h-11 items-center justify-center rounded-xl text-xl ${value.accessory === e ? 'bg-white/20 ring-2 ring-orange-400' : ''}`} style={{ background: value.accessory === e ? undefined : 'rgba(255,255,255,.06)' }} onClick={() => onChange({ ...value, accessory: e })}>
+            <button type="button" key={e} aria-label={e} className={`flex h-11 items-center justify-center rounded-xl text-xl ${value.accessory === e ? 'bg-white/20 ring-2 ring-brand' : ''}`} style={{ background: value.accessory === e ? undefined : 'rgba(255,255,255,.06)' }} onClick={() => onChange({ ...value, accessory: e })}>
               {e}
             </button>
           ))}

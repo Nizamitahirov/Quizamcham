@@ -42,7 +42,7 @@ export default function HostSummary({ game, onNewGame }: { game: Game; onNewGame
               {game.awards!.map((a, i) => (
                 <motion.div key={a.key + i} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.1 }} className="flex items-center gap-3 rounded-2xl bg-white/[.06] p-3">
                   <Avatar avatar={a.avatar} size={44} />
-                  <div className="min-w-0"><div className="text-sm font-bold text-orange-300">{t.awards[a.key]}</div><div className="truncate font-bold">{a.name} <span className="text-white/50">· {a.value}</span></div></div>
+                  <div className="min-w-0"><div className="text-sm font-bold text-accent">{t.awards[a.key]}</div><div className="truncate font-bold">{a.name} <span className="text-white/50">· {a.value}</span></div></div>
                 </motion.div>
               ))}
             </div>
@@ -64,7 +64,7 @@ export default function HostSummary({ game, onNewGame }: { game: Game; onNewGame
 function Stat({ icon, label, value, small }: { icon: React.ReactNode; label: string; value: string; small?: boolean }) {
   return (
     <div className="glass p-5">
-      <div className="mb-2 flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-white/55"><span className="text-orange-400 [&>svg]:h-5 [&>svg]:w-5">{icon}</span>{label}</div>
+      <div className="mb-2 flex items-center gap-2 text-sm font-bold text-white/55"><span className="text-accent [&>svg]:h-5 [&>svg]:w-5">{icon}</span>{label}</div>
       <div className={`font-display font-black ${small ? 'text-2xl leading-snug' : 'text-6xl'}`}>{value}</div>
     </div>
   )

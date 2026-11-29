@@ -33,7 +33,6 @@ export function LockedCard({ feature, title, children }: { feature: Feature; tit
   const feats = (t.acct.plans[tier]?.feats ?? []).slice(0, 5)
   return (
     <div className="card hairline-top relative grid gap-6 overflow-hidden p-6 sm:p-8 md:grid-cols-[1fr_auto] md:items-center">
-      <span className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--grad)' }} />
       <div className="relative">
         <span className="chip chip-warn mb-3"><Crown className="h-3 w-3" />{t.premium.requires(TIER_NAME(tier))}</span>
         <h3 className="font-sans text-xl font-semibold">{title}</h3>

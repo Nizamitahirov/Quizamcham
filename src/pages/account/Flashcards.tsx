@@ -104,7 +104,6 @@ export default function Flashcards() {
                     <motion.button type="button" onClick={() => setFlip((f) => !f)} aria-label={F.flip} aria-pressed={flip}
                       className="preserve-3d relative h-full w-full" animate={{ rotateY: flip ? 180 : 0 }} transition={{ type: 'spring', stiffness: 260, damping: 26 }}>
                       <div className="backface-hidden card absolute inset-0 flex flex-col items-center justify-center gap-4 overflow-hidden p-6 text-center sm:p-8">
-                        <span className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--grad)' }} />
                         <span className="chip chip-muted">{t.types[cur.type]}</span>
                         <p className="text-xl font-bold leading-snug sm:text-2xl">{cur.type === 'fill' ? parseBlanks(cur.text).display : cur.text}</p>
                         {cur.imageUrl && <img src={cur.imageUrl} alt="" className="max-h-28 rounded-xl" />}

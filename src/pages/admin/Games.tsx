@@ -48,7 +48,7 @@ export default function Games() {
         </ul>
         <div className="card hidden overflow-x-auto md:block">
           <table className="w-full text-left">
-            <thead className="bg-surface text-[11px] uppercase tracking-wider text-muted">
+            <thead className="bg-surface text-[11px] text-muted">
               <tr><th className="p-3">{t.games.date}</th><th className="p-3">{t.games.quiz}</th><th className="p-3">PIN</th><th className="p-3">{t.games.players}</th><th className="p-3">{t.games.status}</th><th className="p-3" /></tr>
             </thead>
             <tbody>

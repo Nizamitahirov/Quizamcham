@@ -47,7 +47,6 @@ export default function CoursePage() {
       {course === undefined ? <Spinner /> : !course ? <EmptyState icon={RotateCcw} title={K.notFound} /> : (
         <>
           <section className="card hairline-top relative overflow-hidden p-6 sm:p-8">
-            <span className="pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--grad)' }} />
             <div className="relative flex items-start gap-4">
               <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-white/[.05] text-4xl">{course.coverEmoji ?? '📚'}</span>
               <div className="min-w-0">
@@ -76,7 +75,7 @@ export default function CoursePage() {
               const isNext = next?.quizId === it.quizId
               const locked = !!course.sequential && !ok && !isNext
               return (
-                <li key={it.quizId} className={`card relative flex items-center gap-4 p-4 ${isNext ? 'border-orange-400/40 shadow-[0_0_0_3px_rgba(255,90,31,.10)]' : ''} ${locked ? 'opacity-60' : ''}`}>
+                <li key={it.quizId} className={`card relative flex items-center gap-4 p-4 ${isNext ? 'border-brand/40 shadow-[0_0_0_3px_rgba(227,38,46,.10)]' : ''} ${locked ? 'opacity-60' : ''}`}>
                   <span className={`relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular ${ok ? 'bg-emerald-500 text-[#fff]' : isNext ? 'text-[#fff]' : 'border border-line-strong bg-panel text-muted'}`} style={isNext && !ok ? { background: 'var(--grad)' } : undefined}>
                     {ok ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
                   </span>

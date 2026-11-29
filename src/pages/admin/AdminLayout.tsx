@@ -53,8 +53,8 @@ function NavItemLink({ n, onClick }: { n: NavItem; onClick?: () => void }) {
       className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition ${isActive ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
       {({ isActive }) => (
         <>
-          {isActive && <motion.span layoutId="nav-active" className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full" style={{ background: 'var(--grad)' }} />}
-          <n.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-orange-300' : ''}`} />{n.label}
+          {/* əsas naviqasiya gündə yüzlərlə dəfə: aktiv göstərici animasiyasız */}{isActive && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-brand" />}
+          <n.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-accent' : ''}`} />{n.label}
         </>
       )}
     </NavLink>
@@ -66,8 +66,7 @@ function PlanCard({ admin }: { admin: AdminState }) {
   const tier = admin.plan.tier
   return (
     <Link to="/pricing" className="relative mb-3 block overflow-hidden rounded-xl border border-line bg-white/[.03] p-3 transition hover:border-line-strong">
-      <span className="pointer-events-none absolute -right-6 -top-8 h-20 w-20 rounded-full opacity-30 blur-2xl" style={{ background: 'var(--grad)' }} />
-      <span className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted"><Crown className="h-3.5 w-3.5 text-amber-300" />{t.shell.plan}</span>
+      <span className="flex items-center gap-2 text-[11px] font-semibold text-muted"><Crown className="h-3.5 w-3.5 text-brand" />{t.shell.plan}</span>
       <span className="mt-1 flex items-center justify-between gap-2">
         <span className="font-semibold">{t.acct.plans[tier]?.title ?? tier}</span>
         {tier !== 'business' && <span className="chip chip-brand">{t.shell.upgrade}</span>}
@@ -131,11 +130,11 @@ export default function AdminLayout() {
   return (
     <div className="bg-app min-h-dvh">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas/90 px-3 py-4 backdrop-blur-xl lg:flex">
-        <div className="flex items-start justify-between px-3 py-2"><Link to="/admin"><Logo size={32} dark sub="Live quiz" /></Link><NotificationBell load={notices} align="left" /></div>
+        <div className="flex items-start justify-between px-3 py-2"><Link to="/admin"><Logo size={30} dark /></Link><NotificationBell load={notices} align="left" /></div>
         <nav className="mt-6 flex flex-1 flex-col gap-5 overflow-y-auto px-3 scrollbar-thin">
           {groups.filter((g) => g.items.length).map((g) => (
             <div key={g.label}>
-              <p className="mb-1.5 px-3 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted/70">{g.label}</p>
+              <p className="mb-1.5 px-3 text-[10.5px] font-semibold text-muted/70">{g.label}</p>
               <div className="flex flex-col gap-0.5">{g.items.map((n) => <NavItemLink key={n.to} n={n} />)}</div>
             </div>
           ))}
@@ -159,11 +158,11 @@ export default function AdminLayout() {
 
       <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-line bg-canvas/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
         {MOBILE.map((to) => all.find((n) => n.to === to)).filter(Boolean).map((n) => (
-          <NavLink key={n!.to} end={n!.end} to={n!.to} className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${isActive ? 'text-orange-300' : 'text-muted'}`}>
+          <NavLink key={n!.to} end={n!.end} to={n!.to} className={({ isActive }) => `flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${isActive ? 'text-accent' : 'text-muted'}`}>
             {n && <n.icon className="h-5 w-5" />}<span className="max-w-full truncate px-1">{n!.label}</span>
           </NavLink>
         ))}
-        <button onClick={() => setSheet(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${sheet ? 'text-orange-300' : 'text-muted'}`} aria-haspopup="dialog">
+        <button onClick={() => setSheet(true)} className={`flex flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${sheet ? 'text-accent' : 'text-muted'}`} aria-haspopup="dialog">
           <Menu className="h-5 w-5" />{t.shell.more}
         </button>
       </nav>
@@ -176,10 +175,10 @@ export default function AdminLayout() {
               <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
               {groups.filter((g) => g.items.length).map((g) => (
                 <div key={g.label} className="mb-4">
-                  <p className="mb-2 px-1 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted/70">{g.label}</p>
+                  <p className="mb-2 px-1 text-[10.5px] font-semibold text-muted/70">{g.label}</p>
                   <div className="grid grid-cols-3 gap-2">
                     {g.items.map((n) => (
-                      <NavLink key={n.to} end={n.end} to={n.to} className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-semibold ${isActive ? 'border-orange-400/40 bg-orange-500/10 text-fg' : 'border-line bg-white/[.03] text-fg2'}`}>
+                      <NavLink key={n.to} end={n.end} to={n.to} className={({ isActive }) => `flex flex-col items-center gap-2 rounded-2xl border p-3 text-center text-xs font-semibold ${isActive ? 'border-brand/40 bg-brand/10 text-fg' : 'border-line bg-white/[.03] text-fg2'}`}>
                         <n.icon className="h-5 w-5" />{n.label}
                       </NavLink>
                     ))}

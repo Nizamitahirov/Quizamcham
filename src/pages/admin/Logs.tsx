@@ -56,7 +56,7 @@ function AuditLog() {
       {!rows ? <Spinner /> : shown.length === 0 ? <p className="text-sm text-muted">{L.empty}</p> : (
         <div className="scrollbar-thin max-h-[65vh] overflow-auto">
           <table className="w-full min-w-[640px] text-sm">
-            <thead className="sticky top-0 bg-panel text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="sticky top-0 bg-panel text-left text-xs text-muted">
               <tr><th className="py-2 pr-3 font-semibold">{L.when}</th><th className="py-2 pr-3 font-semibold">{L.who}</th><th className="py-2 pr-3 font-semibold">{L.what}</th><th className="py-2 font-semibold">{L.target}</th></tr>
             </thead>
             <tbody className="divide-y divide-line">

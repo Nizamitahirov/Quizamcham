@@ -49,7 +49,7 @@ export default function Account() {
     void getDoc(doc(db, 'admins', user.uid)).then((s) => setPlan(s.exists() ? planInfo(s.data() as Parameters<typeof planInfo>[0]) : null)).catch(() => setPlan(null))
   }, [user, profile?.type])
 
-  if (loading) return <div className="flex min-h-dvh items-center justify-center bg-night"><Spinner /></div>
+  if (loading) return <div className="flex min-h-dvh items-center justify-center bg-app"><Spinner /></div>
   if (!user) return <Navigate to="/start?next=/account" replace />
   if (!profile?.onboarded) return <Navigate to="/onboarding" replace />
   const set = (p: Partial<UserProfile>) => setD((x) => ({ ...x, ...p }))
@@ -96,7 +96,7 @@ export default function Account() {
 
         <div className="grid items-start gap-5 lg:grid-cols-[1.5fr_1fr]">
           <section className="glass p-6">
-            <h2 className="mb-4 flex items-center gap-2 text-lg font-black"><UserRound className="h-5 w-5 text-orange-300" />{A.personal}</h2>
+            <h2 className="mb-4 flex items-center gap-2 text-lg font-black"><UserRound className="h-5 w-5 text-accent" />{A.personal}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field id="a-fn" label={A.firstName} value={d.firstName} onChange={(v) => set({ firstName: v })} />
               <Field id="a-ln" label={A.lastName} value={d.lastName} onChange={(v) => set({ lastName: v })} />
@@ -125,7 +125,7 @@ export default function Account() {
 
           <div className="flex flex-col gap-5">
             <section className="glass p-6">
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-black"><Briefcase className="h-5 w-5 text-orange-300" />{A.planTitle}</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-black"><Briefcase className="h-5 w-5 text-accent" />{A.planTitle}</h2>
               {profile.type === 'student' ? (
                 <div className="flex flex-col gap-3">
                   <p className="font-bold">{A.plans.student.title} · {A.free}</p>
@@ -153,7 +153,7 @@ export default function Account() {
             </section>
 
             <section className="glass p-6">
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-black"><ShieldCheck className="h-5 w-5 text-orange-300" />{A.consentsTitle}</h2>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-black"><ShieldCheck className="h-5 w-5 text-accent" />{A.consentsTitle}</h2>
               <ul className="flex flex-col gap-3 text-sm">
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" /><span><span className="font-semibold">{t.legal.consent}</span> <LegalLink onOpen={() => setDoc(['consent'])} /><span className="block text-xs text-white/50">{A.consentGiven(ts(profile.dataConsentAt ?? profile.termsAt), profile.consentVersion ?? LEGAL_VERSION)}</span><span className="block text-xs text-white/40">{A.withdrawData}</span></span></li>
                 <li className="flex items-start gap-2"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" /><span><span className="font-semibold">{t.legal.privacy} · {t.legal.terms}</span> <LegalLink onOpen={() => setDoc(['privacy', 'terms'])} /><span className="block text-xs text-white/50">{A.consentGiven(ts(profile.termsAt), profile.consentVersion ?? LEGAL_VERSION)}</span></span></li>
@@ -171,7 +171,7 @@ export default function Account() {
 
         <div className="grid gap-5 lg:grid-cols-2">
           <section className="glass flex flex-col gap-3 p-6">
-            <h2 className="flex items-center gap-2 text-lg font-black"><FileText className="h-5 w-5 text-orange-300" />{A.myData}</h2>
+            <h2 className="flex items-center gap-2 text-lg font-black"><FileText className="h-5 w-5 text-accent" />{A.myData}</h2>
             <p className="text-sm text-white/60">{A.myDataHint}</p>
             <button className="btn btn-ghost mt-auto self-start" onClick={() => void exportData()}><Download />{A.download}</button>
           </section>

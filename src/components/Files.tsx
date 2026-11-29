@@ -27,7 +27,7 @@ export function FileList({ files, onRemove, compact }: { files: FileRef[]; onRem
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-line bg-panel" style={{ color: TINT[f.type] ?? 'var(--fg-2)' }}><Icon className="h-5 w-5" /></span>
             <button type="button" className="min-w-0 flex-1 text-left" onClick={() => open(f)} title={f.name}>
               <span className="block truncate text-sm font-semibold hover:underline">{f.name}</span>
-              <span className="text-xs uppercase text-muted">{f.type} · {fmtSize(f.size)}</span>
+              <span className="text-xs text-muted">{f.type} · {fmtSize(f.size)}</span>
             </button>
             <button type="button" className="btn btn-ghost-dark btn-icon btn-sm" aria-label="Download" title="Download" onClick={() => open(f, true)}><Download /></button>
             {onRemove && <button type="button" className="btn btn-ghost-dark btn-icon btn-sm hover:text-red-300" aria-label={t.asg.remove} title={t.asg.remove} onClick={() => onRemove(f)}><X /></button>}
@@ -55,8 +55,8 @@ export function FileDrop({ classId, kind, taskId, count, max = 10, onUploaded }:
     <div>
       <button type="button" disabled={full} onClick={() => input.current?.click()}
         onDragOver={(e) => { e.preventDefault(); setOver(true) }} onDragLeave={() => setOver(false)} onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files) }}
-        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition disabled:opacity-50 ${over ? 'border-orange-400 bg-orange-500/10' : 'border-line-strong hover:border-orange-400/60 hover:bg-white/[.03]'}`}>
-        <UploadCloud className="h-6 w-6 text-orange-300" />
+        className={`flex w-full flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed px-4 py-5 text-center transition disabled:opacity-50 ${over ? 'border-brand bg-brand/10' : 'border-line-strong hover:border-brand/60 hover:bg-white/[.03]'}`}>
+        <UploadCloud className="h-6 w-6 text-accent" />
         <span className="text-sm font-semibold">{t.asg.drop}</span>
         <span className="text-xs text-muted">{t.asg.limits(MAX_FILE_MB)}</span>
       </button>

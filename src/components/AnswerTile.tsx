@@ -17,7 +17,8 @@ export function Shape({ i, size = 28 }: { i: number; size?: number }) {
   }
 }
 
-const tileBg = (i: number) => `linear-gradient(160deg, color-mix(in srgb, ${TILE_HEX[i % 6]} 88%, white) 0%, ${TILE_HEX[i % 6]} 55%, color-mix(in srgb, ${TILE_HEX[i % 6]} 80%, black) 100%)`
+// düz rəng: parıltı/qradiyent yoxdur — proyektorda da, telefonda da aydın oxunur
+const tileBg = (i: number) => TILE_HEX[i % 6]
 
 interface Props {
   index: number
@@ -40,20 +41,18 @@ export function AnswerTile({ index, text, onClick, selected, dimmed, checked, co
   return (
     <motion.button
       type="button"
-      layout
       onClick={onClick}
       disabled={disabled}
-      initial={{ opacity: 0, y: 14, scale: 0.96 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: dimmed ? 0.3 : 1, y: 0, scale: selected ? 1.03 : 1 }}
-      transition={{ delay: index * 0.05, type: 'spring', stiffness: 380, damping: 26 }}
-      whileTap={disabled ? undefined : { scale: 0.95 }}
+      transition={{ delay: index * 0.04, type: 'spring', bounce: 0, duration: 0.35 }}
+      whileTap={disabled ? undefined : { scale: 0.97 }}
       aria-pressed={selected || checked}
       aria-label={`${TILE_NAMES[index]}: ${text}`}
-      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl text-left font-bold text-[#fff] shadow-[0_6px_0_rgba(0,0,0,.28),0_12px_24px_-10px_rgba(0,0,0,.5)] disabled:cursor-default ${big ? 'min-h-28 p-6 text-3xl' : 'min-h-[68px] p-3.5 text-base'} ${selected || checked ? 'ring-4 ring-[#fff]' : ''}`}
+      className={`group relative flex w-full items-center gap-3 overflow-hidden rounded-2xl text-left font-bold text-[#fff] shadow-[0_3px_0_rgba(0,0,0,.22)] disabled:cursor-default ${big ? 'min-h-28 p-6 text-3xl' : 'min-h-[68px] p-3.5 text-base'} ${selected || checked ? 'ring-4 ring-[#fff]' : ''}`}
       style={{ background: tileBg(index) }}
     >
-      <span className="pointer-events-none absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/18 to-transparent" />
-      <span data-tile-icon className={`relative flex shrink-0 items-center justify-center rounded-xl bg-black/20 ${big ? 'h-16 w-16' : 'h-11 w-11'}`}><Shape i={index} size={big ? 36 : 22} /></span>
+      <span data-tile-icon className={`relative flex shrink-0 items-center justify-center rounded-xl bg-black/15 ${big ? 'h-16 w-16' : 'h-11 w-11'}`}><Shape i={index} size={big ? 36 : 22} /></span>
       <span data-tile-text className="relative min-w-0 flex-1 leading-snug [overflow-wrap:break-word] [hyphens:auto]" lang="az">{text}</span>
       {checked !== undefined && (
         <span className={`relative flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-[#fff] ${checked ? 'bg-[#fff] text-onlight' : ''}`} aria-hidden>

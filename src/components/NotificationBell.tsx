@@ -8,7 +8,7 @@ import { timeAgo, useNotices, type Icon, type Notice, type Tone } from '../lib/n
 
 const ICONS: Record<Icon, LucideIcon> = { clock: Clock, crown: Crown, bot: Bot, users: Users, check: CheckCircle2, calendar: Calendar, game: Gamepad2, eye: EyeOff, share: Share2, inbox: Inbox, flag: Flag, sparkles: Sparkles, flame: Flame, award: Award, plus: Plus }
 const TONE: Record<Tone, string> = {
-  brand: 'border-orange-400/25 bg-orange-500/10 text-orange-300', ok: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
+  brand: 'border-brand/25 bg-brand/10 text-accent', ok: 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300',
   warn: 'border-amber-400/25 bg-amber-500/10 text-amber-300', bad: 'border-red-500/25 bg-red-500/10 text-red-300', info: 'border-sky-500/25 bg-sky-500/10 text-sky-300',
 }
 const N = t.nt

@@ -55,7 +55,7 @@ export default function GameReport() {
 
       <div className="card mb-8 overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="bg-surface text-[11px] uppercase tracking-wider text-muted">
+          <thead className="bg-surface text-[11px] text-muted">
             <tr>
               <th className="p-3">#</th><th className="p-3">{t.games.player}</th><th className="p-3">{t.games.score}</th><th className="p-3">{t.games.correct}</th><th className="p-3">{t.games.accuracy}</th><th className="p-3">{t.games.avgTime}</th>
               {r.qstats.map((s) => (
@@ -110,8 +110,8 @@ export default function GameReport() {
           const total = Math.max(1, s.answered)
           const scored = SCORED_TYPES.has(s.q.type)
           return (
-            <div key={s.index} id={`rq-${s.index}`} className="card scroll-mt-6 p-4 target:ring-2 target:ring-orange-400">
-              <p className="mb-1 text-xs font-extrabold uppercase text-muted">S{s.index + 1} · {t.types[s.q.type]}</p>
+            <div key={s.index} id={`rq-${s.index}`} className="card scroll-mt-6 p-4 target:ring-2 target:ring-brand">
+              <p className="mb-1 text-xs font-extrabold text-muted">S{s.index + 1} · {t.types[s.q.type]}</p>
               <p className="mb-3 font-bold">{s.q.text}</p>
               <div className="mb-3 flex flex-wrap gap-4 text-sm">
                 {scored && <span><b>{t.games.accuracy}:</b> {pct(s.accuracy)}</span>}

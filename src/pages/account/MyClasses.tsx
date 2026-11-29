@@ -62,7 +62,7 @@ export function MyClasses({ name, email }: { name: string; email: string }) {
   const joinForm = (
     <form className="flex items-center gap-2" onSubmit={(e) => { e.preventDefault(); void join(code) }}>
       <label className="sr-only" htmlFor="jc">{C.joinTitle}</label>
-      <input id="jc" className="input h-10 min-h-10 w-36 text-center font-mono uppercase tracking-[.3em] placeholder:tracking-normal" placeholder="ABC123" value={code} maxLength={8}
+      <input id="jc" className="input h-10 min-h-10 w-36 text-center font-mono placeholder:tracking-normal" placeholder="ABC123" value={code} maxLength={8}
         onChange={(e) => { setCode(normCode(e.target.value)); setErr('') }} aria-invalid={!!err} aria-describedby={err ? 'jc-err' : undefined} />
       <button className="btn btn-primary btn-sm h-10" disabled={busy || code.length !== 6}><LogIn />{C.join}</button>
     </form>
@@ -106,7 +106,7 @@ export function MyClasses({ name, email }: { name: string; email: string }) {
                       const href = x.kind === 'assignment' ? `/learn/class/${m.classId}/task/${x.id}` : x.kind === 'practice' ? `/learn/${x.quizId}?class=${m.classId}&task=${x.id}` : x.kind === 'course' ? `/learn/course/${x.courseId}` : `/join?pin=${x.pin}`
                       return (
                         <li key={x.id} className="flex items-center gap-3 px-5 py-3">
-                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${r || turned ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300' : 'border-line bg-white/[.03] text-orange-300'}`}>{r || turned ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}</span>
+                          <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${r || turned ? 'border-emerald-500/25 bg-emerald-500/10 text-emerald-300' : 'border-line bg-white/[.03] text-accent'}`}>{r || turned ? <CheckCircle2 className="h-4 w-4" /> : <Icon className="h-4 w-4" />}</span>
                           <div className="min-w-0 flex-1">
                             <div className="break-words text-sm font-semibold">{x.title}</div>
                             <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs">

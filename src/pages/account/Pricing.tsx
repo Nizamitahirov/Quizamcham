@@ -5,7 +5,6 @@ import { TIERS, TIER_ORDER, tierRank, type Tier } from '../../lib/roles'
 import { payQuote, payStatus, startCheckout, type PayMonths, type PayPlan, type PayStatus } from '../../lib/pay'
 import { CONTACT, loadPricing, requestLicense, useAccount, type PricePlan } from '../../lib/account'
 import { LOCALE, t } from '../../i18n/az'
-import { FuturisticBg } from '../../components/FuturisticBg'
 import { Logo } from '../../components/Brand'
 import { LangSwitch } from '../../components/LangSwitch'
 
@@ -56,8 +55,7 @@ export default function Pricing() {
   }, [sp, canPay, quote])
 
   return (
-    <div className="noise relative min-h-dvh overflow-hidden bg-night text-[#fff]">
-      <FuturisticBg floor={false} intensity={0.6} />
+    <div className="relative min-h-dvh overflow-hidden bg-app text-fg">
       <header className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between px-4 pt-5 sm:px-8">
         <Link to="/" aria-label={t.app.home}><Logo size={32} /></Link>
         <div className="flex items-center gap-2">
@@ -76,7 +74,7 @@ export default function Pricing() {
           <div className="mx-auto -mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="radiogroup" aria-label={t.ux.monthly + ' / ' + t.ux.yearly}>
             {([false, true] as const).map((y) => (
               <button key={String(y)} type="button" role="radio" aria-checked={yearly === y} onClick={() => setYearly(y)}
-                className={`flex min-h-[40px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition ${yearly === y ? 'bg-[#fff] text-onlight' : 'text-white/75 hover:text-white'}`}>
+                className={`flex min-h-[40px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition ${yearly === y ? 'bg-ink text-canvas' : 'text-white/75 hover:text-white'}`}>
                 {y ? t.ux.yearly : t.ux.monthly}{y && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${yearly ? 'bg-[#D1FAE5] text-[#065F46]' : 'bg-emerald-500/20 text-emerald-300'}`}>{t.ux.yearlyBadge}</span>}
               </button>
             ))}
@@ -88,7 +86,7 @@ export default function Pricing() {
             const p = A.plans[k], pr = price(k), hot = k === 'pro'
             return (
               <div key={k} className={`relative flex flex-col gap-4 p-6 ${hot ? 'glass-strong gradient-border' : 'glass'}`}>
-                {hot && <span className="chip absolute -top-3 left-6 bg-[#fff] text-onlight shadow-lg"><Sparkles className="h-3.5 w-3.5 text-brand" />{A.popular}</span>}
+                {hot && <span className="chip absolute -top-3 left-6 bg-ink text-canvas"><Sparkles className="h-3.5 w-3.5" />{A.popular}</span>}
                 <div>
                   <h2 className="text-2xl font-black">{p.title}</h2>
                   <p className="text-sm text-white/60">{p.desc}</p>
@@ -118,7 +116,6 @@ export default function Pricing() {
         <ComparePlans />
         {/* Qalan hər şey — fərdi paket (məktəb, şirkət, tədbir, böyük auditoriya) */}
         <section className="card hairline-top relative grid items-center gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
-          <span className="pointer-events-none absolute -left-20 -top-24 h-64 w-64 rounded-full opacity-20 blur-3xl" style={{ background: 'var(--grad)' }} />
           <div className="relative">
             <h2 className="flex items-center gap-2.5 text-2xl font-extrabold"><span className="icon-tile h-9 w-9"><Building2 className="h-[18px] w-[18px]" /></span>{P.customTitle}</h2>
             <p className="mt-2 max-w-2xl text-fg2">{P.customText}</p>
@@ -209,7 +206,7 @@ function PayDialog({ plan, prices, initial = 1, onClose, onInvoice }: { plan: Pa
               className={`flex flex-col items-center gap-0.5 rounded-xl border px-2 py-3 text-sm font-semibold ${months === m ? 'border-transparent' : 'border-white/15 bg-white/5 text-white/75'}`} style={months === m ? { background: 'var(--grad)' } : undefined}>
               <span>{m === 1 ? Y.m1 : m === 3 ? Y.m3 : Y.m12}</span>
               <span className="text-xs font-bold opacity-80">{fmt(prices[m])}</span>
-              {m === 12 && <span className="text-[10px] font-bold uppercase tracking-wide text-emerald-200">{Y.save}</span>}
+              {m === 12 && <span className="text-[10px] font-bold text-emerald-200">{Y.save}</span>}
             </button>
           ))}
         </div>
@@ -275,7 +272,7 @@ function ComparePlans() {
           <thead>
             <tr className="border-b border-white/10 text-white/60">
               <th className="px-6 py-3 font-semibold">{t.ux.feature}</th>
-              {tiers.map((k) => <th key={k} className={`px-4 py-3 text-center font-bold ${k === 'pro' ? 'text-[#fff]' : ''}`}>{A.plans[k].title}</th>)}
+              {tiers.map((k) => <th key={k} className={`px-4 py-3 text-center font-bold ${k === 'pro' ? 'text-brand' : ''}`}>{A.plans[k].title}</th>)}
             </tr>
           </thead>
           <tbody>

@@ -35,7 +35,7 @@
   --line-strong: rgba(255,255,255,.15);
   --ok: #34C77B;
   --bad: #F2555A;
-  --accent-ink: #FF6B70;          /* qırmızı mətn tünd fonda */
+  --accent-ink: #FF4F56;          /* qırmızı mətn tünd fonda */
   --accent-soft: rgba(227,38,46,.14);
 
   --ink: var(--fg);
@@ -66,6 +66,8 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --color-brand: #E3262E;
   --color-brand2: #E3262E;
+  /* qırmızı mətn/ikon: açıq fonda tünd, tünd fonda açıq çalar */
+  --color-accent: var(--accent-ink);
   --color-canvas: var(--canvas);
   --color-panel: var(--panel);
   --color-raised: var(--panel-2);
@@ -122,11 +124,11 @@ html[data-theme="light"] :is(.theme-dark, .bg-night, .bg-grad, .bg-brand, .bg-gr
   color-scheme: dark;
   --canvas: #0E0E10; --night-2: #141416; --panel: #18181B; --panel-2: #212125; --panel-3: #2B2B30;
   --fg: #F4F3EF; --fg-2: #C8C7CD; --muted: #8D8C95; --line: rgba(255,255,255,.08); --line-strong: rgba(255,255,255,.15);
-  --accent-ink: #FF6B70; --accent-soft: rgba(227,38,46,.14);
+  --accent-ink: #FF4F56; --accent-soft: rgba(227,38,46,.14);
   /* Tailwind rəng dəyişənləri :root-da hesablanır — tünd sahədə yenidən bağlanmalıdır */
   --color-canvas: var(--canvas); --color-panel: var(--panel); --color-raised: var(--panel-2); --color-raised2: var(--panel-3);
   --color-ink: var(--fg); --color-fg: var(--fg); --color-fg2: var(--fg-2); --color-muted: var(--muted); --color-surface: var(--panel-2);
-  --color-line: var(--line); --color-line-strong: var(--line-strong);
+  --color-line: var(--line); --color-line-strong: var(--line-strong); --color-accent: var(--accent-ink);
   --shadow-sm: 0 1px 2px rgba(0,0,0,.35);
   --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -12px rgba(0,0,0,.5);
   --shadow-lg: 0 2px 4px rgba(0,0,0,.3), 0 24px 48px -20px rgba(0,0,0,.6);

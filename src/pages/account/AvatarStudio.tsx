@@ -35,7 +35,7 @@ const PRESETS: { id: keyof typeof V.presets; e: string; c: Partial<AvatarConfig>
   { id: 'champion', e: '🏆', c: { hair: 'spiky', hairColor: '#1C1714', top: 'jersey', topColor: '#3B82F6', topColor2: '#F5F5F7', number: 10, pattern: 'number', bottom: 'shorts', bottomColor: '#F5F5F7', shoes: 'hightops', shoeColor: '#F0262F', neck: 'medal', neckColor: '#F0262F', hand: 'trophy', eyes: 'happy', mouth: 'grin', pose: 'cheer', bg: 4 } },
   { id: 'wizard', e: '🧙', c: { hair: 'long', hairColor: '#A8A8B0', facial: 'beard', hat: 'wizard', hatColor: '#6366F1', top: 'sweater', topColor: '#6366F1', topColor2: '#FFC531', pattern: 'solid', bottom: 'pants', bottomColor: '#1E3A5F', shoes: 'boots', shoeColor: '#7C4A2D', back: 'cape', backColor: '#A855F7', brows: 'thick', eyes: 'round', pose: 'idle', bg: 6 } },
   { id: 'musician', e: '🎸', c: { hair: 'wavy', hairColor: '#8B6CF6', hat: 'headphones', hatColor: '#F0262F', glasses: 'sun', glassesColor: '#111827', top: 'jacket', topColor: '#111827', topColor2: '#F5F5F7', pattern: 'solid', bottom: 'jeans', bottomColor: '#3B82F6', shoes: 'hightops', shoeColor: '#F5F5F7', back: 'guitar', backColor: '#F0262F', hand: 'mic', mouth: 'open', pose: 'dance', bg: 1 } },
-  { id: 'astronaut', e: '🚀', c: { hair: 'buzz', glasses: 'visor', glassesColor: '#3B82F6', top: 'jacket', topColor: '#F5F5F7', topColor2: '#FF7A1A', pattern: 'logo', bottom: 'cargo', bottomColor: '#F5F5F7', shoes: 'boots', shoeColor: '#9CA3AF', back: 'jetpack', backColor: '#9CA3AF', pose: 'cheer', mouth: 'grin', bg: 5 } },
+  { id: 'astronaut', e: '🚀', c: { hair: 'buzz', glasses: 'visor', glassesColor: '#3B82F6', top: 'jacket', topColor: '#F5F5F7', topColor2: '#E3262E', pattern: 'logo', bottom: 'cargo', bottomColor: '#F5F5F7', shoes: 'boots', shoeColor: '#9CA3AF', back: 'jetpack', backColor: '#9CA3AF', pose: 'cheer', mouth: 'grin', bg: 5 } },
   { id: 'royal', e: '👑', c: { hair: 'bun', hairColor: '#E6C27A', hat: 'crown', eyes: 'lashes', eyeColor: '#3B82F6', mouth: 'smile', blush: true, top: 'dress', topColor: '#EC4899', topColor2: '#FFC531', pattern: 'solid', shoes: 'loafers', shoeColor: '#FFC531', neck: 'chain', neckColor: '#FFC531', back: 'wings', pose: 'wave', bg: 7 } },
   { id: 'cat', e: '🐱', c: { hair: 'bob', hairColor: '#F07AA8', hat: 'cat', hatColor: '#F07AA8', eyes: 'sparkle', eyeColor: '#14B8A6', mouth: 'cat', blush: true, top: 'sweater', topColor: '#FDE68A', topColor2: '#F07AA8', pattern: 'stripes', bottom: 'skirt', bottomColor: '#A855F7', shoes: 'sneakers', shoeColor: '#F5F5F7', hand: 'icecream', pose: 'idle', bg: 3 } },
 ]
@@ -132,10 +132,10 @@ function Tiles({ k, value, onPick }: { k: Key; value: string; onPick: (v: string
         const on = x.id === value
         return (
           <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => onPick(x.id)}
-            className={`relative flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2.5 text-center transition ${on ? 'border-orange-400/60 bg-orange-500/10 shadow-[0_0_0_3px_rgba(255,90,31,.12)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.05]'}`}>
+            className={`relative flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2.5 text-center transition ${on ? 'border-brand/60 bg-brand/10 shadow-[0_0_0_3px_rgba(227,38,46,.12)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.05]'}`}>
             <span className="text-2xl leading-none" aria-hidden>{x.e}</span>
             <span className="line-clamp-2 text-[11px] font-medium leading-tight text-fg2">{label(x)}</span>
-            {on && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-orange-300" />}
+            {on && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-accent" />}
           </button>
         )
       })}
@@ -148,7 +148,7 @@ function Swatches({ colors, value, onPick, name }: { colors: readonly string[]; 
     <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={name}>
       {colors.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={value.toLowerCase() === c.toLowerCase()} aria-label={c} onClick={() => onPick(c)}
-          className={`h-8 w-8 rounded-full border transition hover:scale-110 ${value.toLowerCase() === c.toLowerCase() ? 'border-[#fff] ring-2 ring-orange-400 ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: c }} />
+          className={`h-8 w-8 rounded-full border transition hover:scale-110 ${value.toLowerCase() === c.toLowerCase() ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: c }} />
       ))}
       <label className="relative flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-2.5 text-xs text-muted hover:text-fg" title={V.custom}>
         <Palette className="h-3.5 w-3.5" />{V.custom}
@@ -224,7 +224,7 @@ export default function AvatarStudio() {
           const c = { ...DEFAULT_AVATAR, glasses: 'none', hat: 'none', back: 'none', neck: 'none', hand: 'none', facial: 'none', ...p.c } as AvatarConfig
           return (
             <button key={p.id} type="button" onClick={() => change({ ...c, skin: cfg.skin })}
-              className="group flex items-center gap-3 rounded-2xl border border-line bg-white/[.02] p-3 text-left transition hover:border-orange-400/50 hover:bg-white/[.05]">
+              className="group flex items-center gap-3 rounded-2xl border border-line bg-white/[.02] p-3 text-left transition hover:border-brand/50 hover:bg-white/[.05]">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl" style={{ background: `linear-gradient(135deg, ${BACKGROUNDS[c.bg][0]}, ${BACKGROUNDS[c.bg][1]})` }} aria-hidden>{p.e}</span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{V.presets[p.id]}</span>
@@ -287,7 +287,7 @@ export default function AvatarStudio() {
         <div className="grid grid-cols-4 gap-2">
           {BACKGROUNDS.map((b, i) => (
             <button key={i} type="button" aria-label={`${V.f.bg} ${i + 1}`} aria-pressed={cfg.bg === i} onClick={() => set('bg', i)}
-              className={`aspect-square rounded-xl border transition hover:scale-105 ${cfg.bg === i ? 'border-[#fff] ring-2 ring-orange-400 ring-offset-2 ring-offset-[#171A33]' : 'border-white/10'}`} style={{ background: `linear-gradient(135deg, ${b[0]}, ${b[1]})` }} />
+              className={`aspect-square rounded-xl border transition hover:scale-105 ${cfg.bg === i ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/10'}`} style={{ background: `linear-gradient(135deg, ${b[0]}, ${b[1]})` }} />
           ))}
         </div>
       </Group>
@@ -332,7 +332,7 @@ export default function AvatarStudio() {
 
         <section className="card flex min-h-0 flex-col overflow-hidden lg:h-[calc(100dvh-7rem)]">
           <div className="border-b border-line p-3">
-            <h1 className="flex items-center gap-2 px-1 font-sans text-lg font-semibold"><Sparkles className="h-4 w-4 text-orange-300" />{V.title}</h1>
+            <h1 className="flex items-center gap-2 px-1 font-sans text-lg font-semibold"><Sparkles className="h-4 w-4 text-accent" />{V.title}</h1>
             <p className="mb-3 px-1 text-xs text-muted">{V.sub}</p>
             <div className="grid grid-cols-4 gap-1" role="tablist">
               {CATS.map((k) => {
@@ -340,7 +340,7 @@ export default function AvatarStudio() {
                 return (
                   <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setCat(k)} title={V.cats[k]}
                     className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10.5px] font-semibold transition ${on ? 'bg-white/[.08] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
-                    <Icon className={`h-[18px] w-[18px] ${on ? 'text-orange-300' : ''}`} /><span className="max-w-full truncate">{V.cats[k]}</span>
+                    <Icon className={`h-[18px] w-[18px] ${on ? 'text-accent' : ''}`} /><span className="max-w-full truncate">{V.cats[k]}</span>
                   </button>
                 )
               })}

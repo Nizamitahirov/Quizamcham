@@ -22,7 +22,7 @@ export function MusicPicker({ value, onChange }: { value: MusicTheme; onChange: 
       {THEME_LIST.map((th) => {
         const on = th === value
         return (
-          <div key={th} className={`relative flex items-center gap-2 rounded-2xl border p-2 transition md:flex-col md:items-start md:p-3 ${on ? 'border-transparent shadow-[0_0_0_2px_#E8202A]' : 'border-line hover:border-line-strong'}`}>
+          <div key={th} className={`relative flex items-center gap-2 rounded-2xl border p-2 transition md:flex-col md:items-start md:p-3 ${on ? 'border-transparent shadow-[0_0_0_2px_#E3262E]' : 'border-line hover:border-line-strong'}`}>
             <button type="button" role="radio" aria-checked={on} onClick={() => onChange(th)} className="flex min-w-0 flex-1 items-center gap-2 text-left md:w-full md:flex-col md:items-start">
               <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg ${on ? '' : 'bg-surface'}`} style={on ? { background: 'var(--grad)' } : undefined}>{t.settings.themeEmoji[th]}</span>
               <span className="min-w-0">

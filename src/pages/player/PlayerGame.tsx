@@ -121,7 +121,7 @@ export default function PlayerGame() {
           {player.team != null && <TeamChip team={player.team} className="hidden min-[400px]:inline-flex" />}
           {game.phase !== 'lobby' && (
             <span className="glass flex items-center gap-2 rounded-full px-3 py-2 text-sm font-black tabular-nums">
-              {rank > 0 && <span className="flex items-center gap-1 text-orange-300"><Trophy className="h-4 w-4" />{rank}</span>}
+              {rank > 0 && <span className="flex items-center gap-1 text-accent"><Trophy className="h-4 w-4" />{rank}</span>}
               {player.score.toLocaleString(LOCALE)}
             </span>
           )}
@@ -209,7 +209,6 @@ function LobbyView({ game, player, onReact }: { game: Game; player: Player; onRe
       {game.brand && (game.brand.logo || game.brand.name) && <BrandLogo brand={game.brand} size={38} />}
       <span className="chip chip-dark mt-2"><span className="h-2 w-2 animate-pulse rounded-full bg-green-400" />{t.lobby.youAreIn}</span>
       <div className="relative">
-        <div className="absolute -inset-4 animate-spin rounded-full opacity-60 blur-xl" style={{ background: 'conic-gradient(from 0deg, #E8202A, #FF8A1A, #FFB020, #E8202A)', animationDuration: '6s' }} />
         <div className="breathe relative rounded-full p-1.5" style={{ background: 'var(--grad)' }}><Avatar avatar={player.avatar} size={148} /></div>
       </div>
       <div>
@@ -221,7 +220,7 @@ function LobbyView({ game, player, onReact }: { game: Game; player: Player; onRe
         <div className="glass flex w-full items-center gap-3 p-3 text-left">
           {game.host.photoUrl ? <img src={game.host.photoUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : game.host.avatar ? <Avatar avatar={game.host.avatar} size={44} /> : <span className="flex h-11 w-11 items-center justify-center rounded-full font-black" style={{ background: 'var(--grad)' }}>{game.host.name[0]}</span>}
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t.profile.trainer}</div>
+            <div className="text-[10px] font-bold text-white/50">{t.profile.trainer}</div>
             <div className="truncate font-bold">{game.host.name}</div>
             {(game.host.title || game.host.org) && <div className="truncate text-xs text-white/55">{[game.host.title, game.host.org].filter(Boolean).join(' · ')}</div>}
           </div>
@@ -339,7 +338,7 @@ function QuestionView({ game, uid, player }: { game: Game; uid: string; player: 
       <div className="mt-auto" aria-live="polite">
         {done ? (
           <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} className="glass flex flex-col items-center gap-3 px-4 py-10 text-center">
-            <motion.div animate={{ rotate: [0, 180, 360] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}><Hourglass className="h-14 w-14 text-orange-400" /></motion.div>
+            <motion.div animate={{ rotate: [0, 180, 360] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}><Hourglass className="h-14 w-14 text-accent" /></motion.div>
             <p className="text-2xl font-black">{t.game.submitted}</p>
             <p className="text-white/60">{t.game.waitingOthers}</p>
             {player.power?.q === game.questionIndex && <span className="chip chip-brand bg-[#fff]">{POWERS.find((p) => p.type === player.power?.type)?.label} · {t.power.active}</span>}
@@ -393,7 +392,7 @@ function RevealView({ game, player }: { game: Game; player: Player }) {
           <div className="flex flex-wrap justify-center gap-2">
             {r.power === 'double' && <span className="chip bg-yellow-300 text-onlight">{t.power.doubled}</span>}
             {r.streakBonus > 0 && <span className="chip chip-dark">{t.game.streakBonus(r.streakBonus)}</span>}
-            {r.streak >= 2 && <span className="chip chip-dark"><Flame className="h-4 w-4 text-orange-400" />{streakText(r.streak)}</span>}
+            {r.streak >= 2 && <span className="chip chip-dark"><Flame className="h-4 w-4 text-accent" />{streakText(r.streak)}</span>}
           </div>
         </>
       ) : (
@@ -417,7 +416,7 @@ function RevealView({ game, player }: { game: Game; player: Player }) {
           {q && <NewTypeReveal type={q.type} rv={rv} imageUrl={q.imageUrl} />}
         </div>
       )}
-      {rv?.explanation && <div className="glass w-full p-3 text-left text-sm leading-relaxed"><b className="text-orange-300">💡 {t.game.explanation}:</b> {rv.explanation}</div>}
+      {rv?.explanation && <div className="glass w-full p-3 text-left text-sm leading-relaxed"><b className="text-accent">💡 {t.game.explanation}:</b> {rv.explanation}</div>}
       {!r.poll && r.rank > 0 && (
         <div className="glass mt-auto flex w-full items-center justify-between px-5 py-3">
           <span className="text-sm font-bold text-white/60">{t.game.rank}</span>
@@ -436,7 +435,7 @@ function LeaderboardView({ game, player }: { game: Game; player: Player }) {
       {(game.teamBoard?.length ?? 0) > 0 && (
         <div><p className="label-dark">{t.teamsUi.board}</p><TeamBoard rows={game.teamBoard!} highlight={player.team} /></div>
       )}
-      <h2 className="flex items-center justify-center gap-2 text-3xl font-black"><Trophy className="h-7 w-7 text-orange-400" />{t.game.leaderboard}</h2>
+      <h2 className="flex items-center justify-center gap-2 text-3xl font-black"><Trophy className="h-7 w-7 text-accent" />{t.game.leaderboard}</h2>
       <Leaderboard entries={game.leaderboard} highlight={player.uid} max={5} />
       {!inTop && r && r.rank > 0 && (
         <>

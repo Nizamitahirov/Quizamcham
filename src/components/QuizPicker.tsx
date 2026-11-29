@@ -63,7 +63,7 @@ export function QuizPicker({ me, author, exclude = [], selected, onPick }: { me:
             const on = selected === r.id
             return (
               <button key={r.id} type="button" role="option" aria-selected={on} disabled={!!busy} onClick={() => void pick(r)}
-                className={`flex w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left text-sm transition last:border-b-0 ${on ? 'bg-orange-500/10' : 'hover:bg-white/[.04]'}`}>
+                className={`flex w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left text-sm transition last:border-b-0 ${on ? 'bg-brand/10' : 'hover:bg-white/[.04]'}`}>
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line bg-white/[.04] text-lg">{r.emoji}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{r.title}</span>
@@ -71,7 +71,7 @@ export function QuizPicker({ me, author, exclude = [], selected, onPick }: { me:
                     {src === 'mine' && (r.published ? <><span>·</span><Globe2 className="h-3 w-3" />{C.published}</> : <><span>·</span><Lock className="h-3 w-3" />{C.private}</>)}
                   </span>
                 </span>
-                {busy === r.id ? <Loader2 className="h-4 w-4 animate-spin text-muted" /> : on ? <Check className="h-4 w-4 text-orange-300" /> : null}
+                {busy === r.id ? <Loader2 className="h-4 w-4 animate-spin text-muted" /> : on ? <Check className="h-4 w-4 text-accent" /> : null}
               </button>
             )
           })}

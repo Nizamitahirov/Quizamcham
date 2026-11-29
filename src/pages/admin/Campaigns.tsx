@@ -26,7 +26,7 @@ function loadDraft(): { content: CampContent; filter: CampFilter } {
 
 /** Çoxseçimli nişan düymələri (boş seçim = hamısı). */
 function ChipPick<T extends string>({ all, value, options, onChange }: { all: string; value: T[]; options: { value: T; label: string }[]; onChange: (v: T[]) => void }) {
-  const cls = (on: boolean) => `rounded-full border px-3 py-1.5 text-xs font-semibold transition ${on ? 'border-orange-400/40 bg-orange-500/15 text-orange-200' : 'border-line bg-white/[.03] text-fg2 hover:bg-white/[.06]'}`
+  const cls = (on: boolean) => `rounded-full border px-3 py-1.5 text-xs font-semibold transition ${on ? 'border-brand/40 bg-brand/15 text-accent' : 'border-line bg-white/[.03] text-fg2 hover:bg-white/[.06]'}`
   return (
     <div className="flex flex-wrap gap-1.5">
       <button type="button" className={cls(!value.length)} onClick={() => onChange([])}>{all}</button>
@@ -174,12 +174,12 @@ export default function Campaigns() {
                         </li>
                       ))}
                     </ul>
-                    {!showAll && !q && aud.sample.length > 8 && <button type="button" className="mt-2 text-xs font-semibold text-orange-300 hover:underline" onClick={() => setShowAll(true)}>{C.showAll(aud.sample.length)}</button>}
+                    {!showAll && !q && aud.sample.length > 8 && <button type="button" className="mt-2 text-xs font-semibold text-accent hover:underline" onClick={() => setShowAll(true)}>{C.showAll(aud.sample.length)}</button>}
                   </div>
                 )}
                 {excluded.length > 0 && (
                   <div className="mt-3 border-t border-line pt-3">
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted"><UserMinus className="h-3.5 w-3.5" />{C.excludedN(excluded.length)}<button type="button" className="ml-auto text-orange-300 hover:underline" onClick={() => setF({ exclude: [] })}>{C.clearExcluded}</button></div>
+                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-muted"><UserMinus className="h-3.5 w-3.5" />{C.excludedN(excluded.length)}<button type="button" className="ml-auto text-accent hover:underline" onClick={() => setF({ exclude: [] })}>{C.clearExcluded}</button></div>
                     <div className="flex flex-wrap gap-1.5">
                       {excluded.map((e) => <button key={e} type="button" title={C.restore} className="chip chip-muted gap-1 line-through decoration-red-400/60 hover:no-underline" onClick={() => restore(e)}>{e}<Undo2 className="h-3 w-3" /></button>)}
                     </div>

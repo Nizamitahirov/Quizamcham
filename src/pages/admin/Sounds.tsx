@@ -88,8 +88,8 @@ function ClipEditor({ kind, clip, onSaved }: { kind: 'correct' | 'wrong'; clip: 
             </div>
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label={`${S.start}: ${start.toFixed(1)}`}><input type="range" className="w-full accent-[#E8202A]" min={0} max={Math.max(0, buf.duration - 0.5)} step={0.1} value={start} onChange={(e) => setStart(Number(e.target.value))} /></Field>
-            <Field label={`${S.duration}: ${dur.toFixed(1)}`} hint={S.tooLong}><input type="range" className="w-full accent-[#E8202A]" min={0.5} max={Math.min(MAX_CLIP_SEC, buf.duration - start)} step={0.1} value={dur} onChange={(e) => setDur(Number(e.target.value))} /></Field>
+            <Field label={`${S.start}: ${start.toFixed(1)}`}><input type="range" className="w-full accent-[#E3262E]" min={0} max={Math.max(0, buf.duration - 0.5)} step={0.1} value={start} onChange={(e) => setStart(Number(e.target.value))} /></Field>
+            <Field label={`${S.duration}: ${dur.toFixed(1)}`} hint={S.tooLong}><input type="range" className="w-full accent-[#E3262E]" min={0.5} max={Math.min(MAX_CLIP_SEC, buf.duration - start)} step={0.1} value={dur} onChange={(e) => setDur(Number(e.target.value))} /></Field>
           </div>
           <div className="flex gap-2">
             <button className="btn btn-secondary" onClick={() => void preview()}><Play />{S.listen}</button>

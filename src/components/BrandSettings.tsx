@@ -12,7 +12,7 @@ import { BrandLogo, brandVars } from './CompanyBrand'
 import { toast } from './dialogs'
 
 const B = t.brand
-const COLORS = ['#F0262F', '#FF7A1A', '#F59E0B', '#16A34A', '#0D9488', '#0EA5E9', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
+const COLORS = ['#F0262F', '#E3262E', '#F59E0B', '#16A34A', '#0D9488', '#0EA5E9', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
 
 /** Şirkət brendi: loqo, ad və vurğu rəngi — oyun ekranlarında (aparıcı və oyunçu) Jabr loqosunun yerində görünür. */
 export function BrandSettings({ admin, profile, onChange }: { admin: AdminState; profile: TrainerProfile; onChange: (b: TrainerProfile['brand']) => void }) {
@@ -52,9 +52,9 @@ export function BrandSettings({ admin, profile, onChange }: { admin: AdminState;
           </Field>
           <Field label={B.color}>
             <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={B.color}>
-              <button type="button" role="radio" aria-checked={!b.color} onClick={() => void save({ color: '' })} className={`h-8 rounded-full border px-3 text-xs font-semibold ${!b.color ? 'border-orange-400/60 bg-orange-500/10' : 'border-line text-muted'}`}>{B.defaultColor}</button>
+              <button type="button" role="radio" aria-checked={!b.color} onClick={() => void save({ color: '' })} className={`h-8 rounded-full border px-3 text-xs font-semibold ${!b.color ? 'border-brand/60 bg-brand/10' : 'border-line text-muted'}`}>{B.defaultColor}</button>
               {COLORS.map((c) => <button key={c} type="button" role="radio" aria-checked={b.color === c} aria-label={c} onClick={() => void save({ color: c })}
-                className={`h-8 w-8 rounded-full border transition hover:scale-110 ${b.color === c ? 'border-[#fff] ring-2 ring-orange-400 ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: c }} />)}
+                className={`h-8 w-8 rounded-full border transition hover:scale-110 ${b.color === c ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: c }} />)}
               <label className="relative flex h-8 items-center rounded-full border border-dashed border-line-strong px-3 text-xs text-muted hover:text-fg">{t.av.custom}
                 <input type="color" value={b.color || '#F0262F'} onChange={(e) => onChange({ ...b, color: e.target.value })} onBlur={(e) => void save({ color: e.target.value })} className="absolute inset-0 cursor-pointer opacity-0" aria-label={B.color} />
               </label>
@@ -69,7 +69,7 @@ export function BrandSettings({ admin, profile, onChange }: { admin: AdminState;
             <div className="font-display text-grad text-4xl font-black tracking-[.1em]">482 913</div>
           </div>
           <div className="flex items-center justify-between gap-2">
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-white/40">{B.preview}</span>
+            <span className="text-[10px] font-semibold text-white/40">{B.preview}</span>
             <span className="rounded-xl px-3 py-1.5 text-sm font-bold" style={{ background: 'var(--grad)' }}>12 {t.games.players}</span>
           </div>
         </div>

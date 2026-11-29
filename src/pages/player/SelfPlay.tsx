@@ -89,7 +89,7 @@ export function SelfPlay({ game, player, uid }: { game: Game; player: Player; ui
         <motion.div key={idx + stage} className="flex flex-1 flex-col" initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40 }} transition={{ duration: 0.22 }}>
           {stage === 'result'
             ? <SelfResult game={game} player={player} qi={qi} last={idx + 1 >= total} q={qFor(qi)} onNext={advance} />
-            : qFor(qi) ? <SelfQuestion game={game} player={player} uid={uid} qi={qi} q={qFor(qi)!} waiting={stage === 'wait'} onSent={() => { if (!instant) setStage('wait') }} onSubmitted={instant ? advance : undefined} onResult={() => { if (!instant) setStage('result') }} /> : <div className="m-auto"><Hourglass className="h-10 w-10 animate-spin text-orange-400" /></div>}
+            : qFor(qi) ? <SelfQuestion game={game} player={player} uid={uid} qi={qi} q={qFor(qi)!} waiting={stage === 'wait'} onSent={() => { if (!instant) setStage('wait') }} onSubmitted={instant ? advance : undefined} onResult={() => { if (!instant) setStage('result') }} /> : <div className="m-auto"><Hourglass className="h-10 w-10 animate-spin text-accent" /></div>}
         </motion.div>
       </AnimatePresence>
     </div>
@@ -139,7 +139,7 @@ function SelfQuestion({ game, player, uid, qi, q, waiting, onSent, onResult, onS
     <div className="flex flex-1 flex-col gap-4">
       {q.type !== 'slide' && <ReadAloud k={`${game.id}:${qi}`} text={q.text} options={q.options} />}
       <div className="flex items-center gap-3">
-        <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full transition-[width] duration-200" style={{ width: `${frac * 100}%`, background: remaining < 5000 ? '#ef4444' : 'linear-gradient(90deg,#FFB020,#FF4D1F)' }} /></div>
+        <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/10"><div className="h-full rounded-full transition-[width] duration-200" style={{ width: `${frac * 100}%`, background: remaining < 5000 ? '#ef4444' : 'var(--fg)' }} /></div>
         <span className="font-display w-10 text-right text-xl font-black tabular-nums">{Math.max(0, Math.ceil(remaining / 1000))}</span>
       </div>
       {q.type !== 'fill' && <h2 className="font-display text-center text-[22px] font-black leading-snug">{q.text}</h2>}
@@ -148,7 +148,7 @@ function SelfQuestion({ game, player, uid, qi, q, waiting, onSent, onResult, onS
       <div className="mt-auto">
         {waiting ? (
           <div className="glass flex flex-col items-center gap-3 px-4 py-10 text-center">
-            <motion.div animate={{ rotate: [0, 180, 360] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}><Hourglass className="h-12 w-12 text-orange-400" /></motion.div>
+            <motion.div animate={{ rotate: [0, 180, 360] }} transition={{ repeat: Infinity, duration: 2.4, ease: 'linear' }}><Hourglass className="h-12 w-12 text-accent" /></motion.div>
             <p className="text-lg font-bold">{t.game.waitingResult}</p>
             <StallNotice />
           </div>
@@ -188,7 +188,7 @@ function SelfResult({ game, player, qi, last, q, onNext }: { game: Game; player:
           : r.correct ? <><Sticker emoji={pick(STICKERS_OK, seed)} /><h2 className="flex items-center gap-2 text-3xl font-black"><Check className="h-8 w-8 text-green-400" />{pick(CORRECT, seed)}</h2></>
             : <><Sticker emoji={pick(STICKERS_BAD, seed)} /><h2 className="flex items-center gap-2 text-3xl font-black"><X className="h-8 w-8 text-red-400" />{pick(WRONG, seed)}</h2></>}
       {!r.poll && r.points > 0 && <div className="font-display rounded-2xl px-6 py-2 text-3xl font-black" style={{ background: 'var(--grad)', boxShadow: 'var(--glow)' }}>{t.game.pointsPlus(r.points + (r.streakBonus ?? 0))}</div>}
-      {r.streak >= 2 && <span className="chip chip-dark"><Flame className="h-4 w-4 text-orange-400" />{t.game.streak(r.streak)}</span>}
+      {r.streak >= 2 && <span className="chip chip-dark"><Flame className="h-4 w-4 text-accent" />{t.game.streak(r.streak)}</span>}
       {!r.poll && showCorrect && !r.correct && rv && (
         <div className="glass w-full p-3 text-left">
           <p className="label-dark">{rv.accepted ? t.game.acceptedAnswers : t.game.correctAnswer}</p>
@@ -199,7 +199,7 @@ function SelfResult({ game, player, qi, last, q, onNext }: { game: Game; player:
           <NewTypeReveal type={q.type} rv={rv} imageUrl={q.imageUrl} />
         </div>
       )}
-      {rv?.explanation && <div className="glass w-full p-3 text-left text-sm leading-relaxed"><b className="text-orange-300">💡 {t.game.explanation}:</b> {rv.explanation}</div>}
+      {rv?.explanation && <div className="glass w-full p-3 text-left text-sm leading-relaxed"><b className="text-accent">💡 {t.game.explanation}:</b> {rv.explanation}</div>}
       {r.timeMs != null && <span className="chip chip-dark"><Clock className="h-3.5 w-3.5" />{t.game.answerTime(`${(r.timeMs / 1000).toFixed(2)} s`)}</span>}
       <button className="btn btn-primary btn-lg mt-auto w-full" onClick={onNext}>{last ? <><PartyPopper />{t.game.gameOver}</> : <>{t.game.next}<ArrowRight /></>}</button>
     </div>

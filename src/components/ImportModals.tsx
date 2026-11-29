@@ -23,8 +23,8 @@ export function TemplateGallery({ open, onClose, onPick }: { open: boolean; onCl
           <span><span className="block font-bold">{T.blank}</span><span className="text-xs text-muted">{T.blankDesc}</span></span>
         </button>
         {TEMPLATES.map((tp) => (
-          <button key={tp.title} type="button" onClick={() => onPick(tp)} className="flex items-center gap-4 overflow-hidden rounded-2xl border border-line p-0 text-left transition hover:shadow-[0_0_0_2px_#E8202A]">
-            <span className="flex h-full min-h-20 w-20 shrink-0 items-center justify-center text-4xl" style={{ background: `linear-gradient(135deg, ${tp.coverColor ?? '#E8202A'}, #FF8A1A)` }}>{tp.coverEmoji}</span>
+          <button key={tp.title} type="button" onClick={() => onPick(tp)} className="flex items-center gap-4 overflow-hidden rounded-2xl border border-line p-0 text-left transition hover:shadow-[0_0_0_2px_#E3262E]">
+            <span className="flex h-full min-h-20 w-20 shrink-0 items-center justify-center text-4xl" style={{ background: `linear-gradient(135deg, ${tp.coverColor ?? '#E3262E'}, #E3262E)` }}>{tp.coverEmoji}</span>
             <span className="py-3 pr-3"><span className="block font-bold leading-snug">{tp.title}</span><span className="line-clamp-2 text-xs text-muted">{tp.description}</span><span className="chip chip-brand mt-1">{T.questions(tp.questions.length)}</span></span>
           </button>
         ))}
