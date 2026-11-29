@@ -3,7 +3,7 @@
  * Yalnız loqo bu şriftdədir; interfeys Montserrat-dadır.
  */
 export const LOGO_FONT = '"Figtree", "Montserrat", sans-serif'
-export const LOGO_DOT = 'linear-gradient(135deg,#E8202A,#FF8A1A)'
+export const LOGO_DOT = '#E3262E'
 export const LOGO_TRACKING = -0.035 // em
 
 export function Logo({ size = 40, dark = true, sub, mono }: { size?: number; dark?: boolean; sub?: string; mono?: boolean }) {
@@ -14,7 +14,7 @@ export function Logo({ size = 40, dark = true, sub, mono }: { size?: number; dar
       <span className={`inline-flex items-baseline ${dark ? 'text-fg' : 'text-ink'}`} style={{ fontFamily: LOGO_FONT, fontWeight: 800, fontSize: fs, letterSpacing: `${LOGO_TRACKING}em` }}>
         Jabr
         <span aria-hidden className="inline-block shrink-0 rounded-full"
-          style={{ width: dot, height: dot, marginLeft: Math.round(fs * 0.07), background: mono ? '#fff' : LOGO_DOT, boxShadow: mono ? undefined : '0 0 12px rgba(255,90,31,.55)' }} />
+          style={{ width: dot, height: dot, marginLeft: Math.round(fs * 0.07), background: mono ? '#fff' : LOGO_DOT, boxShadow: undefined }} />
       </span>
       {sub && <span className={`mt-1.5 text-[10px] font-semibold uppercase tracking-[0.22em] ${dark ? 'text-fg/55' : 'text-muted'}`}>{sub}</span>}
     </span>

@@ -1,5 +1,5 @@
-// İlk rəsmdən əvvəl rəng rejimi (CSP: inline skript qadağandır — ayrıca fayl). Standart — tünd.
-try { if (localStorage.getItem('jabr.theme') === 'light') document.documentElement.dataset.theme = 'light' } catch (e) { /* noop */ }
+// İlk rəsmdən əvvəl rəng rejimi (CSP: inline skript qadağandır — ayrıca fayl). Standart — açıq (kağız).
+try { if (localStorage.getItem('jabr.theme') !== 'dark') document.documentElement.dataset.theme = 'light' } catch (e) { document.documentElement.dataset.theme = 'light' }
 
 // Oyunçu əlçatanlığı (src/lib/a11y.ts ilə eyni açar): şrift, böyük mətn, kontrast — ilk rəsmdən əvvəl
 try {

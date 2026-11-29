@@ -370,6 +370,13 @@ export const en: Dict = {
     tooFast: 'Please wait — one question every 10 seconds',
     hostTitle: (n: number) => `Q&A (${n})`, disabled: 'Q&A is off',
   },
+  hero3: {
+    eyebrow: 'Live interactive quizzes', h1a: 'Turn every lesson', h1b: 'into a live', h1c: 'conversation.',
+    lead: 'Write your questions and share a PIN. Your audience answers on their phones and you see the results the moment they come in.',
+    start: 'Start free', how: 'How it works', pinTitle: 'Joining a game?', pinHint: 'The 6-digit PIN on the host’s screen',
+    live: 'Live', q: 'Which city is the capital of Azerbaijan?', answers: ['Baku', 'Ganja', 'Sumgait', 'Sheki'], answered: (n: number) => `${n} answers`, joined: (n: number) => `${n} players`, phone: 'Player’s phone', you: 'Answer received',
+    ctaNote: 'No card required',
+  },
   hero2: {
     navWho: 'Who it is for', navHow: 'How it works', catalog: 'Catalogue', menu: 'Menu', close: 'Close',
     facts: ['Join with a PIN or QR', 'No sign-up for players', 'Azərbaycan · Русский · English'],

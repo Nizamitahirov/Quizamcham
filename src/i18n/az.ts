@@ -624,6 +624,13 @@ export const az = {
     tooFast: 'Bir az gözləyin — 10 saniyədə bir sual göndərmək olar',
     hostTitle: (n: number) => `Q&A (${n})`, disabled: 'Q&A bağlıdır',
   },
+  hero3: {
+    eyebrow: 'Canlı interaktiv quiz', h1a: 'Hər dərsi', h1b: 'canlı müzakirəyə', h1c: 'çevirin.',
+    lead: 'Suallarınızı yazın, PIN-i paylaşın. Auditoriya telefonla cavab verir, siz nəticəni elə həmin an görürsünüz.',
+    start: 'Pulsuz başla', how: 'Necə işləyir', pinTitle: 'Oyuna qoşulursunuz?', pinHint: 'Aparıcının ekranındakı 6 rəqəmli PIN',
+    live: 'Canlı', q: 'Azərbaycanın paytaxtı hansı şəhərdir?', answers: ['Bakı', 'Gəncə', 'Sumqayıt', 'Şəki'], answered: (n: number) => `${n} cavab`, joined: (n: number) => `${n} iştirakçı`, phone: 'İştirakçının telefonu', you: 'Cavabınız qəbul edildi',
+    ctaNote: 'Kart tələb olunmur',
+  },
   hero2: {
     navWho: 'Kimlər üçün', navHow: 'Necə işləyir', catalog: 'Kataloq', menu: 'Menyu', close: 'Bağla',
     facts: ['PIN və ya QR ilə qoşulma', 'Oyunçuya qeydiyyat lazım deyil', 'Azərbaycan · Русский · English'],
