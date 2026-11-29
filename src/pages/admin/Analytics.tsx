@@ -80,7 +80,7 @@ export default function Analytics() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {kpis.map((k) => (
               <div key={k.label} className="card p-5">
-                <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><k.icon className="h-5 w-5" /></div>
+                <div className="kpi-ico mb-3 flex h-10 w-10 items-center justify-center rounded-xl"><k.icon className="h-5 w-5" /></div>
                 <div className="text-xs font-semibold text-muted">{k.label}</div>
                 <div className="mt-1 text-3xl font-black tracking-tight tabular-nums">{k.value}</div>
               </div>

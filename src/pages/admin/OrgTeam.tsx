@@ -50,7 +50,7 @@ export default function OrgTeam() {
       <PageHeader title={O.title} sub={O.sub}><Link to="/pricing#request" className="btn btn-secondary">{O.moreSeats}</Link></PageHeader>
       {msg && <p className={`mb-4 rounded-xl px-4 py-3 text-sm font-semibold ${msg.ok ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`} role="status">{msg.text}</p>}
       <div className="card mb-4 flex flex-wrap items-center gap-4 p-5">
-        <span className="flex h-12 w-12 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><Building2 /></span>
+        <span className="flex h-12 w-12 items-center justify-center rounded-xl tile-blue"><Building2 /></span>
         <div className="min-w-0 flex-1">
           <div className="font-display text-2xl font-black">{O.seats(used, org.seats)}</div>
           <div className="mt-2 h-2 max-w-md overflow-hidden rounded-full bg-surface"><div className="h-full rounded-full" style={{ width: `${Math.min(100, (used / Math.max(1, org.seats)) * 100)}%`, background: full ? '#B45309' : 'var(--grad)' }} /></div>

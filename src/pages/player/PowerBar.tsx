@@ -6,9 +6,9 @@ import { activatePower, cancelPower } from '../../lib/gameEngine'
 import type { Game, Player, PowerType, PublicQuestion } from '../../types'
 
 export const POWERS: { type: PowerType; icon: typeof Zap; label: string; desc: string; bg: string }[] = [
-  { type: 'fifty', icon: Divide, label: t.power.fifty, desc: t.power.fiftyDesc, bg: 'linear-gradient(135deg,#2563EB,#7C3AED)' },
+  { type: 'fifty', icon: Divide, label: t.power.fifty, desc: t.power.fiftyDesc, bg: 'var(--play-blue-grad)' },
   { type: 'double', icon: Zap, label: t.power.double, desc: t.power.doubleDesc, bg: 'var(--grad)' },
-  { type: 'shield', icon: Shield, label: t.power.shield, desc: t.power.shieldDesc, bg: 'linear-gradient(135deg,#059669,#0EA5E9)' },
+  { type: 'shield', icon: Shield, label: t.power.shield, desc: t.power.shieldDesc, bg: 'var(--play-green-grad)' },
 ]
 
 export function PowerBar({ game, player, disabled, q: qProp, qi: qiProp }: { game: Game; player: Player; disabled: boolean; q?: PublicQuestion | null; qi?: number }) {

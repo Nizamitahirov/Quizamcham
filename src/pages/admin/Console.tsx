@@ -153,7 +153,7 @@ const money = (n: number) => `${n.toLocaleString('az-AZ', { maximumFractionDigit
 function Kpi({ icon: Icon, label, value, warn, good }: { icon: typeof Users; label: string; value: number | string; warn?: boolean; good?: boolean }) {
   return (
     <div className="card flex items-center gap-4 p-4">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${warn ? 'bg-amber-500/10 text-amber-300' : good ? 'bg-green-500/10 text-green-300' : 'text-brand'}`} style={warn || good ? undefined : { background: 'var(--grad-soft)' }}><Icon className="h-5 w-5" /></span>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${warn ? 'bg-amber-500/10 text-amber-300' : good ? 'bg-green-500/10 text-green-300' : 'kpi-ico'}`}><Icon className="h-5 w-5" /></span>
       <div className="min-w-0"><div className="font-display text-2xl font-black leading-none tabular-nums">{value}</div><div className="mt-1 text-xs font-semibold leading-tight text-muted sm:truncate">{label}</div></div>
     </div>
   )
@@ -411,7 +411,7 @@ function Leads({ data, reload }: { data: ConsoleData; reload: () => void }) {
     <Section icon={Inbox} title={`${C.leadsTitle} · ${data.leads.length}`} className="flex flex-col" bodyClassName="flex-1 p-0">
       {data.leads.length === 0 ? (
         <div className="flex h-full min-h-56 flex-col items-center justify-center gap-3 p-8 text-center">
-          <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-brand" style={{ background: 'var(--grad-soft)' }}><Inbox /></span>
+          <span className="flex h-12 w-12 items-center justify-center rounded-2xl tile-blue"><Inbox /></span>
           <p className="font-bold">{C.noLeads}</p>
           <p className="max-w-md text-sm text-muted">{C.noLeadsHint}</p>
           <div className="flex flex-wrap justify-center gap-2">

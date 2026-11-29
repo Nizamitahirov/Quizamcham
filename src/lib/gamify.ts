@@ -11,14 +11,16 @@ export interface Badge { id: BadgeId; emoji: string; earned: boolean }
 export interface Gamify { xp: number; level: number; levelFrom: number; levelTo: number; streak: number; today: boolean; badges: Badge[] }
 
 const dayKey = (ms: number) => { const d = new Date(ms); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` }
-const pct = (a: AttemptLike) => (a.total ? Math.round((a.correct / a.total) * 100) : 0)
+// natamam/köhnə qeydlər (sahə yoxdursa) XP-ni NaN etməsin
+const n0 = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+const pct = (a: AttemptLike) => (n0(a.total) ? Math.round((n0(a.correct) / n0(a.total)) * 100) : 0)
 /** Səviyyə: hər səviyyə əvvəlkindən bir az çox XP tələb edir (100, 300, 600, 1000, …). */
 const levelStart = (n: number) => (50 * (n - 1) * n)
 
 export function computeGamify(attempts: AttemptLike[], plays: PlayLike[], now = Date.now()): Gamify {
   const xp = Math.round(
-    attempts.reduce((s, a) => s + 10 + a.correct * 10 + (pct(a) === 100 ? 50 : 0), 0)
-    + plays.reduce((s, p) => s + 20 + Math.min(200, Math.round(p.score / 100)) + (p.rank === 1 ? 100 : p.rank <= 3 ? 50 : 0), 0),
+    attempts.reduce((s, a) => s + 10 + n0(a.correct) * 10 + (pct(a) === 100 ? 50 : 0), 0)
+    + plays.reduce((s, p) => s + 20 + Math.min(200, Math.round(n0(p.score) / 100)) + (p.rank === 1 ? 100 : p.rank <= 3 ? 50 : 0), 0),
   )
   let level = 1
   while (xp >= levelStart(level + 1)) level++
