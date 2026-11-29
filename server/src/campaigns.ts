@@ -228,9 +228,9 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 function page(reply: FastifyReply, lang: Lang, body: string) {
   const T = PAGE[lang]
   return reply.type('text/html; charset=utf-8').header('cache-control', 'no-store').send(`<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${T.title} · Jabr</title>
-<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#090A13;background-image:radial-gradient(60rem 30rem at 100% -10%,rgba(255,122,26,.18),transparent 60%),radial-gradient(50rem 30rem at -10% 110%,rgba(240,38,47,.16),transparent 60%);font:15px/1.6 Inter,'Segoe UI',Roboto,Arial,sans-serif;color:#C3C6DC;padding:16px}
-.c{max-width:440px;width:100%;background:#10122A;border:1px solid #23263F;border-radius:20px;padding:32px}.l{font:800 28px/1 Montserrat,Inter,Arial,sans-serif;color:#fff;letter-spacing:-1px;text-decoration:none}.l span{color:#FF7A1A}
-h1{font:800 22px/1.3 Montserrat,Inter,Arial,sans-serif;color:#F3F4FB;margin:22px 0 10px}.b{display:inline-block;border:0;cursor:pointer;margin-top:18px;padding:13px 24px;border-radius:12px;font:700 15px/1 Inter,Arial,sans-serif;color:#fff;background:linear-gradient(135deg,#EE1D2C,#FF4D1F 52%,#FF8A1A);text-decoration:none}.m{color:#8C90AE;font-size:13px}</style></head>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#F6F5F1;font:15px/1.6 Inter,'Segoe UI',Roboto,Arial,sans-serif;color:#46464E;padding:16px}
+.c{max-width:440px;width:100%;background:#fff;border:1px solid #E6E4DE;border-radius:18px;padding:32px}.l{font:800 28px/1 Inter,Arial,sans-serif;color:#16161A;letter-spacing:-1px;text-decoration:none}.l span{color:#E3262E}
+h1{font:700 22px/1.3 Inter,Arial,sans-serif;color:#16161A;letter-spacing:-.4px;margin:22px 0 10px}.b{display:inline-block;border:0;cursor:pointer;margin-top:18px;padding:13px 24px;border-radius:10px;font:600 15px/1 Inter,Arial,sans-serif;color:#fff;background:#E3262E;text-decoration:none}.m{color:#76757E;font-size:13px}</style></head>
 <body><div class="c"><a class="l" href="${esc(base() || '/')}">Jabr<span>.</span></a>${body}</div></body></html>`)
 }
 async function unsubscribe(uid: string) {

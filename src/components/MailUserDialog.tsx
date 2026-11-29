@@ -71,7 +71,7 @@ export function MailUserDialog({ target, onClose }: { target: MailTarget | null;
         <div className="overflow-hidden rounded-xl border border-line">
           <div className="border-b border-line px-4 py-2 text-sm"><span className="text-muted">{C.subjectLine}: </span><b className="break-words">{preview?.subject ?? '—'}</b></div>
           <div className="flex justify-center bg-[#05060c] p-2">
-            {preview ? <iframe title={C.preview} sandbox="" srcDoc={preview.html} className="h-[46vh] min-h-[320px] w-full rounded-lg bg-[#090A13]" /> : <div className="flex h-40 items-center justify-center text-sm text-muted">…</div>}
+            {preview ? <iframe title={C.preview} sandbox="" srcDoc={preview.html} className="h-[46vh] min-h-[320px] w-full rounded-lg bg-[#F6F5F1]" /> : <div className="flex h-40 items-center justify-center text-sm text-muted">…</div>}
           </div>
         </div>
         <p className="text-xs text-muted">{C.one.note}</p>

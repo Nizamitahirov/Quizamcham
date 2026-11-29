@@ -235,7 +235,7 @@ export default function Campaigns() {
             <div className="border-b border-line px-5 py-3 text-sm"><span className="text-muted">{C.subjectLine}: </span><b className="break-words">{preview?.subject ?? '—'}</b></div>
             <div className="flex justify-center bg-[#05060c] p-3 sm:p-4">
               {preview
-                ? <iframe title={C.preview} sandbox="" srcDoc={preview.html} className="h-[70vh] min-h-[480px] rounded-xl border border-line bg-[#090A13] transition-all" style={{ width: device === 'mobile' ? 375 : '100%', maxWidth: '100%' }} />
+                ? <iframe title={C.preview} sandbox="" srcDoc={preview.html} className="h-[70vh] min-h-[480px] rounded-xl border border-line bg-[#F6F5F1] transition-all" style={{ width: device === 'mobile' ? 375 : '100%', maxWidth: '100%' }} />
                 : <div className="flex h-[50vh] items-center justify-center text-sm text-muted">{device === 'mobile' ? <Smartphone className="h-8 w-8 opacity-40" /> : <Monitor className="h-8 w-8 opacity-40" />}</div>}
             </div>
             <div className="space-y-3 border-t border-line p-4">

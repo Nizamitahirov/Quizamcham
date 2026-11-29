@@ -609,7 +609,7 @@ function CopyQuestionModal({ q, currentQuizId, onClose }: { q: Question | null; 
 function PhonePreview({ q, shuffle }: { q: Question; shuffle: boolean }) {
   const pub = useMemo(() => toPublic(q, { shuffleOptions: shuffle } as QuizSettings), [q, shuffle])
   return (
-    <div className="mx-auto w-[300px] rounded-[2.5rem] border-[10px] border-slate-900 bg-night p-3 text-[#fff] shadow-2xl" style={{ backgroundImage: 'radial-gradient(20rem 16rem at 110% -10%, rgba(227,38,46,.3), transparent 60%), radial-gradient(20rem 16rem at -10% 110%, rgba(232,32,42,.3), transparent 60%)' }}>
+    <div className="mx-auto w-[300px] rounded-[2.5rem] border-[10px] border-slate-900 bg-night p-3 text-[#fff] shadow-2xl">
       <div className="flex min-h-[520px] flex-col gap-3">
         <div className="text-center text-xs opacity-70">{t.types[q.type]} · {t.editor.sec(q.timeLimit)}</div>
         <h3 className="text-center text-lg leading-snug">{q.text || '—'}</h3>

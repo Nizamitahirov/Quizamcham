@@ -88,7 +88,7 @@ export default function PlayerResults({ game, player }: { game: Game; player: Pl
 
   return (
     <div className="flex flex-col gap-4 pb-6">
-      <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }} className="glass-strong gradient-border relative flex flex-col items-center gap-2 overflow-hidden p-6 text-center" id="result-card">
+      <motion.div initial={{ scale: 0.96, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', bounce: 0.2, duration: 0.5 }} className="glass-strong gradient-border relative flex flex-col items-center gap-2 overflow-hidden p-6 text-center" id="result-card">
         {rank >= 1 && rank <= 3 && <div className="absolute right-2 top-2 z-10"><PlaceBadge place={rank} size={64} /></div>}
         <div className="relative rounded-full p-1.5" style={{ background: 'var(--grad)' }}><Avatar avatar={player.avatar} size={104} /></div>
         <p className="relative text-xl font-black">{player.firstName} {player.lastName}</p>

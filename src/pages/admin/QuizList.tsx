@@ -252,11 +252,10 @@ export default function QuizList() {
                     <motion.article key={x.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(i, 12) * 0.025 }} className="card card-hover group flex flex-col overflow-hidden"
                       draggable={mine(x)} onDragStartCapture={(e: React.DragEvent) => { e.dataTransfer.setData('text/jabr-quiz', x.id); e.dataTransfer.effectAllowed = 'move' }}>
                       <button className="relative flex h-24 items-center gap-3 overflow-hidden px-4 text-left" onClick={() => nav(`/admin/quiz/${x.id}`)} aria-label={x.title}
-                        style={{ background: `radial-gradient(120% 140% at 0% 0%, ${x.coverColor}55, transparent 60%), linear-gradient(180deg, rgba(255,255,255,.03), transparent)` }}>
-                        <span className="pointer-events-none absolute -right-3 -top-5 select-none text-[96px] leading-none opacity-[.13] transition group-hover:scale-110 group-hover:opacity-20">{x.coverEmoji}</span>
-                        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-white/10 text-2xl shadow-lg" style={{ background: `${x.coverColor}33` }}>{x.coverEmoji}</span>
+                        style={{ background: `${x.coverColor}12` }}>
+                        <span className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl" style={{ background: `${x.coverColor}24` }}>{x.coverEmoji}</span>
                         <span className="relative ml-auto flex flex-col items-end gap-1">
-                          <span className="chip chip-muted bg-black/30 tabular">{t.admin.questionsCount(x.count)}</span>
+                          <span className="chip chip-muted tabular">{t.admin.questionsCount(x.count)}</span>
                         </span>
                       </button>
                       <div className="flex flex-1 flex-col gap-2 border-t border-line p-4">

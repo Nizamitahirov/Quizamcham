@@ -6,7 +6,8 @@ import { Avatar } from './Avatar'
 
 const ORDER = [1, 0, 2]
 const HEIGHTS = ['h-72', 'h-52', 'h-40']
-const GRADS = ['linear-gradient(180deg,#FFD166,#F59E0B)', 'linear-gradient(180deg,#F1F5F9,#94A3B8)', 'linear-gradient(180deg,#FDBA74,#C2410C)']
+// medal rəngləri — düz, parıltısız (qızıl, gümüş, bürünc)
+const GRADS = ['#E2A72E', '#B9BDC6', '#C27A45']
 
 export function Podium({ entries, big = true }: { entries: LeaderEntry[]; big?: boolean }) {
   return (
@@ -24,7 +25,6 @@ export function Podium({ entries, big = true }: { entries: LeaderEntry[]; big?: 
             </motion.div>
             <motion.div initial={{ scaleY: 0 }} animate={{ scaleY: 1 }} style={{ originY: 1, background: GRADS[idx] }} transition={{ delay: 0.2 + (2 - idx) * 0.3, duration: 0.6 }}
               className={`relative flex w-full ${HEIGHTS[idx]} items-start justify-center overflow-hidden rounded-t-3xl pt-4 shadow-2xl`}>
-              <span className="pointer-events-none absolute inset-0 bg-gradient-to-b from-white/30 to-transparent" />
               <span className="font-display relative text-7xl font-black text-black/25">{idx + 1}</span>
             </motion.div>
           </div>
