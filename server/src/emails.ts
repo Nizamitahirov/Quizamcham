@@ -191,3 +191,41 @@ export function campaignEmail(c: CampaignContent, o: { name: string; until?: num
   const features = (c.features ?? []).filter((f) => f.title.trim()).map((f) => ({ emoji: f.emoji || '✨', title: fill(f.title), text: fill(f.text) }))
   return { subject: fill(c.subject), ...renderEmail({ lang: c.lang, preheader: fill(c.preheader || ''), title: fill(c.title), intro, features, hero: c.hero, cta, unsubscribe: o.unsubscribe, footer: SIGN[c.lang] }, base) }
 }
+
+/** Lisenziya/sınaq bitmə xatırlatması (7/3/1 gün) — 1 kliklə uzatma keçidi ilə. Xidməti məktubdur (razılıq tələb etmir). */
+export function renewEmail(lang: Lang, o: { name: string; days: number; until: number; trial: boolean; url: string }, base: string) {
+  const date = fmtMailDate(o.until, lang)
+  const T = {
+    az: {
+      subject: o.trial ? 'Pro sınağınız sabah bitir' : `Jabr lisenziyanız ${o.days} gün sonra bitir`,
+      pre: o.trial ? 'Böyük auditoriya üçün Pro-nu saxlayın' : `Bitmə tarixi: ${date} — 1 kliklə uzadın`,
+      title: o.trial ? 'Sınaq sabah bitir' : `Lisenziya ${o.days} gün sonra bitir`,
+      intro: [o.name ? `Salam, ${o.name}!` : 'Salam!', o.trial
+        ? `Pro sınağınız ${date} tarixində bitir. Sonra hesabınız pulsuz plana keçir: canlı oyunlarda ən çox 10 iştirakçı, sertifikat və AI təhlil bağlanır.`
+        : `Jabr lisenziyanız ${date} tarixində bitir. Uzatsanız, yeni müddət cari müddətin sonuna əlavə olunur — heç bir gün itmir.`],
+      cta: o.trial ? 'Pro-nu aktivləşdir' : 'Lisenziyanı uzat', note: 'Kartla ödəniş bir neçə dəqiqə çəkir. Şirkət hesabından ödəmək üçün qiymətlər səhifəsində müraciət edin.',
+      facts: [{ label: o.trial ? 'Sınaq bitir' : 'Lisenziya bitir', value: date }],
+    },
+    ru: {
+      subject: o.trial ? 'Пробный Pro заканчивается завтра' : `Лицензия Jabr закончится через ${o.days} дн.`,
+      pre: o.trial ? 'Сохраните Pro для большой аудитории' : `Дата окончания: ${date} — продлите в 1 клик`,
+      title: o.trial ? 'Пробный период заканчивается завтра' : `Лицензия закончится через ${o.days} дн.`,
+      intro: [o.name ? `Здравствуйте, ${o.name}!` : 'Здравствуйте!', o.trial
+        ? `Пробный Pro заканчивается ${date}. Затем аккаунт перейдёт на бесплатный план: не более 10 участников в живой игре, сертификаты и AI-анализ будут закрыты.`
+        : `Ваша лицензия Jabr заканчивается ${date}. При продлении новый срок добавляется к концу текущего — ни один день не теряется.`],
+      cta: o.trial ? 'Активировать Pro' : 'Продлить лицензию', note: 'Оплата картой занимает пару минут. Для оплаты от компании оставьте заявку на странице тарифов.',
+      facts: [{ label: o.trial ? 'Пробный период до' : 'Лицензия до', value: date }],
+    },
+    en: {
+      subject: o.trial ? 'Your Pro trial ends tomorrow' : `Your Jabr licence ends in ${o.days} day${o.days === 1 ? '' : 's'}`,
+      pre: o.trial ? 'Keep Pro for large audiences' : `Ends on ${date} — renew in one click`,
+      title: o.trial ? 'Your trial ends tomorrow' : `Licence ends in ${o.days} day${o.days === 1 ? '' : 's'}`,
+      intro: [o.name ? `Hi ${o.name}!` : 'Hi there!', o.trial
+        ? `Your Pro trial ends on ${date}. After that your account moves to the free plan: up to 10 players per live game, certificates and AI insights are locked.`
+        : `Your Jabr licence ends on ${date}. If you renew, the new period is added to the end of the current one — you lose no days.`],
+      cta: o.trial ? 'Activate Pro' : 'Renew licence', note: 'Card payment takes a couple of minutes. To pay from a company account, send a request on the pricing page.',
+      facts: [{ label: o.trial ? 'Trial ends' : 'Licence ends', value: date }],
+    },
+  }[lang]
+  return { subject: T.subject, ...renderEmail({ lang, preheader: T.pre, title: T.title, intro: T.intro, cta: { label: T.cta, url: o.url }, facts: T.facts, note: T.note, footer: SIGN[lang] }, base) }
+}

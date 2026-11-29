@@ -16,6 +16,7 @@ import { publicPageRoutes } from './publicPages.js'
 import { mediaRoutes } from './media.js'
 import { certRoutes, migrateCerts } from './certs.js'
 import { monitorRoutes, startMonitor } from './monitor.js'
+import { startLifecycle } from './lifecycle.js'
 import { migratePayments, payRoutes } from './pay.js'
 import { fileRoutes, migrateFiles } from './files.js'
 import { clearAll, commit, DbError, getDoc, migrate, pool, runQuery, type Query, type Write } from './store.js'
@@ -89,4 +90,5 @@ await migrateFiles()
 await migrateCerts()
 await migratePayments()
 startMonitor()
+startLifecycle()
 await app.listen({ port: PORT, host: process.env.HOST ?? '0.0.0.0' })

@@ -203,12 +203,14 @@ function PlanBanner({ plan }: { plan: AdminState['plan'] }) {
   const A = t.acct
   if (plan.licensed && plan.active && left > 7 * 86_400_000) return null
   const ended = !plan.active || left <= 0
-  const text = ended ? (plan.licensed ? A.licenseEnded : A.trialEnded)
+  const text = ended ? (plan.licensed ? A.licenseEnded : plan.gameTrial ? A.trialEndedGame : A.trialEnded)
     : plan.licensed ? A.licensedUntil(plan.endsAt!.toLocaleDateString(LOCALE)) : A.trialLeft(Math.floor(left / 86_400_000), Math.floor((left % 86_400_000) / 3_600_000))
   return (
     <div className={`flex flex-wrap items-center gap-3 border-b px-4 py-2.5 text-sm font-semibold sm:px-8 ${ended ? 'border-red-500/25 bg-red-500/10 text-red-300' : 'border-amber-500/25 bg-amber-500/10 text-amber-300'}`} role="status">
-      <Sparkles className="h-4 w-4 shrink-0" /><span className="flex-1">{text}</span>
-      <Link to="/pricing#request" className="btn btn-primary btn-sm">{A.getLicense}</Link>
+      <Sparkles className="h-4 w-4 shrink-0" /><span className="flex-1">{text}{!ended && plan.trial && plan.gameTrial && <span className="ml-1 font-normal opacity-80">· {A.trialGameNote}</span>}</span>
+      {plan.licensed
+        ? <Link to={`/pricing?renew=${plan.tier === 'free' ? 'pro' : plan.tier}`} className="btn btn-primary btn-sm" data-testid="renew">{A.renew}</Link>
+        : <Link to="/pricing" className="btn btn-primary btn-sm">{A.getLicense}</Link>}
     </div>
   )
 }

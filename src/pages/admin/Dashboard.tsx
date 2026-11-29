@@ -54,9 +54,10 @@ export default function Dashboard() {
     const acc = gs.filter((g) => g.stats?.avgAccuracy != null)
     return { games: gs.length, players, accuracy: acc.length ? Math.round((acc.reduce((s, g) => s + (g.stats!.avgAccuracy ?? 0), 0) / acc.length) * 100) : 0 }
   }, [games])
-  const importData = async (raw: unknown) => {
+  const importData = async (raw: unknown, fromAi = false) => {
     const { quiz, questions } = parseQuizJson(raw)
-    nav(`/admin/quiz/${await createQuiz(user!.uid, quiz, questions)}`)
+    const id = await createQuiz(user!.uid, quiz, fromAi ? questions.map((q) => ({ ...q, aiReview: true })) : questions)
+    nav(`/admin/quiz/${id}`, fromAi ? { state: { ai: true } } : undefined)
   }
   const [profName, setProfName] = useState('')
   useEffect(() => { if (user?.uid) void loadProfile(user.uid).then((p) => setProfName(p?.name?.split(' ')[0] ?? '')).catch(() => {}) }, [user?.uid])

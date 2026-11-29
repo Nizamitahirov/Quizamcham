@@ -28,6 +28,8 @@ export interface Question {
   hotspot?: Hotspot
   /** oyun başlayanda təsadüfi — uyğunlaşdırma cavablarının id-lərini gizlədir (yalnız gizli nüsxədə) */
   matchSalt?: string
+  /** AI ilə yaradılıb, təlimçi hələ yoxlamayıb (redaktorda nişan; "Yoxladım" ilə silinir) */
+  aiReview?: boolean
 }
 
 export type MusicTheme = 'energetic' | 'chill' | 'retro' | 'synthwave' | 'lofi' | 'house' | 'funk' | 'arcade' | 'epic' | 'jazz' | 'latin' | 'techno' | 'bossa' | 'space'

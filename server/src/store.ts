@@ -146,6 +146,7 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
   const client = await pool.connect()
   const applied: { path: string; data: Doc | null }[] = []
   const republished: string[] = []
+  const newGames: string[] = []
   try {
     await client.query('begin')
     // eyni yol bir batch-da bir neçə dəfə yazıla bilər — ardıcıl tətbiq üçün yaddaşda saxlayırıq
@@ -198,6 +199,7 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
       )
       applied.push({ path: x.w.path, data: x.after })
       if (x.op === 'create' && x.parent === 'catalog') republished.push(x.id)
+      if (x.op === 'create' && x.parent === 'games' && x.after && typeof x.after.hostUid === 'string') newGames.push(x.after.hostUid)
     }
     await client.query('commit')
   } catch (e) {
@@ -213,6 +215,8 @@ export async function commit(caller: Caller, writes: Write[]): Promise<{ time: n
   for (const id of republished) void autoHide(id).catch(() => {})
   // sınaq yalnız bir dəfə: özünü qeydiyyatdan keçən təlimçi sənədi yenidən yaradılanda köhnə sınaq tarixi bərpa olunur
   for (const a of applied) if (a.data && a.path.startsWith('admins/') && a.data.source === 'signup') void trialGuard(a.path.slice(7), a.data).catch(() => {})
+  // sınaq ilk canlı oyundan sayılır (bax lifecycle.ts)
+  for (const uid of newGames) void import('./lifecycle.js').then((m) => m.trialFromFirstGame(uid)).catch(() => {})
   return { time: now }
 }
 

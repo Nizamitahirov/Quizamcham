@@ -177,8 +177,12 @@ export default function QuizEditor() {
   }
   const reorder = (from: number, to: number) => commit(quiz, arrayMove(questions, from, to))
 
+  const unchecked = questions.filter((q) => q.aiReview).length
+  const markChecked = (ids: string[]) => commit(quiz, questions.map((x) => { if (!ids.includes(x.id) || !x.aiReview) return x; const c = { ...x }; delete c.aiReview; return c }), ids)
   const launch = async () => {
     if (errCount || !questions.length) return
+    // AI sualları yoxlanmayıbsa — zalın qarşısında səhv cavabla qarşılaşmamaq üçün xəbərdarlıq
+    if (unchecked && !(await confirmDialog({ title: t.ux.aiUnchecked(unchecked), body: t.ux.aiLaunchWarn, ok: t.ux.launchAnyway }))) return
     setLaunching(true)
     try {
       await save()
@@ -251,7 +255,12 @@ export default function QuizEditor() {
       </div>
       {errCount > 0 && <p className="mb-3 flex items-center gap-2 rounded-xl bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-300"><AlertTriangle className="h-4 w-4" />{t.editor.issues(errCount)}</p>}
 
-      {aiBanner && (
+      {unchecked > 0 ? (
+        <div className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-300" role="status" data-testid="ai-review">
+          <Sparkles className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1"><b>{t.ux.aiUnchecked(unchecked)}</b> · {t.ux.aiReviewHint}</span>
+          <button className="btn btn-ghost btn-sm" onClick={() => markChecked(questions.map((q) => q.id))}>{t.ux.aiCheckAll}</button>
+        </div>
+      ) : aiBanner && (
         <div className="mb-3 flex items-start gap-3 rounded-xl border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-sm text-amber-300" role="status">
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0" /><span className="flex-1">{t.ai.banner}</span>
           <button className="text-xs font-bold underline" onClick={() => setAiBanner(false)}>{t.app.close}</button>
@@ -264,7 +273,15 @@ export default function QuizEditor() {
         <QuestionList questions={questions} sel={sel} errors={errors} onSelect={setSel} onReorder={reorder} onAdd={addQ} onDup={dupQ} onDel={delQ} onCopy={setCopying} />
         {current ? (
           <>
-            <QuestionEditor q={current} errors={errors.get(current.id) ?? []} onChange={updateQ} />
+            <div className="flex min-w-0 flex-col gap-3">
+              {current.aiReview && (
+                <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-sm text-amber-200" data-testid="ai-check-q">
+                  <Sparkles className="h-4 w-4 shrink-0" /><span className="min-w-0 flex-1">{t.ux.aiCheckQ}</span>
+                  <button className="btn btn-primary btn-sm" onClick={() => markChecked([current.id])}><Check />{t.ux.aiChecked}</button>
+                </div>
+              )}
+              <QuestionEditor q={current} errors={errors.get(current.id) ?? []} onChange={updateQ} />
+            </div>
             <QuestionSettings q={current} onChange={updateQ} />
           </>
         ) : (
@@ -293,6 +310,7 @@ function SortRow({ q, i, active, hasErr, onSelect, onDup, onDel, onCopy }: { q: 
           <span className="block truncate text-sm font-semibold">{q.text || '—'}</span>
           <span className="text-[11px] text-muted">{TYPE_ICON[q.type]} {t.types[q.type]}{q.type !== 'slide' ? ` · ${q.timeLimit}s` : ''}</span>
         </span>
+        {q.aiReview && !hasErr && <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-bold text-amber-300" title={t.ux.aiCheckQ}>AI ?</span>}
         {hasErr && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-red-500" aria-label="!" />}
       </button>
       <div className="hidden gap-1 group-hover:flex">

@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Loader2, Sparkles, Wand2 } from 'lucide-react'
+import { Link } from 'react-router-dom'
+import { Crown, Loader2, Lock, Sparkles, Wand2 } from 'lucide-react'
 import { currentLang, t } from '../../i18n/az'
 import { aiGrade, aiInsights, AiError, type AiLang, type Insights } from '../../lib/ai'
 import { PremiumBadge, useFeature } from '../../components/Premium'
@@ -33,6 +34,7 @@ export function AiInsightsPanel({ title, r }: { title: string; r: GameReportData
           ? <button className="btn btn-primary btn-sm" disabled={busy} onClick={() => void run()}>{busy ? <Loader2 className="animate-spin" /> : <Wand2 />}{data ? L.again : L.run}</button>
           : <PremiumBadge feature="aiInsights" />}
       </div>
+      {!allowed && <InsightsPreview r={r} />}
       {err && <p className="mt-3 text-sm font-semibold text-red-300" role="alert">{err}</p>}
       {data && (
         <div className="mt-4 grid gap-4 text-sm md:grid-cols-3">
@@ -46,6 +48,37 @@ export function AiInsightsPanel({ title, r }: { title: string; r: GameReportData
         </div>
       )}
     </section>
+  )
+}
+
+/**
+ * Pulsuz/Təlimçi planı üçün Pro önizləməsi: oyunun REAL göstəriciləri (lokal hesablanır — AI çağırılmır),
+ * AI tövsiyələri isə bulanıq kilid altında. Məqsəd: Pro-nun dəyərini öz datası üzərində göstərmək.
+ */
+function InsightsPreview({ r }: { r: GameReportData }) {
+  const L = t.aiReport
+  const qs = r.qstats.filter((s) => s.answered > 0 && s.q.type !== 'poll' && s.q.type !== 'slide')
+  if (!qs.length) return null
+  const sorted = [...qs].sort((a, b) => b.accuracy - a.accuracy)
+  const best = sorted[0], worst = sorted[sorted.length - 1]
+  const pct = (x: number) => `${Math.round(x * 100)}%`
+  return (
+    <div className="mt-4" data-testid="ai-preview">
+      <span className="chip chip-warn mb-3"><Crown className="h-3 w-3" />{L.preview}</span>
+      <div className="grid gap-4 text-sm md:grid-cols-3">
+        <div className="rounded-xl bg-surface p-4"><h3 className="mb-2 font-bold text-green-300">{L.strengths}</h3><p className="line-clamp-3">{best.q.text}</p><p className="mt-1 text-xs text-muted">{L.correctPct(pct(best.accuracy))}</p></div>
+        <div className="rounded-xl bg-surface p-4"><h3 className="mb-2 font-bold text-amber-300">{L.gaps}</h3><p className="line-clamp-3">{worst.q.text}</p><p className="mt-1 text-xs text-muted">{L.correctPct(pct(worst.accuracy))}{worst.mostWrong ? ` · ${L.topWrong(worst.mostWrong)}` : ''}</p></div>
+        <div className="relative overflow-hidden rounded-xl bg-surface p-4">
+          <h3 className="mb-2 font-bold text-brand">{L.actions}</h3>
+          <ul aria-hidden className="list-disc space-y-1 pl-4 blur-[5px] select-none">{L.fakeActions.map((x) => <li key={x}>{x}</li>)}</ul>
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 bg-surface/40 p-3 text-center text-xs font-semibold"><Lock className="h-4 w-4" />{L.previewLocked}</div>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <p className="mr-auto max-w-2xl text-sm text-muted">{L.previewNote}</p>
+        <Link to="/pricing?renew=pro" className="btn btn-primary btn-sm"><Crown />{L.unlock}</Link>
+      </div>
+    </div>
   )
 }
 

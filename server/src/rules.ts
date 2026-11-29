@@ -168,9 +168,9 @@ async function evaluate(c: Ctx): Promise<boolean> {
   if (col === 'admins' && path.length === 2) {
     const uid = id
     const newRole = () => g(nd(), 'role', 'trainer')
-    const keysOk = () => keysOnly(nd(), ['email', 'role', 'name', 'createdAt', 'createdBy', 'disabled', 'mustChangePassword', 'passwordChangedAt', 'updatedAt', 'updatedBy', 'perms', 'source', 'trialEndsAt', 'licenseUntil', 'plan', 'seats', 'orgId'])
+    const keysOk = () => keysOnly(nd(), ['email', 'role', 'name', 'createdAt', 'createdBy', 'disabled', 'mustChangePassword', 'passwordChangedAt', 'updatedAt', 'updatedBy', 'perms', 'source', 'trialEndsAt', 'licenseUntil', 'plan', 'seats', 'orgId', 'firstGameAt'])
       && keysOnly(g(nd(), 'perms', {}), PERM_KEYS)
-    const permsUnchanged = () => !anyAffected(nd(), rd(), ['perms', 'source', 'trialEndsAt', 'licenseUntil', 'plan', 'seats', 'orgId'])
+    const permsUnchanged = () => !anyAffected(nd(), rd(), ['perms', 'source', 'trialEndsAt', 'licenseUntil', 'plan', 'seats', 'orgId', 'firstGameAt'])
     if (op === 'get') return c.signedIn() && (c.uid === uid || (await c.can('trainers')) || g(rd(), 'orgId', '') === c.uid
       || ((await c.exists(c.adminPath())) && g(await c.me(), 'orgId', '') === uid))
     if (op === 'list') return (await c.can('trainers')) || (c.signedIn() && g(rd(), 'orgId', '') === c.uid)

@@ -93,10 +93,10 @@ service cloud.firestore {
     match /admins/{uid} {
       function newRole() { return request.resource.data.get('role', 'trainer'); }
       function keysOk() {
-        return request.resource.data.keys().hasOnly(['email','role','name','createdAt','createdBy','disabled','mustChangePassword','passwordChangedAt','updatedAt','updatedBy','perms','source','trialEndsAt','licenseUntil','plan','seats','orgId'])
+        return request.resource.data.keys().hasOnly(['email','role','name','createdAt','createdBy','disabled','mustChangePassword','passwordChangedAt','updatedAt','updatedBy','perms','source','trialEndsAt','licenseUntil','plan','seats','orgId','firstGameAt'])
           && request.resource.data.get('perms', {}).keys().hasOnly(['createQuiz','runGames','library','share','allContent','trainers','settings','logs','publish','console']);
       }
-      function permsUnchanged() { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['perms','source','trialEndsAt','licenseUntil','plan','seats','orgId']); }
+      function permsUnchanged() { return !request.resource.data.diff(resource.data).affectedKeys().hasAny(['perms','source','trialEndsAt','licenseUntil','plan','seats','orgId','firstGameAt']); }
       allow get: if signedIn() && (request.auth.uid == uid || can('trainers') || resource.data.get('orgId', '') == request.auth.uid
         || (exists(adminDoc()) && me().get('orgId', '') == uid));   // müəssisə təlimçisi sahibin lisenziyasını görür
       allow list: if can('trainers') || (signedIn() && resource.data.get('orgId', '') == request.auth.uid);

@@ -282,9 +282,10 @@ export const en: Dict = {
     signInToRequest: 'Sign in to send a request', contactUs: 'Contact us directly', call: 'Call', whatsapp: 'WhatsApp', mail: 'Email',
     planCustom: 'Custom offer',
     trialLeft: (d: number, h: number) => `Pro trial: ${d > 0 ? `${d} day${d === 1 ? '' : 's'} ` : ''}${h} h left — then the free plan (up to 10 participants per game)`,
+    trialEndedGame: "You're on the free plan. Start your first live game and the Pro trial reopens for 3 days — large audiences included.", trialGameNote: 'your first live game keeps the trial on for at least 3 days', renew: 'Renew in 1 click',
     trialEnded: 'You are on the free plan: up to 10 participants per game. Get a license for larger audiences.',
     freeCapHint: 'On the free plan a game can have at most 10 participants.', freeLobby: (n: number, m: number) => `Free plan: ${n}/${m} participants`,
-    licensedUntil: (d: string) => `License until ${d}`, licenseEnded: 'Your license has expired — contact us to renew.',
+    licensedUntil: (d: string) => `License until ${d}`, licenseEnded: 'Your license has expired — renew by card in one click; your games and reports are still here.',
     getLicense: 'Get a license', freePlan: 'Free plan',
     publish: 'Publish to catalog', published: 'In catalog', update: 'Update catalog', unpublish: 'Remove from catalog',
     publishHint: 'Students will be able to practise this quiz without limits (answers are shown in practice)', noScored: 'The catalog needs at least one scored question',
@@ -375,6 +376,7 @@ export const en: Dict = {
     madeBy: 'Developed by',
   },
   ux: {
+    aiUnchecked: (n: number) => `${n} AI question${n === 1 ? '' : 's'} not reviewed`, aiReviewHint: 'Check each question’s text and correct answer, then press “Reviewed”.', aiCheckAll: 'All reviewed', aiCheckQ: 'AI wrote this question — check the text and the correct answer.', aiChecked: 'Reviewed', aiLaunchWarn: 'An unreviewed question may have a wrong correct answer. Start the game anyway?', launchAnyway: 'Start anyway',
     autosave: 'Saved automatically', saveNow: 'Save now', correct: 'Correct', markCorrect: 'Mark as correct answer', unmark: 'Unmark correct answer',
     pasteLink: 'or paste an image link', shareBar: 'Sharing & publishing', more: 'More actions', preview: 'Preview', undo: 'Undo',
     firstGame: 'Run your first live game', firstGameSub: 'Your quiz is ready — open the game and players join by phone with a PIN or QR.', firstQuiz: 'Create your first quiz', firstQuizSub: 'With AI, from a template or from scratch — ready in minutes.',
@@ -455,6 +457,7 @@ export const en: Dict = {
     banner: 'This quiz was made with AI. Check every question and correct answer before use.',
   },
   aiReport: { title: 'AI analysis', sub: 'Weak topics and next steps — in one click', run: 'Analyse', again: 'Again', strengths: 'Strengths', gaps: 'Gaps', actions: 'Next steps',
+    preview: 'Preview — real numbers from your game', correctPct: (p: string) => `${p} correct`, topWrong: (a: string) => `most picked wrong answer: ${a}`, previewLocked: 'AI recommendations are in Pro', previewNote: 'With Pro, AI explains why each weak topic was missed and writes concrete next steps for your next session. Certificates unlock too.', unlock: 'Unlock with Pro', fakeActions: ['Revisit this topic with an example next session', 'Send a short task to those who answered wrong', 'Split the hard question into two simpler ones'],
     grade: 'Grade with AI', rubric: 'Rubric / expected answer (optional)', rubricPh: 'e.g. the answer should mention these 3 points: …', gradeRun: 'Grade', gradeNote: 'AI suggestion (0–100). The final grade is yours.' },
   cls: {
     nav: 'Classes', title: 'Classes and groups', sub: 'Gather students with a code, assign tasks and track results',

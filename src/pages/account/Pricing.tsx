@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowRight, Building2, Check, CreditCard, GraduationCap, Loader2, Lock, Mail, MessageCircle, Minus, Phone, Send, Sparkles, X } from 'lucide-react'
 import { TIERS, TIER_ORDER, tierRank, type Tier } from '../../lib/roles'
@@ -45,6 +45,15 @@ export default function Pricing() {
   const [yearly, setYearly] = useState(false)
   useEffect(() => { void payQuote().then(setQuote) }, [])
   const canPay = !!quote?.configured && profile?.type !== 'student' && profile?.type !== 'institution'
+  // 1 kliklə uzatma: xatırlatma məktubundan / panel zolağından ?renew=<plan> ilə gəlir — ödəniş pəncərəsi dərhal açılır
+  const [sp] = useSearchParams()
+  const renewed = useRef(false)
+  useEffect(() => {
+    const r = sp.get('renew')
+    if (renewed.current || !canPay || !quote || (r !== 'trainer' && r !== 'pro' && r !== 'business')) return
+    renewed.current = true
+    setPayFor(r)
+  }, [sp, canPay, quote])
 
   return (
     <div className="noise relative min-h-dvh overflow-hidden bg-night text-[#fff]">
