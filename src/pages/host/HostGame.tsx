@@ -6,6 +6,7 @@ import { collection, onSnapshot, query, where, orderBy, Timestamp } from 'fireba
 import { AnimatePresence, motion } from 'framer-motion'
 import { db } from '../../firebase/config'
 import { useAdmin } from '../../firebase/auth'
+import type { PlanInfo } from '../../lib/roles'
 import { useGame } from '../../lib/hooks'
 import {
   addQuestionTime, answersQuery, assignTeams, createGame, grantFifty, setQuestionEnd, readMsFor, startSelf, endTimeNow, finishGame, finishQuestion, GRACE_MS, kickPlayer, loadSecret, nextAfterReveal,
@@ -63,10 +64,10 @@ export default function HostGame() {
   }
   // ilk girişdə şifrə dəyişdirilməyibsə, əvvəlcə admin panelində yeni şifrə təyin olunmalıdır
   if (admin.mustChangePassword) return <Navigate to="/admin" replace />
-  return <HostConsole gameId={gameId!} uid={admin.user!.uid} isOwner={admin.perms.allContent} />
+  return <HostConsole gameId={gameId!} uid={admin.user!.uid} isOwner={admin.perms.allContent} plan={admin.plan} />
 }
 
-function HostConsole({ gameId, uid, isOwner }: { gameId: string; uid: string; isOwner: boolean }) {
+function HostConsole({ gameId, uid, isOwner, plan }: { gameId: string; uid: string; isOwner: boolean; plan: PlanInfo }) {
   const pointerActive = usePointerActive()
   const nav = useNavigate()
   const { data: game, loading, missing } = useGame(gameId)
@@ -359,7 +360,7 @@ function HostConsole({ gameId, uid, isOwner }: { gameId: string; uid: string; is
       <main className="relative z-10 flex min-h-0 flex-1 flex-col">
         <AnimatePresence mode="wait">
           <motion.div key={game.phase + game.questionIndex} className="flex min-h-0 flex-1 flex-col" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.3 }}>
-            {game.phase === 'lobby' && <HostLobby {...ctx} onKick={async (p) => (await confirmDialog({ title: t.host.kickConfirm(`${p.firstName} ${p.lastName}`), danger: true })) && void kickPlayer(gameId, p.uid)} />}
+            {game.phase === 'lobby' && <HostLobby {...ctx} plan={plan} onKick={async (p) => (await confirmDialog({ title: t.host.kickConfirm(`${p.firstName} ${p.lastName}`), danger: true })) && void kickPlayer(gameId, p.uid)} />}
             {game.phase === 'countdown' && game.preview && <div className="m-auto w-full"><QuestionIntro big preview={game.preview} total={game.totalQuestions} /></div>}
             {game.phase === 'question' && <HostQuestion {...ctx} />}
             {game.phase === 'reveal' && <HostReveal {...ctx} />}

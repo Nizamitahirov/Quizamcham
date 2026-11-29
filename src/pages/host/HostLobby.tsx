@@ -1,6 +1,9 @@
 import { AnimatePresence, motion } from 'framer-motion'
-import { useEffect, useState } from 'react'
-import { Smartphone, UserX } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { doc, updateDoc } from 'firebase/firestore'
+import { ArrowUpRight, Smartphone, UserX } from 'lucide-react'
+import { db } from '../../firebase/config'
+import type { PlanInfo } from '../../lib/roles'
 import { t } from '../../i18n/az'
 import { QRBlock } from '../../components/QRBlock'
 import { Avatar } from '../../components/Avatar'
@@ -30,7 +33,47 @@ function useQrSize() {
 }
 
 const LOBBY_SHOW = 80
-export function HostLobby({ game, players, onKick }: HostCtx & { onKick: (p: Player) => void }) {
+/**
+ * Plan limiti: n / max göstəricisi, limitə yaxınlaşanda və dolanda xəbərdarlıq.
+ * Host ödəniş edib qayıdanda (plan canlı yenilənir) oyunun limiti avtomatik qaldırılır — Rules bunu playerCap-ə qədər icazə verir.
+ */
+function CapacityBar({ game, count, plan }: { game: HostCtx['game']; count: number; plan?: PlanInfo }) {
+  const max = game.settings.maxPlayers
+  const [raised, setRaised] = useState<number | null>(null)
+  const busy = useRef(false)
+  useEffect(() => {
+    // yalnız pulsuz planla məhdudlaşmış oyun: hostun özünün seçdiyi limitə toxunulmur
+    if (game.plan !== 'free' || !plan?.selfServe || !plan.active || busy.current) return
+    const cap = plan.players
+    if (cap <= max) return
+    busy.current = true
+    void updateDoc(doc(db, 'games', game.id), { 'settings.maxPlayers': cap, plan: 'pro' })
+      .then(() => setRaised(cap)).catch(() => {}).finally(() => { busy.current = false })
+  }, [plan, max, game.id, game.plan])
+  if (!plan?.selfServe && game.plan !== 'free') return null
+  if (!max || max >= 1000) return null
+  const pct = Math.min(100, Math.round((count / max) * 100))
+  const left = Math.max(0, max - count)
+  const full = count >= max, near = !full && pct >= 80
+  const tone = full ? 'bg-red-500' : near ? 'bg-amber-400' : 'bg-green-400'
+  return (
+    <div data-testid="lobby-cap" className={`mb-4 flex w-full max-w-xl flex-col gap-2 self-start rounded-2xl px-4 py-3 text-sm ${full ? 'bg-red-500/15 ring-1 ring-red-400/50' : near ? 'bg-amber-400/10 ring-1 ring-amber-300/40' : 'bg-white/10'}`} role={full || near ? 'status' : undefined}>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-semibold"><span className="text-white/60">{game.plan === 'free' ? t.cap.free : t.cap.plan} · </span><b>{t.cap.seats(count, max)}</b></span>
+        {(full || near || game.plan === 'free') && (
+          <a href="/pricing" target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">{t.cap.raise}<ArrowUpRight className="h-4 w-4" /></a>
+        )}
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-white/15" aria-hidden><div className={`h-full rounded-full transition-all ${tone}`} style={{ width: `${pct}%` }} /></div>
+      {raised ? <p className="font-semibold text-green-300">{t.cap.raised(raised)}</p>
+        : full ? <p className="font-semibold text-red-200">{t.cap.full}</p>
+        : near ? <p className="font-semibold text-amber-200">{t.cap.near(left)}</p> : null}
+      {(full || near || game.plan === 'free') && !raised && <p className="text-xs text-white/55">{t.cap.hint}</p>}
+    </div>
+  )
+}
+
+export function HostLobby({ game, players, onKick, plan }: HostCtx & { onKick: (p: Player) => void; plan?: PlanInfo }) {
   const url = `${window.location.origin}/join?pin=${game.pin}`
   const short = `${window.location.host}`
   const qr = useQrSize()
@@ -65,12 +108,7 @@ export function HostLobby({ game, players, onKick }: HostCtx & { onKick: (p: Pla
           </motion.div>
         </div>
         {game.locked && <div className="chip mb-4 self-start bg-amber-400 text-black">🔒 {t.join.locked}</div>}
-        {game.plan === 'free' && (
-          <div className="mb-4 flex flex-wrap items-center gap-3 self-start rounded-2xl bg-white/10 px-4 py-2 text-sm font-semibold">
-            <span>{t.acct.freeLobby(players.length, game.settings.maxPlayers)}</span>
-            <a href="/pricing#request" target="_blank" rel="noreferrer" className="btn btn-primary btn-sm">{t.acct.getLicense}</a>
-          </div>
-        )}
+        <CapacityBar game={game} count={players.length} plan={plan} />
         {players.length === 0 ? (
           <div className="m-auto flex flex-col items-center gap-4 text-center text-xl text-white/60 lg:gap-5 lg:text-3xl">
             <motion.span animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}><Smartphone className="h-14 w-14 text-orange-400 lg:h-24 lg:w-24" /></motion.span>

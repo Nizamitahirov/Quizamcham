@@ -640,6 +640,13 @@ export const az = {
     cmpRows: ['Oyunda iştirakçı', 'AI ilə quiz (ayda)', 'Limitsiz quiz və əsas sual növləri', 'Kataloqda dərc', 'Uyğunlaşdırma və boşluq doldurma sualları', 'Siniflər və qruplar', 'Excel hesabatı', 'Birgə redaktə', 'Şəkildə yer tapma sualları və cavaba əminlik xalı', 'AI analitika və açıq cavabların AI ilə yoxlanması', 'Kurslar və sertifikatlar', 'Saxtakarlığa qarşı nəzarət', 'Brendinq: loqo və rənglər', 'Prioritet dəstək'],
     signInUp: 'Daxil ol / Qeydiyyat',
   },
+  cap: {
+    seats: (n: number, m: number) => `${n} / ${m} yer`, free: 'Pulsuz plan', plan: 'Plan limiti',
+    near: (left: number) => `Limitə ${left} yer qalıb`, full: 'Lobbi doldu — yeni iştirakçılar qoşula bilmir',
+    raise: 'Limiti artır', raised: (m: number) => `Limit ${m} iştirakçıya qaldırıldı ✓`,
+    hint: 'Ödənişdən sonra limit bu oyunda avtomatik artır — oyunu yenidən başlatmaq lazım deyil.',
+    ctaTitle: 'Öz quizinizi yaradın', ctaSub: 'Dərs, təlim və tədbirlər üçün canlı quiz — ilk 3 gün pulsuz.', ctaBtn: 'Pulsuz başla',
+  },
   landing: {
     whoTitle: 'Kimlər üçün?',
     who: [
