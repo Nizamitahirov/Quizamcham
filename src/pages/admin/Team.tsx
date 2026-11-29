@@ -101,7 +101,7 @@ export default function Team() {
               </ul>
               {rows.length <= 1 && (
                 <div className="m-5 mt-1 flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-line p-6 text-center">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl text-brand" style={{ background: 'var(--grad-soft)' }}><UserPlus /></span>
+                  <span className="flex h-12 w-12 items-center justify-center rounded-2xl tile-blue"><UserPlus /></span>
                   <p className="font-bold">{T.emptyTitle}</p>
                   <p className="max-w-md text-sm text-muted">{T.emptyText}</p>
                 </div>
@@ -120,7 +120,7 @@ export default function Team() {
 function Kpi({ icon: Icon, label, value, sub, warn }: { icon: typeof Users; label: string; value: number; sub?: string; warn?: boolean }) {
   return (
     <div className="card flex items-center gap-4 p-4">
-      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${warn ? 'bg-amber-500/10 text-amber-300' : 'text-brand'}`} style={warn ? undefined : { background: 'var(--grad-soft)' }}><Icon className="h-5 w-5" /></span>
+      <span className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${warn ? 'bg-amber-500/10 text-amber-300' : 'kpi-ico'}`}><Icon className="h-5 w-5" /></span>
       <div className="min-w-0">
         <div className="font-display text-2xl font-black leading-none tabular-nums">{value}</div>
         <div className="mt-1 truncate text-xs font-semibold text-muted" title={sub}>{label}</div>

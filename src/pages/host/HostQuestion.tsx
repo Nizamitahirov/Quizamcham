@@ -3,7 +3,7 @@ import { NewTypeReveal } from '../../components/NewTypeReveal'
 import { useMemo } from 'react'
 import { t } from '../../i18n/az'
 import { Check, Lightbulb, Zap } from 'lucide-react'
-import { AnswerTile, TILE_COLORS, Shape } from '../../components/AnswerTile'
+import { AnswerTile, TILE_COLORS, TILE_GRAD, Shape } from '../../components/AnswerTile'
 import { TimerRing } from '../../components/TimerRing'
 import { Avatar } from '../../components/Avatar'
 import type { HostCtx } from './HostGame'
@@ -116,8 +116,8 @@ export function HostReveal({ game, questions }: HostCtx) {
             return (
               <div key={o.id} className="flex h-full max-w-96 flex-1 flex-col items-center justify-end gap-3" style={{ opacity: dim ? 0.35 : 1 }}>
                 <div className="font-display text-5xl">{n}</div>
-                <motion.div initial={{ height: 0 }} animate={{ height: `${(n / maxCount) * 100}%` }} transition={{ duration: 0.9, ease: 'easeOut' }} className="w-full rounded-t-2xl" style={{ background: `linear-gradient(180deg, color-mix(in srgb, ${TILE_COLORS[i % 6]} 70%, white), ${TILE_COLORS[i % 6]})`, minHeight: 12, boxShadow: ok && showCorrect ? '0 0 40px -6px rgba(255,255,255,.5)' : undefined }} />
-                <div className="flex w-full items-center gap-2 rounded-2xl p-3 text-2xl font-bold" style={{ background: TILE_COLORS[i % 6] }}>
+                <motion.div initial={{ height: 0 }} animate={{ height: `${(n / maxCount) * 100}%` }} transition={{ duration: 0.9, ease: 'easeOut' }} className="w-full rounded-t-2xl" style={{ background: TILE_GRAD[i % 6], minHeight: 12, boxShadow: ok && showCorrect ? '0 0 40px -6px rgba(255,255,255,.5)' : undefined }} />
+                <div className="flex w-full items-center gap-2 rounded-2xl p-3 text-2xl font-bold [text-shadow:0_1px_2px_rgba(0,0,0,.25)]" style={{ background: TILE_GRAD[i % 6] }}>
                   <Shape i={i} size={30} /><span className="line-clamp-2 min-w-0 flex-1 text-xl leading-tight">{o.text}</span>{ok && showCorrect && q.type !== 'poll' && <span>✅</span>}
                 </div>
                 {q.type === 'poll' && <div className="text-2xl">{Math.round((n / total) * 100)}%</div>}

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { playTile } from '../../components/PlayShapes'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { routeAfterLogin, signInWithGoogle, touchLogin } from '../../lib/account'
 import { GoogleIcon } from '../account/Start'
@@ -92,13 +93,13 @@ export default function Login() {
   return (
     <div className="grid min-h-dvh bg-app lg:grid-cols-2">
       <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-raised p-12 text-fg lg:flex">
-        <div className="relative"><Logo size={44} sub="Live quiz platform" /></div>
+        <div className="relative"><Logo size={44} /></div>
         <div className="relative space-y-6">
           <h1 className="max-w-md text-4xl font-black leading-tight">{t.admin.brandTitle.split(' ').slice(0, 2).join(' ')} <span className="text-grad">{t.admin.brandTitle.split(' ').slice(2).join(' ')}</span></h1>
           <ul className="space-y-3">
             {t.admin.brandPoints.map((p, i) => {
               const Icon = ICONS[i]
-              return <li key={p} className="flex items-center gap-3 text-white/85"><span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/10"><Icon className="h-4 w-4" /></span>{p}</li>
+              return <li key={p} className="flex items-center gap-3 text-white/85"><span className={`flex h-9 w-9 items-center justify-center rounded-xl ${playTile(i)}`}><Icon className="h-4 w-4" /></span>{p}</li>
             })}
           </ul>
         </div>

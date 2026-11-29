@@ -44,7 +44,7 @@ export default function Privacy() {
             <button className="btn btn-ghost btn-sm print:hidden" onClick={() => window.print()}><Printer />{t.legal.print}</button>
           </div>
           {id === 'privacy' && (
-            <div className="mb-8 rounded-2xl border border-brand/30 bg-brand/10 p-5 print:border-black/20 print:bg-transparent">
+            <div className="mb-8 rounded-2xl bg-[var(--play-blue-soft)] p-5 print:border print:border-black/20 print:bg-transparent">
               <h2 className="mb-2 font-bold">{t.legal.forPlayers}</h2>
               <ul className="list-disc space-y-1.5 pl-5 text-sm text-white/80 print:text-black/80">{t.privacy.body.map((p) => <li key={p}>{p}</li>)}</ul>
             </div>

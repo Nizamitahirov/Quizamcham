@@ -153,3 +153,11 @@ describe('oyunlaşdırma (XP, seriya, nişanlar)', () => {
     expect(computeGamify([{ correct: 1, total: 2, at: ts(now - 3 * day) }], [], now).streak).toBe(0)
   })
 })
+
+describe('oyunlaşdırma: natamam qeydlər', () => {
+  it('sahəsi olmayan köhnə məşq/oyun qeydləri XP-ni NaN etmir', () => {
+    const g = computeGamify([{} as never, { correct: 2, total: 2 }], [{ rank: 2 } as never])
+    expect(Number.isFinite(g.xp)).toBe(true)
+    expect(g.xp).toBe(10 + 10 + 20 + 50 + 20 + 50)
+  })
+})

@@ -3,7 +3,7 @@ import { Check, X } from 'lucide-react'
 
 export const TILE_COLORS = ['var(--tile-a)', 'var(--tile-b)', 'var(--tile-c)', 'var(--tile-d)', 'var(--tile-e)', 'var(--tile-f)']
 export const TILE_HEX = ['#F7304F', '#3D6BFF', '#FF8F14', '#0FBF7F', '#8B47FF', '#F2459F']
-const TILE_GRAD = ['var(--play-red-grad)', 'var(--play-blue-grad)', 'var(--play-yellow-grad)', 'var(--play-green-grad)', 'var(--play-violet-grad)', 'var(--play-pink-grad)']
+export const TILE_GRAD = ['var(--play-red-grad)', 'var(--play-blue-grad)', 'var(--play-yellow-grad)', 'var(--play-green-grad)', 'var(--play-violet-grad)', 'var(--play-pink-grad)']
 export const TILE_NAMES = ['A', 'B', 'C', 'D', 'E', 'F']
 
 export function Shape({ i, size = 28 }: { i: number; size?: number }) {
