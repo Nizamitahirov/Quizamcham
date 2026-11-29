@@ -72,7 +72,7 @@ export function SettingsForm({ s, onChange, maxPlayersCap }: { s: QuizSettings; 
           <MusicPicker value={s.music.theme} onChange={(theme) => onChange({ music: { ...s.music, theme } })} />
           <label className="mt-4 flex items-center gap-3">
             <Volume2 className="h-4 w-4 text-muted" />
-            <input type="range" min={0} max={100} value={s.music.volume} className="flex-1 accent-[#E8202A]" onChange={(e) => onChange({ music: { ...s.music, volume: Number(e.target.value) } })} aria-label={S.volume} />
+            <input type="range" min={0} max={100} value={s.music.volume} className="flex-1 accent-[#E3262E]" onChange={(e) => onChange({ music: { ...s.music, volume: Number(e.target.value) } })} aria-label={S.volume} />
             <span className="w-10 text-right text-sm font-bold">{s.music.volume}</span>
           </label>
         </div>
@@ -92,7 +92,7 @@ export function SettingsForm({ s, onChange, maxPlayersCap }: { s: QuizSettings; 
               </div>
             ) : (
               <div className="flex min-h-11 items-center gap-3">
-                <input type="range" min={10} max={200} step={10} value={s.maxPlayers} className="flex-1 accent-[#E8202A]" onChange={(e) => onChange({ maxPlayers: Number(e.target.value) })} aria-label={S.maxPlayers} />
+                <input type="range" min={10} max={200} step={10} value={s.maxPlayers} className="flex-1 accent-[#E3262E]" onChange={(e) => onChange({ maxPlayers: Number(e.target.value) })} aria-label={S.maxPlayers} />
                 <span className="w-12 text-right text-lg font-black tabular-nums">{s.maxPlayers}</span>
               </div>
             )}

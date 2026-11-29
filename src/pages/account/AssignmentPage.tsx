@@ -17,7 +17,7 @@ const A = t.asg
 /** Mətndəki keçidləri kliklənən edir (təhlükəsiz: yalnız http/https). */
 function Linkify({ text }: { text: string }) {
   const parts = text.split(/(https?:\/\/[^\s<>"]+)/g)
-  return <>{parts.map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="break-all text-orange-300 underline">{p}</a> : <span key={i}>{p}</span>))}</>
+  return <>{parts.map((p, i) => (/^https?:\/\//.test(p) ? <a key={i} href={p} target="_blank" rel="noopener noreferrer" className="break-all text-accent underline">{p}</a> : <span key={i}>{p}</span>))}</>
 }
 
 /** Tələbə: sinif tapşırığı — təlimat, materiallar, öz işi (mətn + fayllar), təhvil / geri götürmə, qiymət və rəy. */
@@ -138,7 +138,7 @@ export default function AssignmentPage() {
             </section>
             {status === 'returned' && sub?.feedback && (
               <section className="card p-5">
-                <h2 className="mb-2 flex items-center gap-2 text-base font-bold"><MessageSquareText className="h-4 w-4 text-orange-300" />{A.teacherFeedback}</h2>
+                <h2 className="mb-2 flex items-center gap-2 text-base font-bold"><MessageSquareText className="h-4 w-4 text-accent" />{A.teacherFeedback}</h2>
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-fg2">{sub.feedback}</p>
               </section>
             )}

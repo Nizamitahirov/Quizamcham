@@ -235,7 +235,7 @@ function UsersTable({ rows, reload }: { rows: Row[]; reload: () => void }) {
       {shown.length === 0 ? <p className="p-6 text-center text-sm text-muted">{C.noUsers}</p> : (
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label={C.users}>
           <table className="w-full min-w-[980px] text-sm">
-            <thead className="bg-surface/60 text-left text-xs uppercase tracking-wide text-muted">
+            <thead className="bg-surface/60 text-left text-xs text-muted">
               <tr>{[C.cols.name, C.cols.contact, C.cols.type, C.cols.org, C.cols.status, C.cols.activity, C.cols.joined, ''].map((h, i) => <th key={i} className="px-4 py-2.5 font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -288,7 +288,7 @@ function FragmentRow({ r, open, onToggle, busy, act }: { r: Row; open: boolean; 
           <td colSpan={8} className="px-4 py-4">
             {mode === 'license' && isClient ? <LicensePanel r={r} busy={busy} act={act} /> : (
               <dl className="grid gap-x-6 gap-y-2 text-xs sm:grid-cols-2 xl:grid-cols-4">
-                {details.map(([k2, v]) => <div key={k2}><dt className="font-semibold uppercase tracking-wide text-muted">{k2}</dt><dd className="font-medium">{Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '—') : String(v)}</dd></div>)}
+                {details.map(([k2, v]) => <div key={k2}><dt className="font-semibold text-muted">{k2}</dt><dd className="font-medium">{Array.isArray(v) ? v.join(', ') : typeof v === 'boolean' ? (v ? '✓' : '—') : String(v)}</dd></div>)}
               </dl>
             )}
           </td>
@@ -314,13 +314,13 @@ function LicensePanel({ r, busy, act }: { r: Row; busy: boolean; act: (uid: stri
     <div className="grid gap-5 lg:grid-cols-[1.3fr_1fr]">
       <div className="flex flex-col gap-3">
         <div className="flex flex-wrap items-end gap-3">
-          <div><p className="mb-1 text-xs font-bold uppercase tracking-wide text-muted">{C.licPlan}</p><Segmented size="sm" value={plan} options={[{ value: 'trainer', label: C.licTrainer }, { value: 'pro', label: C.licPro }, { value: 'business', label: C.licBusiness }, { value: 'institution', label: C.licInst }]} onChange={setPlan} /></div>
-          {plan === 'institution' && <label className="text-xs font-bold uppercase tracking-wide text-muted">{C.licSeats}<input className="input mt-1 h-10 w-24 text-sm" type="number" min={1} max={500} value={seats} onChange={(e) => setSeats(e.target.value)} /></label>}
+          <div><p className="mb-1 text-xs font-bold text-muted">{C.licPlan}</p><Segmented size="sm" value={plan} options={[{ value: 'trainer', label: C.licTrainer }, { value: 'pro', label: C.licPro }, { value: 'business', label: C.licBusiness }, { value: 'institution', label: C.licInst }]} onChange={setPlan} /></div>
+          {plan === 'institution' && <label className="text-xs font-bold text-muted">{C.licSeats}<input className="input mt-1 h-10 w-24 text-sm" type="number" min={1} max={500} value={seats} onChange={(e) => setSeats(e.target.value)} /></label>}
         </div>
         <div className="flex flex-wrap items-end gap-3">
-          <label className="text-xs font-bold uppercase tracking-wide text-muted">{C.licUntil}<input className="input mt-1 h-10 text-sm" type="date" min={isoDay(new Date())} value={until} onChange={(e) => setUntil(e.target.value)} /></label>
+          <label className="text-xs font-bold text-muted">{C.licUntil}<input className="input mt-1 h-10 text-sm" type="date" min={isoDay(new Date())} value={until} onChange={(e) => setUntil(e.target.value)} /></label>
           <div className="flex gap-1">{[1, 3, 12].map((m) => <button key={m} type="button" className="btn btn-secondary btn-sm" onClick={() => setUntil(isoDay(addMonths(base, m)))}>+{C.days(m === 12 ? 365 : m * 30)}</button>)}</div>
-          <label className="text-xs font-bold uppercase tracking-wide text-muted">{C.licAmount}<input className="input mt-1 h-10 w-28 text-sm" type="number" min={0} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
+          <label className="text-xs font-bold text-muted">{C.licAmount}<input className="input mt-1 h-10 w-28 text-sm" type="number" min={0} step="1" value={amount} onChange={(e) => setAmount(e.target.value)} /></label>
         </div>
         <input className="input h-10 text-sm" placeholder={C.licNote} maxLength={300} value={note} onChange={(e) => setNote(e.target.value)} aria-label={C.licNote} />
         <div className="flex flex-wrap gap-2">
@@ -331,7 +331,7 @@ function LicensePanel({ r, busy, act }: { r: Row; busy: boolean; act: (uid: stri
         </div>
       </div>
       <div>
-        <p className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">{C.licHistory}</p>
+        <p className="mb-2 text-xs font-bold text-muted">{C.licHistory}</p>
         {r.licenses.length === 0 ? <p className="text-sm text-muted">{C.licNone}</p> : (
           <ul className="flex flex-col gap-1.5 text-sm">
             {r.licenses.map((l) => (

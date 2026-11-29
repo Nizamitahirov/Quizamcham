@@ -66,7 +66,7 @@ export function SliderInput({ q, disabled, onSubmit }: Props) {
   return (
     <div className="glass flex flex-col gap-5 p-6">
       <div className="text-center"><span className="label-dark">{t.game.sliderValue}</span><div className="font-display text-grad text-7xl font-black">{v.toLocaleString(LOCALE)}</div></div>
-      <input type="range" min={s.min} max={s.max} step={s.step} value={v} disabled={disabled} onChange={(e) => setV(Number(e.target.value))} className="h-10 w-full accent-[#FF5A1F]" aria-label={t.game.sliderValue} />
+      <input type="range" min={s.min} max={s.max} step={s.step} value={v} disabled={disabled} onChange={(e) => setV(Number(e.target.value))} className="h-10 w-full accent-[#E3262E]" aria-label={t.game.sliderValue} />
       <div className="flex justify-between text-sm font-bold text-white/50"><span>{s.min}</span><span>{s.max}</span></div>
       <button type="button" className="btn btn-primary btn-lg" disabled={disabled} onClick={() => onSubmit(v)}>{t.game.submit}</button>
     </div>
@@ -140,7 +140,7 @@ export function FillInput({ q, disabled, onSubmit }: Props) {
       <p className="glass p-4 text-lg font-bold leading-[2.6rem]">
         {parts.map((p, i) => (
           <span key={i}>{p}{i < n && (
-            <input className="mx-1 inline-block w-36 rounded-lg border-2 border-white/40 bg-white/10 px-2 py-1 align-middle text-base text-[#fff] outline-none focus:border-orange-400"
+            <input className="mx-1 inline-block w-36 rounded-lg border-2 border-white/40 bg-white/10 px-2 py-1 align-middle text-base text-[#fff] outline-none focus:border-brand"
               value={v[i]} maxLength={40} disabled={disabled} aria-label={t.game.blank(i + 1)} placeholder={`${i + 1}`}
               onChange={(e) => setV((s) => s.map((x, k) => (k === i ? e.target.value : x)))} />
           )}</span>
@@ -161,7 +161,7 @@ export function HotspotInput({ q, disabled, onSubmit }: Props) {
       <div className="relative mx-auto max-w-full cursor-crosshair select-none overflow-hidden rounded-2xl"
         onClick={(e) => { if (disabled) return; const r = e.currentTarget.getBoundingClientRect(); setPt({ x: Math.round(((e.clientX - r.left) / r.width) * 1000) / 10, y: Math.round(((e.clientY - r.top) / r.height) * 1000) / 10 }) }}>
         <img src={q.imageUrl} alt="" className="block max-h-[55vh] max-w-full" draggable={false} />
-        {pt && <span className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-[#fff] bg-orange-500 shadow-lg" style={{ left: `${pt.x}%`, top: `${pt.y}%` }} />}
+        {pt && <span className="pointer-events-none absolute h-7 w-7 -translate-x-1/2 -translate-y-1/2 rounded-full border-4 border-[#fff] bg-brand shadow-lg" style={{ left: `${pt.x}%`, top: `${pt.y}%` }} />}
       </div>
       <button type="button" className="btn btn-primary btn-lg" disabled={disabled || !pt} onClick={() => pt && onSubmit(`${pt.x},${pt.y}`)}>{t.game.submit}</button>
     </div>

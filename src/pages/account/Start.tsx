@@ -99,7 +99,7 @@ export default function Start() {
           <div className="border-t border-white/10 pt-4 text-center">
             <Link to="/admin/login" className="text-sm font-semibold text-white/70 underline-offset-4 hover:text-white hover:underline">{A.teamLogin}</Link>
           </div>
-          <div className="text-center"><Link to="/pricing" className="text-sm font-semibold text-orange-300 hover:underline">{A.pricingTitle} →</Link></div>
+          <div className="text-center"><Link to="/pricing" className="text-sm font-semibold text-accent hover:underline">{A.pricingTitle} →</Link></div>
         </section>
       </main>
     </div>

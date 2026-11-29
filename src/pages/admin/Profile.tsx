@@ -100,15 +100,13 @@ export default function Profile() {
         <aside className="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
           {/* Önizləmə — lobbidə belə görünür */}
           <div className="noise clip-round relative isolate overflow-hidden rounded-3xl bg-night p-5 text-[#fff]">
-            <div className="pointer-events-none absolute -bottom-24 -left-16 h-48 w-48 rounded-full opacity-50 blur-3xl" style={{ background: '#E8202A' }} />
-            <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full opacity-60 blur-3xl" style={{ background: '#FF7A1A' }} />
-            <div className="relative mb-4 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">{t.profile.previewHint}</div>
+            <div className="relative mb-4 text-[10px] font-bold text-white/50">{t.profile.previewHint}</div>
             <div className="relative flex items-center gap-4 lg:flex-col lg:text-center">
               <div className="shrink-0 rounded-full p-1" style={{ background: 'var(--grad)' }}>
                 {p.photoUrl ? <img src={p.photoUrl} alt="" className="h-16 w-16 rounded-full object-cover lg:h-24 lg:w-24" /> : p.avatar ? <><span className="lg:hidden"><Avatar avatar={p.avatar} size={64} /></span><span className="hidden lg:block"><Avatar avatar={p.avatar} size={96} /></span></> : <span className="flex h-16 w-16 items-center justify-center rounded-full bg-night font-display text-xl font-black lg:h-24 lg:w-24 lg:text-3xl">{(p.name || user.email || '?').split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase()}</span>}
               </div>
               <div className="min-w-0">
-                <div className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t.profile.trainer}</div>
+                <div className="text-[10px] font-bold text-white/50">{t.profile.trainer}</div>
                 <div className="truncate text-xl font-black">{p.name || '—'}</div>
                 {(p.title || p.org) && <div className="truncate text-sm text-white/70">{[p.title, p.org].filter(Boolean).join(' · ')}</div>}
               </div>
@@ -119,7 +117,7 @@ export default function Profile() {
             {TABS.map((x) => (
               <button key={x.value} type="button" role="tab" aria-selected={tab === x.value} onClick={() => setTab(x.value)}
                 className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold transition-colors ${tab === x.value ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
-                <x.icon className={`h-[18px] w-[18px] shrink-0 ${tab === x.value ? 'text-orange-300' : ''}`} />{x.label}
+                <x.icon className={`h-[18px] w-[18px] shrink-0 ${tab === x.value ? 'text-accent' : ''}`} />{x.label}
               </button>
             ))}
           </nav>

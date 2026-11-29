@@ -4,7 +4,6 @@ import { ArrowLeft, ArrowRight, Building2, Check, GraduationCap, Presentation } 
 import { completeOnboarding, routeAfterLogin, useAccount, type AccountType, type UserProfile } from '../../lib/account'
 import { logout } from '../../firebase/auth'
 import { t, currentLang } from '../../i18n/az'
-import { FuturisticBg } from '../../components/FuturisticBg'
 import { Logo } from '../../components/Brand'
 import { Spinner } from '../../components/ui'
 import { LegalLink, LegalModal } from '../../components/LegalModal'
@@ -33,7 +32,7 @@ function Choice({ value, options, onChange, label }: { value?: string; options: 
 function Input({ id, label, value, onChange, required, type = 'text', placeholder, autoComplete }: { id: string; label: string; value?: string; onChange: (v: string) => void; required?: boolean; type?: string; placeholder?: string; autoComplete?: string }) {
   return (
     <div>
-      <label className="label-dark" htmlFor={id}>{label}{required && <span className="text-orange-300"> *</span>}</label>
+      <label className="label-dark" htmlFor={id}>{label}{required && <span className="text-accent"> *</span>}</label>
       <input id={id} className="input-dark" type={type} value={value ?? ''} placeholder={placeholder} autoComplete={autoComplete} maxLength={type === 'tel' ? 20 : 100} onChange={(e) => onChange(e.target.value)} />
     </div>
   )
@@ -68,7 +67,7 @@ export default function Onboarding() {
     { v: 'institution' as AccountType, icon: Building2 },
   ], [])
 
-  if (loading) return <div className="flex min-h-dvh items-center justify-center bg-night"><Spinner /></div>
+  if (loading) return <div className="flex min-h-dvh items-center justify-center bg-app"><Spinner /></div>
   if (!user) return <Navigate to="/start" replace />
 
   const validate = (s: number) => {
@@ -98,15 +97,14 @@ export default function Onboarding() {
   }
 
   return (
-    <div className="noise relative flex min-h-dvh flex-col overflow-hidden bg-night text-[#fff]">
-      <FuturisticBg floor={false} intensity={0.7} />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-app text-fg">
       <header className="relative z-10 mx-auto flex w-full max-w-3xl items-center justify-between px-4 pt-5">
         <Link to="/" aria-label={t.app.home}><Logo size={32} /></Link>
         <button className="text-sm font-semibold text-white/60 hover:text-white" onClick={() => void logout().then(() => nav('/start'))}>{A.signOut}</button>
       </header>
       <main className="relative z-10 mx-auto flex w-full max-w-3xl flex-1 flex-col gap-5 px-4 py-8">
         <div>
-          <p className="text-sm font-bold text-orange-300">{A.step(step + 1, 3)}</p>
+          <p className="text-sm font-bold text-accent">{A.step(step + 1, 3)}</p>
           <h1 className="text-3xl font-black sm:text-4xl">{A.obTitle}</h1>
           <p className="mt-1 text-white/60">{A.obSub}</p>
           <div className="mt-4 grid grid-cols-3 gap-2">{[0, 1, 2].map((i) => <span key={i} className={`h-1.5 rounded-full ${i <= step ? '' : 'bg-white/10'}`} style={i <= step ? { background: 'var(--grad)' } : undefined} />)}</div>
@@ -119,7 +117,7 @@ export default function Onboarding() {
               <div className="grid gap-3 md:grid-cols-3">
                 {types.map(({ v, icon: Icon }) => (
                   <button key={v} type="button" onClick={() => set({ type: v })} aria-pressed={d.type === v}
-                    className={`relative flex flex-col gap-2 rounded-2xl border p-5 text-left transition ${d.type === v ? 'border-orange-400 bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}>
+                    className={`relative flex flex-col gap-2 rounded-2xl border p-5 text-left transition ${d.type === v ? 'border-brand bg-white/10' : 'border-white/10 bg-white/5 hover:bg-white/10'}`}>
                     {d.type === v && <span className="absolute right-3 top-3 flex h-6 w-6 items-center justify-center rounded-full" style={{ background: 'var(--grad)' }}><Check className="h-4 w-4" /></span>}
                     <span className="flex h-11 w-11 items-center justify-center rounded-xl" style={{ background: 'var(--grad)' }}><Icon className="h-5 w-5" /></span>
                     <span className="text-lg font-black">{A.types[v].title}</span>
@@ -203,7 +201,7 @@ export default function Onboarding() {
                 ].map((c) => (
                   <div key={c.id} className="flex items-center gap-3 py-3">
                     <input id={c.id} type="checkbox" className="h-4 w-4 shrink-0 accent-orange-500" checked={c.on} onChange={(e) => c.set(e.target.checked)} />
-                    <label htmlFor={c.id} className="min-w-0 flex-1 cursor-pointer">{c.label}{c.req ? <span className="text-orange-300"> *</span> : <span className="text-white/40"> · {A.optional}</span>}</label>
+                    <label htmlFor={c.id} className="min-w-0 flex-1 cursor-pointer">{c.label}{c.req ? <span className="text-accent"> *</span> : <span className="text-white/40"> · {A.optional}</span>}</label>
                     <LegalLink onOpen={() => setDoc({ ids: c.docs, accept: () => c.set(true) })} />
                   </div>
                 ))}

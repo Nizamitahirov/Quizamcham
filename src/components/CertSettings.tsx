@@ -11,7 +11,7 @@ import { LockedCard } from './Premium'
 import { toast } from './dialogs'
 
 const C = t.certd
-const COLORS = ['', '#F0262F', '#FF7A1A', '#B45309', '#16A34A', '#0D9488', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
+const COLORS = ['', '#F0262F', '#E3262E', '#B45309', '#16A34A', '#0D9488', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
 
 /**
  * Sertifikat dizayneri: şablon, rəng, başlıq, imza edən şəxs və imza şəkli; canlı önizləmə.
@@ -73,8 +73,8 @@ export function CertSettings({ admin, profile, onChange }: { admin: AdminState; 
               <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={C.color}>
                 {COLORS.map((x) => x ? (
                   <button key={x} type="button" role="radio" aria-checked={c.color === x} aria-label={x} onClick={() => void save({ color: x })}
-                    className={`h-8 w-8 rounded-full border transition hover:scale-110 ${c.color === x ? 'border-[#fff] ring-2 ring-orange-400 ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: x }} />
-                ) : <button key="auto" type="button" role="radio" aria-checked={!c.color} onClick={() => void save({ color: '' })} className={`h-8 rounded-full border px-3 text-xs font-semibold ${!c.color ? 'border-orange-400/60 bg-orange-500/10' : 'border-line text-muted'}`}>{C.auto}</button>)}
+                    className={`h-8 w-8 rounded-full border transition hover:scale-110 ${c.color === x ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: x }} />
+                ) : <button key="auto" type="button" role="radio" aria-checked={!c.color} onClick={() => void save({ color: '' })} className={`h-8 rounded-full border px-3 text-xs font-semibold ${!c.color ? 'border-brand/60 bg-brand/10' : 'border-line text-muted'}`}>{C.auto}</button>)}
               </div>
             </Field>
             <Field label={C.heading} hint={C.headingHint}><input className="input" maxLength={60} placeholder={t.cert.title} value={c.title ?? ''} onChange={(e) => onChange({ ...c, title: e.target.value })} onBlur={(e) => void save({ title: e.target.value.trim() })} /></Field>

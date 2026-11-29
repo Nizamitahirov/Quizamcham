@@ -32,7 +32,7 @@ export const initials = (s: string) => {
   if (/\d/.test(w[0] ?? '')) return w[0].replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || '?'
   return w.slice(0, 2).map((x) => x[0]?.toUpperCase() ?? '').join('') || '?'
 }
-const HUES = ['#F0262F', '#FF7A1A', '#8B5CF6', '#0EA5E9', '#10B981', '#EC4899', '#F59E0B']
+const HUES = ['#F0262F', '#E3262E', '#8B5CF6', '#0EA5E9', '#10B981', '#EC4899', '#F59E0B']
 export const hue = (s: string) => HUES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length]
 const KIND_ICON = { practice: ClipboardList, course: BookOpen, game: Gamepad2, assignment: FileText } as const
 const A = t.asg
@@ -98,7 +98,6 @@ export default function Classes() {
             const n = counts[c.id]
             return (
               <Link key={c.id} to={`/admin/classes/${c.id}`} className="card card-hover group flex flex-col gap-4 overflow-hidden p-5">
-                <span className="pointer-events-none absolute -right-10 -top-12 h-32 w-32 rounded-full opacity-[.16] blur-2xl transition group-hover:opacity-30" style={{ background: hue(c.name) }} />
                 <div className="flex items-center gap-3">
                   <ClassAvatar name={c.name} />
                   <div className="min-w-0">
@@ -264,9 +263,9 @@ function TaskForm({ cid, initial, onDone }: { cid: string; initial?: ClassTask; 
     <div className="max-h-64 overflow-y-auto rounded-xl border border-line scrollbar-thin" role="listbox">
       {!items ? <div className="p-3"><div className="skeleton h-11" /></div> : items.length === 0 ? <p className="p-6 text-center text-sm text-muted">{empty}</p> : items.map((x) => (
         <button key={x.id} type="button" role="option" aria-selected={picked?.id === x.id} onClick={() => setPicked({ id: x.id, title: x.title, pin: x.pin })}
-          className={`flex w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left text-sm last:border-b-0 ${picked?.id === x.id ? 'bg-orange-500/10' : 'hover:bg-white/[.04]'}`}>
+          className={`flex w-full items-center gap-3 border-b border-line px-3 py-2.5 text-left text-sm last:border-b-0 ${picked?.id === x.id ? 'bg-brand/10' : 'hover:bg-white/[.04]'}`}>
           <span className="min-w-0 flex-1"><span className="block truncate font-semibold">{x.title}</span>{x.sub && <span className="text-xs text-muted">{x.sub}</span>}</span>
-          {picked?.id === x.id && <CheckCircle2 className="h-4 w-4 text-orange-300" />}
+          {picked?.id === x.id && <CheckCircle2 className="h-4 w-4 text-accent" />}
         </button>
       ))}
     </div>
@@ -499,7 +498,7 @@ function ResultsTab({ cid, members, tasks, results }: { cid: string; members: Me
               )
             })}
             <tr className="bg-white/[.02]">
-              <td className="sticky left-0 z-[1] bg-raised text-xs font-semibold uppercase tracking-wider text-muted">{C2.summary}</td>
+              <td className="sticky left-0 z-[1] bg-raised text-xs font-semibold text-muted">{C2.summary}</td>
               {cols.map((c) => { const a = colAvg(c); return <td key={c.id} className="text-center font-semibold tabular">{c.kind === 'practice' && a != null ? `${a}%` : '—'}</td> })}
               <td />
             </tr>

@@ -54,7 +54,7 @@ export function PlayerQA({ gameId, uid, name }: { gameId: string; uid: string; n
                 {items.length === 0 && <li className="py-6 text-center text-sm text-white/50">{t.qa.empty}</li>}
                 {items.map((q) => (
                   <li key={q.id} className={`flex items-start gap-3 rounded-2xl bg-white/[.06] p-3 ${q.answered ? 'opacity-50' : ''}`}>
-                    <button type="button" onClick={() => void vote(q)} className={`flex shrink-0 flex-col items-center rounded-xl px-2 py-1 text-xs font-bold ${q.votes.includes(uid) ? 'text-orange-300' : 'text-white/60'}`} aria-pressed={q.votes.includes(uid)}>
+                    <button type="button" onClick={() => void vote(q)} className={`flex shrink-0 flex-col items-center rounded-xl px-2 py-1 text-xs font-bold ${q.votes.includes(uid) ? 'text-accent' : 'text-white/60'}`} aria-pressed={q.votes.includes(uid)}>
                       <ThumbsUp className="h-4 w-4" />{q.votes.length}
                     </button>
                     <div className="min-w-0 flex-1"><p className="text-sm">{q.text}</p><p className="mt-1 text-[11px] text-white/45">{q.name}{q.answered ? ` · ${t.qa.answered}` : ''}</p></div>
@@ -75,12 +75,12 @@ export function HostQA({ gameId, onClose }: { gameId: string; onClose: () => voi
   const set = (id: string, patch: Partial<QAItem>) => updateDoc(doc(db, 'games', gameId, 'qa', id), patch).catch(() => {})
   return (
     <div className="absolute inset-y-0 right-0 z-40 flex w-[38%] min-w-[420px] flex-col gap-4 border-l border-white/10 bg-night/95 p-6 backdrop-blur-xl">
-      <div className="flex items-center justify-between"><h2 className="flex items-center gap-3 text-3xl font-black"><MessageCircleQuestion className="h-8 w-8 text-orange-400" />{t.qa.title}</h2><button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={t.app.close}><X /></button></div>
+      <div className="flex items-center justify-between"><h2 className="flex items-center gap-3 text-3xl font-black"><MessageCircleQuestion className="h-8 w-8 text-accent" />{t.qa.title}</h2><button className="btn btn-ghost btn-icon" onClick={onClose} aria-label={t.app.close}><X /></button></div>
       <ul className="scrollbar-thin flex flex-col gap-3 overflow-auto">
         {items.length === 0 && <li className="py-10 text-center text-xl text-white/50">{t.qa.empty}</li>}
         {items.map((q) => (
           <motion.li layout key={q.id} className={`glass flex items-start gap-4 p-4 ${q.answered ? 'opacity-40' : ''}`}>
-            <span className="flex shrink-0 flex-col items-center text-lg font-black text-orange-300"><ThumbsUp className="h-5 w-5" />{q.votes.length}</span>
+            <span className="flex shrink-0 flex-col items-center text-lg font-black text-accent"><ThumbsUp className="h-5 w-5" />{q.votes.length}</span>
             <div className="min-w-0 flex-1"><p className="text-2xl leading-snug">{q.text}</p><p className="mt-1 text-sm text-white/50">{q.name}</p></div>
             <div className="flex shrink-0 flex-col gap-1">
               <button className="btn btn-ghost btn-icon btn-sm" title={t.qa.markAnswered} onClick={() => void set(q.id, { answered: !q.answered })}><Check /></button>

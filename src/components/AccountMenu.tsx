@@ -66,7 +66,7 @@ export function AccountMenu({ uid, name, email, photo, badge, links, compact = f
       </nav>
       <ThemeRow />
       <div className="border-t border-line p-1.5">
-        <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted"><Globe className="h-3.5 w-3.5" />{t.menu.language}</p>
+        <p className="flex items-center gap-2 px-3 pb-1 pt-2 text-[10.5px] font-semibold text-muted"><Globe className="h-3.5 w-3.5" />{t.menu.language}</p>
         <LangList onPick={close} />
       </div>
       <div className="border-t border-line p-1.5">

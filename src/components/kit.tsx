@@ -47,7 +47,7 @@ export function OptionCards<T extends string | number>({ value, options, onChang
         const on = o.value === value
         return (
           <motion.button key={String(o.value)} type="button" role="radio" aria-checked={on} whileTap={{ scale: 0.98 }} onClick={() => onChange(o.value)}
-            className={`relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition ${on ? 'border-orange-400/60 bg-orange-500/[.07] shadow-[0_0_0_3px_rgba(255,90,31,.15)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.04]'}`}>
+            className={`relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition ${on ? 'border-brand/60 bg-brand/[.07] shadow-[0_0_0_3px_rgba(227,38,46,.15)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.04]'}`}>
             <span className={on ? 'icon-tile-solid' : 'icon-tile'}>{o.icon ? <o.icon className="h-5 w-5" /> : <span className="text-lg">{o.emoji}</span>}</span>
             <span className="text-sm font-semibold">{o.title}</span>
             {o.desc && <span className="text-xs leading-relaxed text-muted">{o.desc}</span>}
@@ -127,8 +127,7 @@ export function Tabs<T extends string>({ value, tabs, onChange, id = 'tabs' }: {
 export function EmptyState({ icon: Icon, title, text, action, className = '' }: { icon: LucideIcon; title: string; text?: string; action?: ReactNode; className?: string }) {
   return (
     <div className={`card flex flex-col items-center gap-3 px-6 py-12 text-center ${className}`}>
-      <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-white/[.03] text-orange-300">
-        <span className="absolute inset-0 rounded-2xl opacity-40 blur-xl" style={{ background: 'var(--grad)' }} />
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl border border-line bg-white/[.03] text-accent">
         <Icon className="relative h-6 w-6" />
       </span>
       <h3 className="font-sans text-base font-semibold">{title}</h3>

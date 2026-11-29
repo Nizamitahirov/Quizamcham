@@ -10,7 +10,6 @@ import { loadCatalogItem, reportQuiz, saveAttempt, submitAttempt, useAccount, ty
 import { toPublic } from '../../lib/gameEngine'
 import { evaluateAnswer, SCORED_TYPES } from '../../lib/scoring'
 import { LOCALE, t } from '../../i18n/az'
-import { FuturisticBg } from '../../components/FuturisticBg'
 import { Logo } from '../../components/Brand'
 import { Spinner } from '../../components/ui'
 import { AnswerTile } from '../../components/AnswerTile'
@@ -41,8 +40,7 @@ export default function Practice() {
 
 function Shell({ children, title, report }: { children: React.ReactNode; title?: string; report?: React.ReactNode }) {
   return (
-    <div className="noise relative flex min-h-dvh flex-col overflow-hidden bg-night text-[#fff]">
-      <FuturisticBg floor={false} intensity={0.5} />
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-app text-fg">
       <header className="relative z-30 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-5">
         <Link to="/learn" className="btn btn-ghost btn-icon" aria-label={A.toCatalog}><ArrowLeft className="h-4 w-4" /></Link>
         <Logo size={28} />
@@ -219,7 +217,7 @@ function Run({ item, uid, onRetry }: { item: CatalogItem; uid: string; onRetry: 
                     : <div className="flex flex-col gap-2">{correctOpts.map(({ o, idx }) => <AnswerTile key={o.id} index={idx} text={o.text} disabled />)}</div>}
             </div>
           )}
-          {q.explanation && <div className="glass p-3 text-sm leading-relaxed"><b className="text-orange-300">💡 {A.explanation}:</b> {q.explanation}</div>}
+          {q.explanation && <div className="glass p-3 text-sm leading-relaxed"><b className="text-accent">💡 {A.explanation}:</b> {q.explanation}</div>}
           <button className="btn btn-primary btn-lg" onClick={next}>{i + 1 >= qs.length ? A.finishQ : A.nextQ}<ArrowRight /></button>
         </div>
       )}

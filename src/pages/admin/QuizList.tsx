@@ -174,9 +174,9 @@ export default function QuizList() {
       {entries.map(([key, label, n, Icon]) => {
         const on = folder === key || (isReal(key) && !!folder && same(folder, key))
         return (
-          <div key={key ?? '_all'} {...dropProps(key)} className={`group flex items-center rounded-lg transition ${dragOver !== null && dragOver === key ? 'bg-orange-500/15 ring-1 ring-orange-400/50' : on ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
+          <div key={key ?? '_all'} {...dropProps(key)} className={`group flex items-center rounded-lg transition ${dragOver !== null && dragOver === key ? 'bg-brand/15 ring-1 ring-brand/50' : on ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
             <button className="flex min-w-0 flex-1 items-center gap-2.5 px-3 py-2 text-left text-[13.5px] font-medium" onClick={() => setFolder(key)}>
-              {on && isReal(key) ? <FolderOpen className="h-4 w-4 shrink-0 text-orange-300" /> : <Icon className={`h-4 w-4 shrink-0 ${on ? 'text-orange-300' : ''}`} />}
+              {on && isReal(key) ? <FolderOpen className="h-4 w-4 shrink-0 text-accent" /> : <Icon className={`h-4 w-4 shrink-0 ${on ? 'text-accent' : ''}`} />}
               <span className="truncate">{label}</span>
               <span className="ml-auto text-xs tabular text-muted">{n}</span>
             </button>
@@ -215,7 +215,7 @@ export default function QuizList() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
           <aside className="hidden lg:block">
-            <p className="mb-2 px-3 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted/70">{L.folders}</p>
+            <p className="mb-2 px-3 text-[10.5px] font-semibold text-muted/70">{L.folders}</p>
             {folderNav}
           </aside>
           <div className="min-w-0">

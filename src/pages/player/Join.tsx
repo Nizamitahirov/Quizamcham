@@ -156,7 +156,7 @@ export default function Join() {
             <li key={label} className="flex flex-1 items-center gap-2">
               <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${i <= cur ? 'text-[#fff]' : 'bg-white/10 text-white/50'}`} style={i <= cur ? { background: 'var(--grad)' } : undefined}>{i + 1}</span>
               <span className={`text-xs font-bold ${i <= cur ? 'text-[#fff]' : 'text-white/45'}`}>{label}</span>
-              {i < steps.length - 1 && <span className={`h-0.5 flex-1 rounded-full ${i < cur ? 'bg-orange-500' : 'bg-white/10'}`} />}
+              {i < steps.length - 1 && <span className={`h-0.5 flex-1 rounded-full ${i < cur ? 'bg-brand' : 'bg-white/10'}`} />}
             </li>
           ))}
         </ol>
@@ -180,7 +180,7 @@ export default function Join() {
         ) : (
           <motion.form initial={{ x: 60, opacity: 0 }} animate={{ x: 0, opacity: 1 }} className="flex flex-col gap-4" onSubmit={(e) => { e.preventDefault(); void doJoin() }}>
             <div>
-              <p className="text-sm font-bold text-orange-300">{t.join.hello}</p>
+              <p className="text-sm font-bold text-accent">{t.join.hello}</p>
               <h1 className="text-3xl font-black">{t.join.profileTitle}</h1>
             </div>
             <div className="glass grid grid-cols-2 gap-3 p-4">

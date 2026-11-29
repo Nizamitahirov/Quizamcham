@@ -89,20 +89,19 @@ export default function PlayerResults({ game, player }: { game: Game; player: Pl
   return (
     <div className="flex flex-col gap-4 pb-6">
       <motion.div initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring' }} className="glass-strong gradient-border relative flex flex-col items-center gap-2 overflow-hidden p-6 text-center" id="result-card">
-        <div className="pointer-events-none absolute -top-24 h-48 w-72 rounded-full opacity-50 blur-3xl" style={{ background: 'var(--grad)' }} />
         {rank >= 1 && rank <= 3 && <div className="absolute right-2 top-2 z-10"><PlaceBadge place={rank} size={64} /></div>}
         <div className="relative rounded-full p-1.5" style={{ background: 'var(--grad)' }}><Avatar avatar={player.avatar} size={104} /></div>
         <p className="relative text-xl font-black">{player.firstName} {player.lastName}</p>
         {rank > 0 && <p className="font-display text-grad relative text-6xl font-black">{t.results.place(rank)}</p>}
         <p className="relative text-sm font-semibold text-white/60">{rank === 1 ? t.results.champion : rank > 0 && rank <= 3 ? t.results.podium : t.results.thanks}</p>
         <div className="relative mt-2 w-full rounded-2xl p-4" style={{ background: 'var(--grad)' }}>
-          <div className="text-xs font-bold uppercase tracking-widest text-white/80">{t.results.totalScore}</div>
+          <div className="text-xs font-bold text-white/80">{t.results.totalScore}</div>
           <div className="font-display text-5xl font-black"><AnimatedNumber value={player.score} /></div>
         </div>
         <div className="relative grid w-full grid-cols-2 gap-2">
           {stats.map((s) => (
             <div key={s.label} className="rounded-2xl bg-white/[.06] p-3">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-white/50">{s.label}</div>
+              <div className="text-[10px] font-bold text-white/50">{s.label}</div>
               <div className="font-display text-2xl font-black">{s.value}</div>
             </div>
           ))}
@@ -120,7 +119,7 @@ export default function PlayerResults({ game, player }: { game: Game; player: Pl
           <p className="label-dark">{t.awards.title}</p>
           <ul className="flex flex-col gap-2">
             {game.awards!.map((a, i) => (
-              <li key={a.key + i} className="flex items-center gap-3"><Avatar avatar={a.avatar} size={32} /><span className="flex-1 text-sm font-bold">{a.name}</span><span className="text-xs font-bold text-orange-300">{t.awards[a.key]} · {a.value}</span></li>
+              <li key={a.key + i} className="flex items-center gap-3"><Avatar avatar={a.avatar} size={32} /><span className="flex-1 text-sm font-bold">{a.name}</span><span className="text-xs font-bold text-accent">{t.awards[a.key]} · {a.value}</span></li>
             ))}
           </ul>
         </div>

@@ -10,7 +10,7 @@ import { Switch } from './kit'
 export function Spinner({ label = t.app.loading }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 p-8" role="status">
-      <span className="h-8 w-8 animate-spin rounded-full border-[3px]" style={{ borderColor: 'rgba(255,255,255,.1)', borderTopColor: '#FF5A1F' }} />
+      <span className="h-8 w-8 animate-spin rounded-full border-[3px]" style={{ borderColor: 'rgba(255,255,255,.1)', borderTopColor: '#E3262E' }} />
       <span className="text-sm text-muted">{label}</span>
     </div>
   )

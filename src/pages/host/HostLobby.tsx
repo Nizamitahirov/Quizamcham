@@ -99,7 +99,7 @@ export function HostLobby({ game, players, onKick, plan }: HostCtx & { onKick: (
           {game.host?.name && (
             <div className="glass flex shrink-0 items-center gap-3 py-2 pl-2 pr-5">
               {game.host.photoUrl ? <img src={game.host.photoUrl} alt="" className="h-12 w-12 rounded-full object-cover" /> : game.host.avatar ? <Avatar avatar={game.host.avatar} size={48} /> : null}
-              <div><div className="text-[10px] font-bold uppercase tracking-widest text-white/50">{t.profile.trainer}</div><div className="text-lg font-bold">{game.host.name}</div>{game.host.title && <div className="text-xs text-white/55">{game.host.title}</div>}</div>
+              <div><div className="text-[10px] font-bold text-white/50">{t.profile.trainer}</div><div className="text-lg font-bold">{game.host.name}</div>{game.host.title && <div className="text-xs text-white/55">{game.host.title}</div>}</div>
             </div>
           )}
           <motion.div key={players.length} initial={{ scale: 1.3 }} animate={{ scale: 1 }} className="flex shrink-0 items-center gap-3 rounded-2xl px-4 py-2 lg:px-6 lg:py-3" style={{ background: 'var(--grad)', boxShadow: 'var(--glow)' }}>
@@ -111,7 +111,7 @@ export function HostLobby({ game, players, onKick, plan }: HostCtx & { onKick: (
         <CapacityBar game={game} count={players.length} plan={plan} />
         {players.length === 0 ? (
           <div className="m-auto flex flex-col items-center gap-4 text-center text-xl text-white/60 lg:gap-5 lg:text-3xl">
-            <motion.span animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}><Smartphone className="h-14 w-14 text-orange-400 lg:h-24 lg:w-24" /></motion.span>
+            <motion.span animate={{ y: [0, -14, 0] }} transition={{ repeat: Infinity, duration: 1.6 }}><Smartphone className="h-14 w-14 text-accent lg:h-24 lg:w-24" /></motion.span>
             {t.host.waitingPlayers}
           </div>
         ) : (

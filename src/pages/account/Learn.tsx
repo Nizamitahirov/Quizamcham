@@ -133,7 +133,7 @@ export default function Learn() {
             )}
           </div>
           <div className="card overflow-hidden">
-            <h3 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-sans text-sm font-semibold"><Target className="h-4 w-4 text-orange-300" />{A.recent}</h3>
+            <h3 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-sans text-sm font-semibold"><Target className="h-4 w-4 text-accent" />{A.recent}</h3>
             {attempts.length === 0 ? <p className="px-5 py-6 text-sm text-muted">{A.noAttempts}</p> : (
               <ul className="divide-y divide-line">
                 {attempts.slice(0, 8).map((a) => (
@@ -158,7 +158,6 @@ function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon:
   const R = 46, C = 2 * Math.PI * R
   return (
     <section className="card hairline-top relative grid gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
-      <span className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-25 blur-3xl" style={{ background: 'var(--grad)' }} />
       <div className="relative flex flex-col gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{A.learnHello(name)}</h1>
@@ -177,19 +176,19 @@ function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon:
       <div className="relative flex items-center gap-6 lg:flex-col lg:justify-center lg:gap-4">
         <div className="relative h-32 w-32 shrink-0">
           <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90" aria-hidden>
-            <defs><linearGradient id="lvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#EE1D2C" /><stop offset="1" stopColor="#FF8A1A" /></linearGradient></defs>
+            <defs><linearGradient id="lvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#E3262E" /><stop offset="1" stopColor="#E3262E" /></linearGradient></defs>
             <circle cx="55" cy="55" r={R} fill="none" stroke="rgba(255,255,255,.08)" strokeWidth="9" />
             <motion.circle cx="55" cy="55" r={R} fill="none" stroke="url(#lvl)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C}
               initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - frac) }} transition={{ duration: 1, ease: 'easeOut' }} />
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`${G.level(g.level)} · ${G.xp(g.xp)}`}>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{L2.level}</span>
+            <span className="text-[10px] font-semibold text-muted">{L2.level}</span>
             <span className="font-display text-4xl font-black leading-none">{g.level}</span>
-            <span className="mt-0.5 text-[11px] font-semibold text-orange-300 tabular">{G.xp(g.xp)}</span>
+            <span className="mt-0.5 text-[11px] font-semibold text-accent tabular">{G.xp(g.xp)}</span>
           </div>
         </div>
         <div className="flex flex-col gap-1 lg:items-center lg:text-center">
-          <p className="flex items-center gap-1.5 font-semibold"><Flame className={`h-5 w-5 ${g.streak ? 'text-orange-400' : 'text-muted'}`} />{G.streak(g.streak)}</p>
+          <p className="flex items-center gap-1.5 font-semibold"><Flame className={`h-5 w-5 ${g.streak ? 'text-accent' : 'text-muted'}`} />{G.streak(g.streak)}</p>
           <p className="text-xs text-muted">{g.today ? L2.todayDone : G.practiceToday}</p>
           <p className="text-xs text-muted">{G.toNext(g.levelTo - g.xp)}</p>
         </div>
@@ -207,7 +206,7 @@ function Badges({ g }: { g: Gamify }) {
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12">
         {g.badges.map((b) => (
           <li key={b.id} title={G.names[b.id]} aria-label={`${G.names[b.id]}${b.earned ? ' ✓' : ''}`}
-            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? 'border-orange-400/25 bg-gradient-to-b from-orange-500/[.12] to-transparent' : 'border-line bg-white/[.02]'}`}>
+            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? 'border-brand/25 bg-gradient-to-b from-brand/[.12] to-transparent' : 'border-line bg-white/[.02]'}`}>
             <span className={`text-2xl ${b.earned ? '' : 'opacity-25 grayscale'}`}>{b.emoji}</span>
             <span className={`text-[11px] font-medium leading-tight ${b.earned ? 'text-fg2' : 'text-muted/60'}`}>{G.names[b.id]}</span>
           </li>

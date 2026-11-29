@@ -56,7 +56,6 @@ export default function Courses() {
               return (
                 <article key={c.id} className="card card-hover flex flex-col overflow-hidden">
                   <div className="relative flex items-start gap-4 border-b border-line p-5">
-                    <span className="pointer-events-none absolute -left-8 -top-10 h-32 w-32 rounded-full opacity-25 blur-2xl" style={{ background: 'var(--grad)' }} />
                     <span className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-white/[.05] text-3xl">{c.coverEmoji ?? '📚'}</span>
                     <div className="relative min-w-0 flex-1">
                       <h3 className="break-words font-sans text-lg font-semibold">{c.title}</h3>
@@ -146,7 +145,7 @@ function SortableItem({ it, i, onRemove }: { it: CourseItem; i: number; onRemove
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: it.quizId })
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={`flex items-center gap-2 rounded-xl border bg-raised px-2 py-2 text-sm ${isDragging ? 'relative z-10 border-orange-400/50 shadow-lg' : 'border-line'}`}>
+      className={`flex items-center gap-2 rounded-xl border bg-raised px-2 py-2 text-sm ${isDragging ? 'relative z-10 border-brand/50 shadow-lg' : 'border-line'}`}>
       <button type="button" className="cursor-grab touch-none rounded-md p-1 text-muted hover:text-fg active:cursor-grabbing" aria-label={K2.dragHint} {...attributes} {...listeners}><GripVertical className="h-4 w-4" /></button>
       <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-bold text-[#fff] tabular" style={{ background: 'var(--grad)' }}>{i + 1}</span>
       <span className="min-w-0 flex-1 truncate font-semibold">{it.title}</span>
@@ -182,7 +181,7 @@ function CourseEditor({ initial, ownerName, me, onClose, onSaved }: { initial: P
             <div className="flex flex-wrap gap-1.5">
               {EMOJIS.map((e) => (
                 <button key={e} type="button" onClick={() => setEmoji(e)} aria-pressed={emoji === e} aria-label={e}
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-xl transition ${emoji === e ? 'border-orange-400/60 bg-orange-500/10 shadow-[0_0_0_3px_rgba(255,90,31,.15)]' : 'border-line bg-white/[.03] hover:border-line-strong'}`}>{e}</button>
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-xl transition ${emoji === e ? 'border-brand/60 bg-brand/10 shadow-[0_0_0_3px_rgba(227,38,46,.15)]' : 'border-line bg-white/[.03] hover:border-line-strong'}`}>{e}</button>
               ))}
             </div>
           </Field>

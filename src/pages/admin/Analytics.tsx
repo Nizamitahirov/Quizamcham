@@ -73,7 +73,7 @@ export default function Analytics() {
             {kpis.map((k) => (
               <div key={k.label} className="card p-5">
                 <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><k.icon className="h-5 w-5" /></div>
-                <div className="text-xs font-semibold uppercase tracking-wider text-muted">{k.label}</div>
+                <div className="text-xs font-semibold text-muted">{k.label}</div>
                 <div className="mt-1 text-3xl font-black tracking-tight tabular-nums">{k.value}</div>
               </div>
             ))}
@@ -82,7 +82,7 @@ export default function Analytics() {
           <div className="grid gap-4 lg:grid-cols-2">
             <Section icon={Gamepad2} title={A.byQuiz}>
               <table className="w-full text-left text-sm">
-                <thead className="text-[11px] uppercase tracking-wider text-muted"><tr><th className="pb-2">{A.quiz}</th><th className="pb-2 text-right">{A.runs}</th><th className="pb-2 text-right">{A.people}</th><th className="pb-2 text-right">{A.acc}</th></tr></thead>
+                <thead className="text-[11px] text-muted"><tr><th className="pb-2">{A.quiz}</th><th className="pb-2 text-right">{A.runs}</th><th className="pb-2 text-right">{A.people}</th><th className="pb-2 text-right">{A.acc}</th></tr></thead>
                 <tbody>{data.byQuiz.map((q) => (
                   <tr key={q.key} className="border-t border-line"><td className="py-2 pr-2 font-semibold">{q.title}</td><td className="py-2 text-right tabular-nums">{q.runs}</td><td className="py-2 text-right tabular-nums">{q.people}</td>
                     <td className="py-2 text-right tabular-nums">{q.acc.length ? pct(q.acc.reduce((a, b) => a + b, 0) / q.acc.length) : '—'}</td></tr>
@@ -92,7 +92,7 @@ export default function Analytics() {
             <Section icon={Trophy} title={A.top} sub={A.topSub}>
               {data.top.length === 0 ? <p className="text-sm text-muted">—</p> : (
                 <table className="w-full text-left text-sm">
-                  <thead className="text-[11px] uppercase tracking-wider text-muted"><tr><th className="pb-2">{A.name}</th><th className="pb-2 text-right">{A.played}</th><th className="pb-2 text-right">{A.points}</th><th className="pb-2 text-right">{A.best}</th></tr></thead>
+                  <thead className="text-[11px] text-muted"><tr><th className="pb-2">{A.name}</th><th className="pb-2 text-right">{A.played}</th><th className="pb-2 text-right">{A.points}</th><th className="pb-2 text-right">{A.best}</th></tr></thead>
                   <tbody>{data.top.map((p) => (
                     <tr key={p.key} className="border-t border-line"><td className="py-2 font-semibold">{p.name}</td><td className="py-2 text-right tabular-nums">{p.played}</td><td className="py-2 text-right tabular-nums">{p.points.toLocaleString(LOCALE)}</td><td className="py-2 text-right tabular-nums">#{p.best}</td></tr>
                   ))}</tbody>
@@ -133,7 +133,7 @@ function WeeklyColumns({ weeks }: { weeks: { start: Date; value: number; games: 
         {weeks.map((w, i) => (
           <div key={i} className="relative flex flex-1 items-end justify-center" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0}
             aria-label={`${A.weekOf(fmt(w.start))}: ${w.value} ${A.people}, ${w.games} ${A.runs}`}>
-            <div className="w-full max-w-7 rounded-t-[4px] transition-opacity" style={{ height: `${(w.value / max) * 100}%`, minHeight: w.value ? 3 : 0, background: '#E8202A', opacity: hover === null || hover === i ? 1 : 0.45 }} />
+            <div className="w-full max-w-7 rounded-t-[4px] transition-opacity" style={{ height: `${(w.value / max) * 100}%`, minHeight: w.value ? 3 : 0, background: '#E3262E', opacity: hover === null || hover === i ? 1 : 0.45 }} />
             {hover === i && (
               <div className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-lg border border-line-strong bg-raised2 px-3 py-2 text-xs shadow-lg text-[#fff] shadow-lg">
                 <div className="font-bold">{A.weekOf(fmt(w.start))}</div>

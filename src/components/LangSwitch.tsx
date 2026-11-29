@@ -20,7 +20,7 @@ export function LangList({ onPick }: { onPick?: () => void }) {
           className={`flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-sm transition ${cur === l.code ? 'bg-white/[.07] text-fg' : 'text-fg2 hover:bg-white/[.05] hover:text-fg'}`}>
           <span className="text-base leading-none" aria-hidden>{l.flag}</span>
           <span className="flex-1 font-medium">{l.name}</span>
-          {cur === l.code && <Check className="h-4 w-4 text-orange-300" />}
+          {cur === l.code && <Check className="h-4 w-4 text-accent" />}
         </button>
       ))}
     </div>
@@ -42,7 +42,7 @@ export function LangSwitch({ className = '' }: { dark?: boolean; className?: str
     <div ref={ref} className={`relative ${className}`}>
       <button type="button" onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} aria-label={`${t.menu.language}: ${currentLang().toUpperCase()}`}
         className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-white/[.04] px-3 text-xs font-semibold text-fg2 transition hover:border-line-strong hover:text-fg">
-        <Globe className="h-4 w-4" /><span className="uppercase">{currentLang()}</span><ChevronDown className={`h-3.5 w-3.5 opacity-60 transition ${open ? 'rotate-180' : ''}`} />
+        <Globe className="h-4 w-4" /><span className="">{currentLang()}</span><ChevronDown className={`h-3.5 w-3.5 opacity-60 transition ${open ? 'rotate-180' : ''}`} />
       </button>
       <AnimatePresence>
         {open && (

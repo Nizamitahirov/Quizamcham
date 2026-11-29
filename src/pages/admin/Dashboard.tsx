@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { fmtDateTime } from '../../lib/format'
 import { Link, useNavigate, useOutletContext } from 'react-router-dom'
-import { motion } from 'framer-motion'
 import type { Timestamp } from 'firebase/firestore'
 import { ArrowRight, Copy, Link2, RefreshCw, Bot, Gamepad2, ListChecks, Play, Plus, QrCode, Target, Users, Sparkles } from 'lucide-react'
 import { createQuiz, listGames, listQuizzes, loadProfile, parseQuizJson } from '../../firebase/db'
@@ -70,31 +69,28 @@ export default function Dashboard() {
   ]
   return (
     <div className="mx-auto max-w-7xl p-4 sm:p-8">
-      <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="noise clip-round relative isolate mb-6 overflow-hidden rounded-3xl bg-night p-6 text-[#fff] sm:p-8">
-        <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full opacity-60 blur-3xl" style={{ background: '#FF7A1A' }} />
-        <div className="pointer-events-none absolute -bottom-28 left-10 h-72 w-72 rounded-full opacity-50 blur-3xl" style={{ background: '#E8202A' }} />
-        <div className="relative flex flex-wrap items-center gap-6">
-          <div className="mr-auto min-w-0 max-w-full">
-            <h1 className="break-words text-2xl font-black sm:text-3xl">{t.admin.welcome(name)}</h1>
-            <p className="mt-1 text-white/65">{t.admin.welcomeSub}</p>
-          </div>
-          {admin.perms.createQuiz && (
-            <div className="flex flex-wrap gap-2">
-              <button className="btn btn-primary" onClick={async () => nav(`/admin/quiz/${await createQuiz(user!.uid, { title: t.admin.untitled })}`)}><Plus />{t.admin.newQuiz}</button>
-              <button className="btn btn-ghost" onClick={() => setAi(true)}><Bot />AI</button>
-            </div>
-          )}
+      {/* səhifə başlığı: kağız üzərində sadə başlıq (tez-tez açılan səhifə — giriş animasiyası yoxdur) */}
+      <section className="mb-8 flex flex-wrap items-end gap-4">
+        <div className="mr-auto min-w-0 max-w-full">
+          <h1 className="break-words text-2xl sm:text-[32px]">{t.admin.welcome(name)}</h1>
+          <p className="mt-1 text-fg2">{t.admin.welcomeSub}</p>
         </div>
-      </motion.section>
+        {admin.perms.createQuiz && (
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-secondary" onClick={() => setAi(true)}><Bot />AI</button>
+            <button className="btn btn-primary" onClick={async () => nav(`/admin/quiz/${await createQuiz(user!.uid, { title: t.admin.untitled })}`)}><Plus />{t.admin.newQuiz}</button>
+          </div>
+        )}
+      </section>
 
       {maint && <p className="mb-4 rounded-xl bg-green-500/10 px-4 py-2 text-sm font-semibold text-green-300" role="status">{maint}</p>}
       <div className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {cards.map((c, i) => (
-          <motion.div key={c.label} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 * i }} className="card p-5">
+        {cards.map((c) => (
+          <div key={c.label} className="card p-5">
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-brand" style={{ background: 'var(--grad-soft)' }}><c.icon className="h-5 w-5" /></div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-muted">{c.label}</div>
+            <div className="text-xs font-semibold text-muted">{c.label}</div>
             <div className="mt-1 text-3xl font-black tracking-tight">{c.value}</div>
-          </motion.div>
+          </div>
         ))}
       </div>
 

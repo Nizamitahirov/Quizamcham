@@ -11,7 +11,7 @@ export function HostLeaderboard({ game }: { game: Game }) {
     <div className={`mx-auto grid w-full flex-1 gap-8 p-8 ${game.teamBoard?.length ? 'max-w-7xl grid-cols-[1fr_1.4fr]' : 'max-w-5xl'}`}>
       {(game.teamBoard?.length ?? 0) > 0 && <div><h2 className="mb-4 text-4xl font-black">{t.teamsUi.board}</h2><TeamBoard rows={game.teamBoard!} big /></div>}
       <div className="flex flex-col gap-6">
-        <h1 className="flex items-center justify-center gap-4 text-center text-6xl font-black"><Trophy className="h-14 w-14 text-orange-400" />{t.game.leaderboard}</h1>
+        <h1 className="flex items-center justify-center gap-4 text-center text-6xl font-black"><Trophy className="h-14 w-14 text-accent" />{t.game.leaderboard}</h1>
         <Leaderboard entries={game.leaderboard} big max={8} />
       </div>
     </div>

@@ -329,7 +329,7 @@ function HostConsole({ gameId, uid, isOwner, plan }: { gameId: string; uid: stri
   const isQ = game.phase === 'question' && game.currentQuestion?.type !== 'slide'
 
   return (
-    <div className={`noise relative flex h-dvh flex-col overflow-hidden ${game.phase === 'podium' ? 'bg-brand' : 'bg-night'}`} style={brandVars(game.brand)}>
+    <div className={`noise relative flex h-dvh flex-col overflow-hidden ${'bg-night'}`} style={brandVars(game.brand)}>
       {game.phase !== 'podium' && <FuturisticBg floor={game.phase === 'lobby' || game.phase === 'leaderboard'} intensity={isQ ? 0.5 : 1} />}
       {(game.phase === 'podium' || game.phase === 'leaderboard') && <FloatingShapes count={16} />}
       <FloatingEmojis items={flying.items} size={64} />
@@ -343,7 +343,7 @@ function HostConsole({ gameId, uid, isOwner, plan }: { gameId: string; uid: stri
       )}
       <header className="relative z-20 flex items-center gap-2 px-4 pt-4 sm:gap-4 lg:px-8 lg:pt-5">
         <BrandLogo brand={game.brand} size={36} mono={game.phase === 'podium'} />
-        {game.brand && <span className="hidden text-[10px] font-semibold uppercase tracking-widest text-white/40 sm:inline">Jabr</span>}
+        {game.brand && <span className="hidden text-[10px] font-semibold text-white/40 sm:inline">Jabr</span>}
         <span className="chip chip-dark"><span className="h-2 w-2 animate-pulse rounded-full bg-red-500" />{t.host.live}</span>
         {game.phase !== 'lobby' && game.phase !== 'finished' && (
           <div className="mx-2 h-2 flex-1 overflow-hidden rounded-full bg-white/10 lg:mx-6">

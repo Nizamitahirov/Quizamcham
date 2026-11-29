@@ -274,7 +274,7 @@ function RolePermissions({ editable, access, onSaved, className = '' }: { editab
       <div className="divide-y divide-line md:hidden">
         {PERM_GROUPS.map((g) => (
           <div key={g.key}>
-            <p className="bg-surface/70 px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-muted">{T.groups[g.key]}</p>
+            <p className="bg-surface/70 px-5 py-2 text-[11px] font-bold text-muted">{T.groups[g.key]}</p>
             {g.perms.map((k) => (
               <div key={k} className="border-t border-line px-5 py-3">
                 <div className="font-semibold">{T.perms[k]}</div>
@@ -296,7 +296,7 @@ function RolePermissions({ editable, access, onSaved, className = '' }: { editab
       <div className="hidden overflow-x-auto md:block">
         <table className="w-full min-w-[640px] text-sm">
           <thead>
-            <tr className="border-b border-line text-left text-xs uppercase tracking-wide text-muted">
+            <tr className="border-b border-line text-left text-xs text-muted">
               <th className="px-5 py-3 font-semibold" />
               {(['super', 'admin', 'trainer'] as Role[]).map((r) => <th key={r} className="w-40 px-3 py-3 text-center font-semibold"><RoleChip role={r} /></th>)}
             </tr>
@@ -328,7 +328,7 @@ function RolePermissions({ editable, access, onSaved, className = '' }: { editab
 function PermGroup({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <>
-      <tr className="bg-surface/70"><td colSpan={4} className="px-5 py-2 text-[11px] font-bold uppercase tracking-wider text-muted">{title}</td></tr>
+      <tr className="bg-surface/70"><td colSpan={4} className="px-5 py-2 text-[11px] font-bold text-muted">{title}</td></tr>
       {children}
     </>
   )

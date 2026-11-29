@@ -70,7 +70,7 @@ export function LegalModal({ ids, open, onClose, onAccept }: { ids: LegalId[]; o
 /** Mətn içində kiçik "Ətraflı" düyməsi — label-in checkbox-unu dəyişmədən modalı açır. */
 export function LegalLink({ onOpen, label }: { onOpen: () => void; label?: string }) {
   return (
-    <button type="button" className="font-semibold text-orange-300 underline-offset-2 hover:underline"
+    <button type="button" className="font-semibold text-accent underline-offset-2 hover:underline"
       onClick={(e) => { e.preventDefault(); e.stopPropagation(); onOpen() }}>{label ?? t.legal.more}</button>
   )
 }

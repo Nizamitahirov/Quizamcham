@@ -11,7 +11,6 @@ import { t } from '../../i18n/az'
 import { Spinner } from '../../components/ui'
 import { Logo } from '../../components/Brand'
 import { LangSwitch } from '../../components/LangSwitch'
-import { FuturisticBg } from '../../components/FuturisticBg'
 
 const ICONS = [Radio, Bot, BarChart3]
 
@@ -92,8 +91,7 @@ export default function Login() {
   )
   return (
     <div className="grid min-h-dvh bg-app lg:grid-cols-2">
-      <div className="noise relative hidden flex-col justify-between overflow-hidden bg-night p-12 text-[#fff] lg:flex">
-        <FuturisticBg />
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r border-line bg-raised p-12 text-fg lg:flex">
         <div className="relative"><Logo size={44} sub="Live quiz platform" /></div>
         <div className="relative space-y-6">
           <h1 className="max-w-md text-4xl font-black leading-tight">{t.admin.brandTitle.split(' ').slice(0, 2).join(' ')} <span className="text-grad">{t.admin.brandTitle.split(' ').slice(2).join(' ')}</span></h1>
@@ -120,7 +118,7 @@ export default function Login() {
               </div>
             </div>
             <div>
-              <div className="flex items-baseline justify-between gap-2"><label className="label" htmlFor="pw">{t.admin.password}</label><button type="button" onClick={() => go('forgot')} className="mb-1.5 text-xs font-semibold text-orange-300 hover:underline">{F.link}</button></div>
+              <div className="flex items-baseline justify-between gap-2"><label className="label" htmlFor="pw">{t.admin.password}</label><button type="button" onClick={() => go('forgot')} className="mb-1.5 text-xs font-semibold text-accent hover:underline">{F.link}</button></div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
                 <input id="pw" className="input px-9" type={show ? 'text' : 'password'} autoComplete="current-password" value={pw} onChange={(e) => setPw(e.target.value)} required />
@@ -131,7 +129,7 @@ export default function Login() {
             </div>
             {err && <p className="rounded-xl bg-red-500/10 px-3 py-2 text-sm font-semibold text-red-300" role="alert">{err}</p>}
             <button className="btn btn-primary w-full" disabled={busy}>{busy ? t.admin.signingIn : <><LogIn />{t.admin.signIn}</>}</button>
-            <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wider text-muted"><span className="h-px flex-1 bg-line" />{t.admin.or}<span className="h-px flex-1 bg-line" /></div>
+            <div className="flex items-center gap-3 text-xs font-semibold text-muted"><span className="h-px flex-1 bg-line" />{t.admin.or}<span className="h-px flex-1 bg-line" /></div>
             <button type="button" className="btn btn-secondary w-full" disabled={busy} onClick={() => void google()}><GoogleIcon />{t.acct.google}</button>
             <p className="text-center text-sm text-muted">{t.admin.noAccount} <Link to="/start" className="font-bold text-red-300 hover:underline">{t.acct.signUp} · {t.acct.freeTrial}</Link></p>
           </div>

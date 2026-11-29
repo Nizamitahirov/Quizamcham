@@ -37,10 +37,10 @@ export function TimerRing({ endsAt, total, size = 72, pausedMs, sound = true, on
     <div className={`relative shrink-0 ${danger ? 'pulse-red' : ''}`} style={{ width: size, height: size }} role="timer" aria-label={`${sec}`}>
       <svg viewBox="0 0 100 100" width={size} height={size} className="-rotate-90">
         <defs>
-          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#FFB020" /><stop offset="100%" stopColor="#FF4D1F" /></linearGradient>
+          <linearGradient id={gid} x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stopColor="#F4F3EF" /><stop offset="100%" stopColor="#F4F3EF" /></linearGradient>
         </defs>
-        <circle cx="50" cy="50" r={r} fill="rgba(10,11,22,.55)" stroke="rgba(255,255,255,.12)" strokeWidth="8" />
-        <circle cx="50" cy="50" r={r} fill="none" stroke={danger ? '#ef4444' : `url(#${gid})`} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} style={{ filter: `drop-shadow(0 0 6px ${danger ? '#ef4444' : '#FF7A1A'})` }} />
+        <circle cx="50" cy="50" r={r} fill="rgba(14,14,16,.6)" stroke="rgba(255,255,255,.12)" strokeWidth="8" />
+        <circle cx="50" cy="50" r={r} fill="none" stroke={danger ? '#ef4444' : `url(#${gid})`} strokeWidth="8" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * (1 - frac)} />
       </svg>
       <span className="font-display absolute inset-0 flex items-center justify-center font-black tabular-nums text-[#fff]" style={{ fontSize: size * 0.34 }}>
         {pausedMs != null ? <Pause style={{ width: size * 0.34, height: size * 0.34 }} /> : sec}

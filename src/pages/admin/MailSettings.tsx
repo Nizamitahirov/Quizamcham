@@ -80,7 +80,7 @@ function CheckRow({ c, onCopy }: { c: MailCheck; onCopy: (v: string) => void }) 
         {c.value && c.value !== '—' && <p className="mt-1 break-all font-mono text-[11px] text-muted"><span className="font-sans font-semibold text-fg2">{M.current}: </span>{c.value}</p>}
         {!c.ok && c.expected && (
           <div className="mt-2 rounded-xl border border-line bg-white/[.03] p-3">
-            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{M.record}<span className="chip chip-muted normal-case tracking-normal">{c.expected.type}</span></div>
+            <div className="mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-muted">{M.record}<span className="chip chip-muted normal-case tracking-normal">{c.expected.type}</span></div>
             <div className="grid gap-1.5 text-xs">
               {[c.expected.name, c.expected.value].map((v, i) => (
                 <div key={i} className="flex min-w-0 items-start gap-2">

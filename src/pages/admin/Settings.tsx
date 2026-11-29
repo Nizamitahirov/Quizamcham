@@ -36,7 +36,7 @@ export default function Settings() {
         <Section icon={SlidersHorizontal} title={S.appTitle}>
           <div className="flex flex-col gap-5">
             <Field label={S.appDefaultTime}><Segmented size="sm" value={s.defaultTime} options={TIME_OPTIONS.map((x) => ({ value: x, label: t.editor.sec(x) }))} onChange={(defaultTime) => setS({ ...s, defaultTime })} /></Field>
-            <Field label={`${S.appMusicVolume}: ${s.musicVolume}`}><input type="range" min={0} max={100} value={s.musicVolume} className="w-full accent-[#E8202A]" onChange={(e) => setS({ ...s, musicVolume: Number(e.target.value) })} /></Field>
+            <Field label={`${S.appMusicVolume}: ${s.musicVolume}`}><input type="range" min={0} max={100} value={s.musicVolume} className="w-full accent-[#E3262E]" onChange={(e) => setS({ ...s, musicVolume: Number(e.target.value) })} /></Field>
             <Field label={S.brandText}><input className="input" value={s.brandText} maxLength={40} onChange={(e) => setS({ ...s, brandText: e.target.value })} /></Field>
           </div>
         </Section>
