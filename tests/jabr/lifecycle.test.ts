@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initializeTestEnvironment, type RulesTestEnvironment } from './rules-unit-testing'
 import { doc, getDoc, setDoc, Timestamp } from '../../src/lib/jdb/firestore'
-import { dueReminder } from '../../server/src/lifecycle'
+import { dueReminder } from '../../server/src/reminderRule'
 
 const DAY = 86_400_000
 let env: RulesTestEnvironment

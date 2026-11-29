@@ -459,7 +459,8 @@ describe('qeydiyyat, sınaq, kataloq, lisenziya', () => {
   })
   it('sınağı bitmiş təlimçi pulsuz plandadır: quiz yaradır, oyunda ən çox 10 iştirakçı; lisenziya ilə limit yoxdur', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'admins', G), { ...trial(`${G}@gmail.com`), createdAt: Timestamp.fromMillis(Date.now() - 4 * 86400000) })
+      // ilk canlı oyunu artıq keçirib (firstGameAt) — yeni oyun sınağı yenidən açmır, pulsuz plan qalır
+      await setDoc(doc(ctx.firestore(), 'admins', G), { ...trial(`${G}@gmail.com`), createdAt: Timestamp.fromMillis(Date.now() - 4 * 86400000), firstGameAt: Timestamp.fromMillis(Date.now() - 2 * 86400000) })
     })
     await assertSucceeds(setDoc(doc(google(G), 'quizzes', 'qg'), { title: 'X', ownerUid: G }))
     await assertFails(setDoc(doc(google(G), 'games', 'gg'), { hostUid: G, phase: 'lobby', settings: { maxPlayers: 50 } }))

@@ -100,7 +100,7 @@ html[data-theme="light"] {
   --panel-3: #E9E8E3;
   --fg: #16161A;
   --fg-2: #46464E;
-  --muted: #76757E;
+  --muted: #64636B;   /* kağız fonda ≥ 4.5:1 (WCAG AA) */
   --line: rgba(22,22,26,.09);
   --line-strong: rgba(22,22,26,.16);
   --accent-ink: #C81F27;
@@ -327,6 +327,14 @@ html[data-theme="light"] :is(.theme-dark, .bg-night, .bg-grad, .bg-brand, .bg-gr
   }
 }
 }
+
+/*
+  Kontrast (WCAG AA): köhnə kod mətni "ağ şəffaf" ilə solğunlaşdırır (text-white/50 …). Kağız fonda bu mürəkkəbin
+  yarı şəffaflığı olur və 4.5:1-dən aşağı düşür — belə mətn semantik muted/fg2 rənginə bağlanır.
+  Laysız qayda (utility qatından güclüdür); tünd sahələrdə --muted tünd dəyərdədir, ona görə orada da düzgün qalır.
+*/
+html[data-theme="light"] :is(.text-white\/30, .text-white\/35, .text-white\/40, .text-white\/45, .text-white\/50, .text-white\/55, .text-white\/60) { color: var(--muted); }
+html[data-theme="light"] :is(.text-white\/65, .text-white\/70, .text-white\/75, .text-white\/80) { color: var(--fg-2); }
 
 /* reduced-motion: hərəkət yox, amma vəziyyət dəyişikliyi qısa solma ilə qalır */
 @media (prefers-reduced-motion: reduce) {

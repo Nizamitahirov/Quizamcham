@@ -16,7 +16,7 @@ export function Logo({ size = 40, dark = true, sub, mono }: { size?: number; dar
         <span aria-hidden className="inline-block shrink-0 rounded-full"
           style={{ width: dot, height: dot, marginLeft: Math.round(fs * 0.07), background: mono ? '#fff' : LOGO_DOT, boxShadow: undefined }} />
       </span>
-      {sub && <span className={`mt-1.5 text-[10px] font-semibold ${dark ? 'text-fg/55' : 'text-muted'}`}>{sub}</span>}
+      {sub && <span className={`mt-1.5 text-[10px] font-semibold text-muted`}>{sub}</span>}
     </span>
   )
 }
