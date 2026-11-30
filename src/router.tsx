@@ -34,7 +34,6 @@ const Team = lazy(() => import('./pages/admin/Team'))
 const Logs = lazy(() => import('./pages/admin/Logs'))
 const Console = lazy(() => import('./pages/admin/Console'))
 const ConsoleStatsProto = lazy(() => import('./pages/admin/prototypes/ConsoleStatsProto')) // PROTOTİP — qalib seçiləndə silinir
-const DashboardProto = lazy(() => import('./pages/admin/prototypes/DashboardProto')) // PROTOTİP — redizayn addım 1
 const Campaigns = lazy(() => import('./pages/admin/Campaigns'))
 const OrgTeam = lazy(() => import('./pages/admin/OrgTeam'))
 const Start = lazy(() => import('./pages/account/Start'))
@@ -91,7 +90,6 @@ export const router = createBrowserRouter([
           { path: 'logs', element: S(<OwnerOnly perm="logs"><Logs /></OwnerOnly>), errorElement: <RouteError /> },
           { path: 'org', element: S(<OrgTeam />), errorElement: <RouteError /> },
           { path: 'console', element: S(<OwnerOnly perm="console"><Console /></OwnerOnly>), errorElement: <RouteError /> },
-          { path: 'prototypes/dashboard', element: S(<DashboardProto />), errorElement: <RouteError /> },
           { path: 'prototypes/console-stats', element: S(<OwnerOnly perm="console"><ConsoleStatsProto /></OwnerOnly>), errorElement: <RouteError /> },
           { path: 'campaigns', element: S(<Campaigns />), errorElement: <RouteError /> },
           { path: 'profile', element: S(<Profile />), errorElement: <RouteError /> },
