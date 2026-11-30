@@ -128,7 +128,7 @@ html[data-theme="light"] {
   --color-amber-200: #A15C07; --color-amber-300: #A15C07;
   --color-yellow-300: #92600A;
   --color-emerald-200: #047857; --color-emerald-300: #047857; --color-emerald-400: #059669;
-  --color-green-300: #15803D;
+  --color-green-200: #15803D; --color-green-300: #15803D;
   --color-sky-300: #0369A1; --color-blue-300: #1D4ED8; --color-indigo-300: #4338CA; --color-violet-300: #6D28D9; --color-pink-300: #BE185D;
 }
 /* həmişə tünd sahələr (oyun ekranları və s.): tünd dəyişənlər bərpa olunur */
@@ -151,7 +151,7 @@ html[data-theme="light"] :is(.theme-dark, .bg-night, .bg-grad, .bg-brand, .bg-gr
   --color-amber-200: oklch(92.4% 0.12 95.746); --color-amber-300: oklch(87.9% 0.169 91.605);
   --color-yellow-300: oklch(90.5% 0.182 98.111);
   --color-emerald-200: oklch(90.5% 0.093 164.15); --color-emerald-300: oklch(84.5% 0.143 164.978); --color-emerald-400: oklch(76.5% 0.177 163.223);
-  --color-green-300: oklch(87.1% 0.15 154.449);
+  --color-green-200: oklch(92.5% 0.084 155.995); --color-green-300: oklch(87.1% 0.15 154.449);
   --color-sky-300: oklch(82.8% 0.111 230.318); --color-blue-300: oklch(80.9% 0.105 251.813); --color-indigo-300: oklch(78.5% 0.115 274.713); --color-violet-300: oklch(81.1% 0.111 293.571); --color-pink-300: oklch(82.3% 0.12 346.018);
   color: var(--fg);
 }
