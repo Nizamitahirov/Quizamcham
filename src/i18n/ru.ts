@@ -532,16 +532,6 @@ export const ru: Dict = {app: { name: 'Jabr', tagline: 'Живой интера�
     deleteFolderBody: 'Квизы не удаляются — они просто убираются из папки.', folderName: 'Название папки', newFolder: 'Новая папка', others: 'Квизы других', folderExists: 'Папка с таким названием уже есть', folderActions: 'Действия с папкой', created: 'Папка создана', moveHint: 'Выберите папку или введите новое название. Оставьте пустым, чтобы убрать квиз из папки.',
     more: 'Ещё', count: (n: number) => `Квизов: ${n}`, nothing: 'Нет квизов под этот фильтр', clear: 'Сбросить фильтр', moved: 'Перемещено', duplicated: 'Копия создана', deleted: 'Удалено',
   },
-  arena: {
-    tabHome: 'Главная', tabCatalog: 'Каталог', tabPlay: 'Играть', tabAvatar: 'Аватар', tabMe: 'Профиль',
-    hello: (n: string) => `Привет, ${n}!`, keepGoing: 'Не прерывай серию — ещё одна практика сегодня!', startToday: 'Пройди первую практику сегодня и начни серию',
-    streak: 'Серия', days: 'дн.', xp: 'XP', totalXp: 'всего XP', level: 'Уровень', toNext: (n: number) => `ещё +${n} XP`,
-    continueKicker: 'Продолжить', lastScore: (p: number) => `Лучший результат ${p}%`, continueCta: 'Продолжить', exploreTitle: 'Выбери первый квиз', exploreText: 'В каталоге ждут сотни вопросов', exploreCta: 'В каталог',
-    goal: 'Цель дня', goalText: 'Пройди 1 практику сегодня', goalDone: 'Цель дня выполнена', reward: '+50 XP',
-    joinTitle: 'Войти в живую игру', joinText: 'Введи PIN с экрана и присоединяйся', joinCta: 'Войти',
-    badges: 'Значки', avatarTitle: 'Создай своего 3D-персонажа', avatarText: 'Причёска, одежда, аксессуары — все увидят в лобби', avatarCta: 'В студию',
-    planKicker: 'Выбери подходящий план', planSub: 'Для участников всегда бесплатно. Платит только тренер.', swipe: 'Листай',
-  },
   learn2: {
     continue: 'Продолжить', explore: 'Открыть каталог', badgesEarned: (a: number, b: number) => `Получено: ${a} / ${b}`, streakTitle: 'Серия дней',
     todayDone: 'Сегодня вы занимались ✓', level: 'Уровень', history: 'История', results: (n: number) => `Результатов: ${n}`,

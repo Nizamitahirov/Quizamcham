@@ -40,7 +40,7 @@ export default function Practice() {
 
 function Shell({ children, title, report }: { children: React.ReactNode; title?: string; report?: React.ReactNode }) {
   return (
-    <div className="theme-dark arena relative flex min-h-dvh flex-col overflow-hidden">
+    <div className="relative flex min-h-dvh flex-col overflow-hidden bg-app text-fg">
       <header className="relative z-30 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-5">
         <Link to="/learn" className="btn btn-ghost btn-icon" aria-label={A.toCatalog}><ArrowLeft className="h-4 w-4" /></Link>
         <Logo size={28} />

@@ -799,16 +799,6 @@ export const az = {
     deleteFolderBody: 'Quizlər silinmir — sadəcə qovluqdan çıxarılır.', folderName: 'Qovluğun adı', newFolder: 'Yeni qovluq', others: 'Başqalarının quizləri', folderExists: 'Bu adda qovluq artıq var', folderActions: 'Qovluq əməliyyatları', created: 'Qovluq yaradıldı', moveHint: 'Mövcud qovluğu seçin və ya yeni ad yazın. Boş saxlasanız quiz qovluqdan çıxar.',
     more: 'Daha çox', count: (n: number) => `${n} quiz`, nothing: 'Bu süzgəcə uyğun quiz yoxdur', clear: 'Süzgəci təmizlə', moved: 'Köçürüldü', duplicated: 'Kopyası yaradıldı', deleted: 'Silindi',
   },
-  arena: {
-    tabHome: 'Ana səhifə', tabCatalog: 'Kataloq', tabPlay: 'Oyna', tabAvatar: 'Avatar', tabMe: 'Profil',
-    hello: (n: string) => `Salam, ${n}!`, keepGoing: 'Seriyanı qırma — bu gün də bir məşq!', startToday: 'Bu gün ilk məşqini et və seriyanı başlat',
-    streak: 'Seriya', days: 'gün', xp: 'XP', totalXp: 'cəmi XP', level: 'Səviyyə', toNext: (n: number) => `+${n} XP qalıb`,
-    continueKicker: 'Davam et', lastScore: (p: number) => `Ən yaxşı nəticə ${p}%`, continueCta: 'Davam et', exploreTitle: 'İlk quizini seç', exploreText: 'Kataloqda yüzlərlə sual səni gözləyir', exploreCta: 'Kataloqa bax',
-    goal: 'Gündəlik hədəf', goalText: 'Bu gün 1 məşq tamamla', goalDone: 'Bu günün hədəfi tamamlandı', reward: '+50 XP',
-    joinTitle: 'Canlı oyuna qoşul', joinText: 'Ekrandakı PIN-i yaz və yarışa qatıl', joinCta: 'Qoşul',
-    badges: 'Nişanlar', avatarTitle: 'Öz 3D personajını yarat', avatarText: 'Saç, geyim, aksesuar — lobbidə hamı görəcək', avatarCta: 'Studiyaya keç',
-    planKicker: 'Sənə uyğun planı seç', planSub: 'İştirakçılar üçün həmişə pulsuz. Ödəniş yalnız təlimçidən.', swipe: 'Sürüşdür',
-  },
   learn2: {
     continue: 'Davam et', explore: 'Kataloqa bax', badgesEarned: (a: number, b: number) => `${a} / ${b} qazanılıb`, streakTitle: 'Gündəlik seriya',
     todayDone: 'Bu gün məşq etdiniz ✓', level: 'Səviyyə', history: 'Tarixçə', results: (n: number) => `${n} nəticə`,

@@ -29,7 +29,7 @@ export default function CoursePage() {
       setProg(p ?? (c.ownerUid !== user.uid ? await enrollCourse(c, who).catch(() => null) : null))
     })()
   }, [user, courseId, who])
-  if (loading) return <div className="theme-dark arena flex min-h-dvh items-center justify-center"><Spinner /></div>
+  if (loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user) return <Navigate to={`/start?next=/learn/course/${courseId}`} replace />
   const done = new Set(prog?.done ?? [])
   const next = course?.items.find((i) => !done.has(i.quizId))

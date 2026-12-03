@@ -50,7 +50,7 @@ export default function AssignmentPage() {
     window.addEventListener('beforeunload', h)
     return () => window.removeEventListener('beforeunload', h)
   }, [dirty])
-  if (loading) return <div className="theme-dark arena flex min-h-dvh items-center justify-center"><Spinner /></div>
+  if (loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user || user.isAnonymous) return <Navigate to={`/start?next=${encodeURIComponent(`/learn/class/${cid}/task/${tid}`)}`} replace />
   const name = profile ? `${profile.firstName} ${profile.lastName}`.trim() : user.displayName ?? ''
 

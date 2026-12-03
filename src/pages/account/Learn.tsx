@@ -1,22 +1,21 @@
 import { useEffect, useMemo, useState } from 'react'
+import { playTile } from '../../components/PlayShapes'
 import { Link, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ArrowRight, Layers, Play, Search, Star } from 'lucide-react'
+import { Award, BookOpen, Flame, History, Layers, Play, Search, Sparkles, Star, Target, Trophy } from 'lucide-react'
 import { listCatalog, myAttempts, myPlays, ratingStats, useAccount, type Attempt, type CatalogItem } from '../../lib/account'
 import { fmtDateTime } from '../../lib/format'
 import { catLabel, t } from '../../i18n/az'
 import { Spinner } from '../../components/ui'
-import { EmptyState, PctBadge, Segmented } from '../../components/kit'
-import { Fx, type FxName } from '../../components/Fx'
+import { EmptyState, PctBadge, Progress, Segmented } from '../../components/kit'
 import { SectionTitle, StudentShell } from '../../components/StudentShell'
 import { MyClasses } from './MyClasses'
 import { myCourses, type Course } from '../../lib/classes'
 
-import { computeGamify, type BadgeId, type Gamify } from '../../lib/gamify'
+import { computeGamify, type Gamify } from '../../lib/gamify'
 
 const A = t.acct
 const L2 = t.learn2
-const R = t.arena
 const pct = (a: Pick<Attempt, 'correct' | 'total'>) => (a.total ? Math.round((a.correct / a.total) * 100) : 0)
 
 /** Tələbə portalı: irəliləyiş, siniflər, ictimai kataloq və tarixçə. */
@@ -45,53 +44,18 @@ export default function Learn() {
 
   // sinif linki (?join=KOD) giriş/qeydiyyatdan sonra da itməsin
   try { const j = new URLSearchParams(location.search).get('join'); if (j) sessionStorage.setItem('jabr.join', j) } catch { /* noop */ }
-  if (loading) return <div className="theme-dark arena flex min-h-dvh items-center justify-center"><Spinner /></div>
+  if (loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user) return <Navigate to={`/start?next=${encodeURIComponent('/learn' + location.search)}`} replace />
   if (!profile?.onboarded) return <Navigate to="/onboarding" replace />
 
+  const avg = attempts.length ? Math.round(attempts.reduce((s, a) => s + pct(a), 0) / attempts.length) : 0
+  const top = attempts.length ? Math.max(...attempts.map(pct)) : 0
   const last = attempts[0]
-  const lastBest = last ? best.get(last.quizId) ?? pct(last) : 0
   return (
     <StudentShell>
-      <Hero name={profile.firstName} g={g} />
-
-      <section className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
-        {last ? (
-          <Link to={`/learn/${last.quizId}`} className="a-hero a-violet group flex min-h-48 flex-col justify-between gap-4 p-6 sm:p-7">
-            <Fx name="books" size={108} className="a-float pointer-events-none absolute -right-2 -top-2 sm:right-5 sm:top-4 sm:h-[132px] sm:w-[132px]" />
-            <div className="max-w-[64%]">
-              <p className="a-kicker text-white/75">{R.continueKicker}</p>
-              <h2 className="a-title mt-2 line-clamp-2 text-2xl sm:text-[28px]">{last.quizTitle}</h2>
-              <p className="mt-1.5 text-sm font-semibold text-white/80">{R.lastScore(lastBest)}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <div className="a-bar flex-1"><i style={{ width: `${Math.max(6, lastBest)}%` }} /></div>
-              <span className="a-btn a-btn-white a-btn-sm"><Play className="fill-current" />{R.continueCta}</span>
-            </div>
-          </Link>
-        ) : (
-          <a href="#catalog" className="a-hero a-violet flex min-h-48 flex-col justify-between gap-4 p-6 sm:p-7">
-            <Fx name="rocket" size={130} className="a-float absolute -right-2 -top-2 sm:right-4" />
-            <div className="max-w-[68%]"><h2 className="a-title text-2xl sm:text-[28px]">{R.exploreTitle}</h2><p className="mt-1.5 text-sm font-semibold text-white/80">{R.exploreText}</p></div>
-            <span className="a-btn a-btn-white a-btn-sm self-start">{R.exploreCta}<ArrowRight /></span>
-          </a>
-        )}
-        <div className="grid grid-cols-2 gap-4 lg:grid-cols-1">
-          <div className="a-card flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-            <Fx name="wrapped_gift" size={60} className={g.today ? 'a-pulse' : 'a-float-2'} />
-            <div className="min-w-0 flex-1">
-              <p className="a-kicker">{R.goal}</p>
-              <p className="mt-1 text-sm font-bold leading-snug">{g.today ? R.goalDone : R.goalText}</p>
-              <div className="mt-2.5 flex items-center gap-2"><div className="a-bar h-2.5 flex-1"><i style={{ width: g.today ? '100%' : '8%' }} /></div><span className="text-xs font-extrabold text-[#FFC531]">{R.reward}</span></div>
-            </div>
-          </div>
-          <Link to="/join" className="a-hero a-pink flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:p-5">
-            <Fx name="joystick" size={60} className="a-float" />
-            <div className="min-w-0 flex-1"><p className="a-title text-base sm:text-lg">{R.joinTitle}</p><p className="mt-0.5 text-xs font-semibold text-white/80 sm:text-sm">{R.joinText}</p></div>
-            <span className="a-btn a-btn-white a-btn-sm hidden sm:inline-flex">{R.joinCta}<ArrowRight /></span>
-          </Link>
-        </div>
-      </section>
+      <Hero name={profile.firstName} g={g} stats={[{ icon: History, label: A.attempts, v: String(attempts.length) }, { icon: Target, label: A.avg, v: `${avg}%` }, { icon: Award, label: A.best, v: `${top}%` }]}
+        cta={last ? <Link to={`/learn/${last.quizId}`} className="btn btn-primary"><Play className="fill-current" />{L2.continue}: <span className="max-w-48 truncate">{last.quizTitle}</span></Link>
+          : <a href="#catalog" className="btn btn-primary"><Sparkles />{L2.explore}</a>} />
 
       <Badges g={g} />
 
@@ -99,22 +63,16 @@ export default function Learn() {
 
       <MyCourses />
 
-      <Link to="/avatar" className="a-hero a-cyan flex items-center gap-4 p-5 sm:p-6">
-        <Fx name="artist_palette" size={72} className="a-float-2 shrink-0" />
-        <div className="min-w-0 flex-1"><p className="a-title text-lg sm:text-xl">{R.avatarTitle}</p><p className="mt-0.5 text-sm font-semibold text-white/85">{R.avatarText}</p></div>
-        <span className="a-btn a-btn-white a-btn-sm hidden shrink-0 sm:inline-flex">{R.avatarCta}<ArrowRight /></span>
-      </Link>
-
       <section id="catalog" className="scroll-mt-20">
-        <SectionTitle aside={
+        <SectionTitle icon={BookOpen} aside={
           <label className="relative w-full sm:w-72">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" />
             <input className="input pl-9" placeholder={A.search} value={q} onChange={(e) => setQ(e.target.value)} aria-label={A.search} />
           </label>
-        }><Fx name="books" size={34} />{A.catalog}</SectionTitle>
+        }>{A.catalog}</SectionTitle>
         <div className="mb-5 flex flex-wrap items-center gap-2">
           <div className="-mx-1 flex max-w-full gap-1.5 overflow-x-auto px-1 pb-1 scrollbar-thin">
-            {['', ...tags].map((x) => <button key={x || 'all'} onClick={() => setTag(x)} aria-pressed={tag === x} className="a-chip shrink-0">{x ? catLabel(x) : A.all}</button>)}
+            {['', ...tags].map((x) => <button key={x || 'all'} onClick={() => setTag(x)} aria-pressed={tag === x} className={`chip shrink-0 py-1.5 ${tag === x ? 'chip-brand' : 'chip-muted hover:text-fg'}`}>{x ? catLabel(x) : A.all}</button>)}
           </div>
           <div className="ml-auto flex flex-wrap items-center gap-2">
             <select className="input h-9 min-h-9 w-auto py-0 text-sm" value={level} onChange={(e) => setLevel(e.target.value)} aria-label={A.difficulty}>
@@ -124,7 +82,7 @@ export default function Learn() {
             <Segmented size="sm" value={sort} onChange={setSort} options={[{ value: 'new', label: t.rating.sortNew }, { value: 'top', label: t.rating.sortTop }]} />
           </div>
         </div>
-        {!items ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-60 rounded-3xl" />)}</div>
+        {!items ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">{[0, 1, 2].map((i) => <div key={i} className="skeleton h-52" />)}</div>
           : shown.length === 0 ? <EmptyState icon={Search} title={A.emptyCatalog} />
           : (
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
@@ -132,25 +90,24 @@ export default function Learn() {
                 const r = ratings.get(i.id)
                 const color = i.coverColor ?? '#F0262F'
                 return (
-                  <motion.article key={i.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 9) * 0.035 }} className="a-card a-card-hover group flex flex-col overflow-hidden">
-                    <Link to={`/learn/${i.id}`} className="relative flex h-28 items-end overflow-hidden px-5 pb-3" style={{ background: `radial-gradient(120% 120% at 85% 0%, ${color}cc, ${color}55 45%, transparent 75%), linear-gradient(160deg, ${color}40, rgba(255,255,255,.02))` }}>
-                      <span className="pointer-events-none absolute -bottom-3 right-3 select-none text-[86px] leading-none drop-shadow-[0_12px_14px_rgba(0,0,0,.45)] transition duration-300 group-hover:-translate-y-1 group-hover:rotate-6">{i.coverEmoji ?? '🎯'}</span>
-                      <span className="flex flex-wrap gap-1.5">
-                        <span className="a-chip h-7 border-white/20 bg-black/30 text-white">{A.questions(i.questionCount)}</span>
-                        {r && r.count > 0 && <span className="a-chip h-7 border-white/20 bg-black/30 text-[#FFD66B]" aria-label={t.rating.avg(r.avg, r.count)}><Star className="h-3 w-3 fill-current" />{r.avg.toFixed(1)}</span>}
-                      </span>
+                  <motion.article key={i.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 9) * 0.03 }} className="card card-hover group flex flex-col overflow-hidden">
+                    <Link to={`/learn/${i.id}`} className="relative flex h-24 items-center gap-3 overflow-hidden px-5" style={{ background: `${color}12` }}>
+                      <span className="pointer-events-none absolute -right-3 -top-5 select-none text-[96px] leading-none opacity-[.12] transition group-hover:scale-110">{i.coverEmoji ?? '🎯'}</span>
+                      <span className="relative flex h-12 w-12 items-center justify-center rounded-2xl border border-white/10 text-2xl shadow-lg" style={{ background: `${color}33` }}>{i.coverEmoji ?? '🎯'}</span>
+                      {r && r.count > 0 && <span className="chip relative ml-auto bg-black/30 text-amber-200" aria-label={t.rating.avg(r.avg, r.count)}><Star className="h-3 w-3 fill-current" />{r.avg.toFixed(1)}<span className="text-muted">({r.count})</span></span>}
                     </Link>
-                    <div className="flex flex-1 flex-col gap-2 p-5 pt-4">
-                      <h3 className="a-title text-[17px] leading-snug">{i.title}</h3>
+                    <div className="flex flex-1 flex-col gap-2 border-t border-line p-5">
+                      <h3 className="font-sans text-[15px] font-semibold leading-snug">{i.title}</h3>
                       <div className="flex flex-wrap gap-1.5">
+                        <span className="chip chip-muted">{A.questions(i.questionCount)}</span>
                         <span className={`chip ${i.level === 'hard' ? 'chip-bad' : i.level === 'easy' ? 'chip-ok' : 'chip-warn'}`}>{A.levelsQ[i.level ?? 'medium']}</span>
                         {i.category && <span className="chip chip-muted">{catLabel(i.category)}</span>}
                       </div>
-                      {i.description && <p className="a-muted line-clamp-2 text-sm">{i.description}</p>}
-                      <div className="mt-auto flex items-center gap-2 pt-3">
-                        {best.has(i.id) && <span className="mr-auto flex items-center gap-1.5 whitespace-nowrap text-xs font-semibold a-muted">{A.best} <PctBadge pct={best.get(i.id)!} /></span>}
-                        <Link to={`/learn/${i.id}/cards`} className={`a-btn a-btn-ghost a-btn-sm ${best.has(i.id) ? '' : 'ml-auto'}`} aria-label={t.cards.open}><Layers /><span className="hidden sm:inline">{t.cards.open}</span></Link>
-                        <Link to={`/learn/${i.id}`} className="a-btn a-btn-sm"><Play className="fill-current" />{best.has(i.id) ? A.again : A.start}</Link>
+                      {i.description && <p className="line-clamp-2 text-sm text-muted">{i.description}</p>}
+                      <div className="mt-auto flex items-center gap-2 pt-2">
+                        {best.has(i.id) && <span className="mr-auto flex items-center gap-1.5 whitespace-nowrap text-xs text-muted">{A.best} <PctBadge pct={best.get(i.id)!} /></span>}
+                        <Link to={`/learn/${i.id}/cards`} className={`btn btn-secondary btn-sm ${best.has(i.id) ? '' : 'ml-auto'}`}><Layers />{t.cards.open}</Link>
+                        <Link to={`/learn/${i.id}`} className="btn btn-primary btn-sm"><Play className="fill-current" />{best.has(i.id) ? A.again : A.start}</Link>
                       </div>
                     </div>
                   </motion.article>
@@ -161,12 +118,12 @@ export default function Learn() {
       </section>
 
       <section>
-        <h2 className="a-title mb-3 text-xl">{L2.history}</h2>
+        <SectionTitle icon={History}>{L2.history}</SectionTitle>
         <div className="grid items-start gap-4 lg:grid-cols-2">
-          <div className="a-card overflow-hidden">
-            <h3 className="flex items-center gap-2.5 border-b border-white/[.07] px-5 py-3.5 a-title text-base"><Fx name="trophy" size={28} />{A.liveGames}</h3>
+          <div className="card overflow-hidden">
+            <h3 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-sans text-sm font-semibold"><Trophy className="h-4 w-4 text-amber-300" />{A.liveGames}</h3>
             {plays.length === 0 ? <p className="px-5 py-6 text-sm text-muted">{A.noLive}</p> : (
-              <ul className="divide-y divide-white/[.06]">
+              <ul className="divide-y divide-line">
                 {plays.slice(0, 8).map((p) => (
                   <li key={p.id} className="flex items-center gap-3 px-5 py-3 text-sm">
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{p.title}</span><span className="text-xs text-muted">{p.at ? fmtDateTime(p.at.toDate()) : ''}</span></span>
@@ -176,10 +133,10 @@ export default function Learn() {
               </ul>
             )}
           </div>
-          <div className="a-card overflow-hidden">
-            <h3 className="flex items-center gap-2.5 border-b border-white/[.07] px-5 py-3.5 a-title text-base"><Fx name="bullseye" size={28} />{A.recent}</h3>
+          <div className="card overflow-hidden">
+            <h3 className="flex items-center gap-2 border-b border-line px-5 py-3.5 font-sans text-sm font-semibold"><Target className="h-4 w-4 text-accent" />{A.recent}</h3>
             {attempts.length === 0 ? <p className="px-5 py-6 text-sm text-muted">{A.noAttempts}</p> : (
-              <ul className="divide-y divide-white/[.06]">
+              <ul className="divide-y divide-line">
                 {attempts.slice(0, 8).map((a) => (
                   <li key={a.id} className="flex items-center gap-3 px-5 py-3 text-sm">
                     <span className="min-w-0 flex-1"><span className="block truncate font-medium">{a.quizTitle}</span><span className="text-xs text-muted">{a.at ? fmtDateTime(a.at.toDate()) : ''} · {a.correct}/{a.total}</span></span>
@@ -195,58 +152,65 @@ export default function Learn() {
   )
 }
 
-/** Salamlama + seriya/XP "valyutası" + səviyyə. */
-function Hero({ name, g }: { name: string; g: Gamify }) {
+/** Salamlama + səviyyə halqası + seriya + qısa göstəricilər. */
+function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon: typeof History; label: string; v: string }[]; cta: React.ReactNode }) {
+  const G = t.gamify
   const frac = Math.min(1, (g.xp - g.levelFrom) / Math.max(1, g.levelTo - g.levelFrom))
+  const R = 46, C = 2 * Math.PI * R
   return (
-    <section className="flex flex-col gap-5">
-      <div className="flex items-start gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="a-title text-[32px] sm:text-5xl">{R.hello(name)} <span className="inline-block origin-[70%_70%] animate-[wave_2.4s_ease-in-out_1]">👋</span></h1>
-          <p className="a-text-2 mt-2 max-w-xl text-[15px] font-medium sm:text-base">{g.today || g.streak ? R.keepGoing : R.startToday}</p>
+    <section className="brand-banner relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
+      <div className="relative flex flex-col gap-4">
+        <div>
+          <h1 className="text-3xl font-extrabold tracking-tight text-[#fff] sm:text-4xl">{A.learnHello(name)}</h1>
+          <p className="mt-1.5 max-w-xl text-[#fff]/85">{A.learnSub}</p>
         </div>
-        <Fx name="rocket" size={96} className="a-float -mt-2 hidden shrink-0 sm:block" />
+        <div className="flex flex-wrap gap-2">{cta}</div>
+        <div className="mt-2 grid max-w-lg grid-cols-3 gap-2">
+          {stats.map((s) => (
+            <div key={s.label} className="rounded-xl bg-[#fff]/15 px-3 py-2.5 text-[#fff]">
+              <p className="flex items-center gap-1.5 text-[11px] font-medium text-[#fff]/80"><s.icon className="h-3.5 w-3.5" />{s.label}</p>
+              <p className="mt-0.5 font-display text-xl font-extrabold tabular">{s.v}</p>
+            </div>
+          ))}
+        </div>
       </div>
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
-        <div className="a-stat">
-          <Fx name="fire" size={44} className={g.streak ? 'a-pulse' : 'opacity-60 grayscale'} />
-          <span className="a-num mt-1 text-2xl sm:text-3xl">{g.streak}</span>
-          <span className="text-[11px] font-bold a-muted sm:text-xs">{R.streak} · {R.days}</span>
+      <div className="relative flex items-center gap-6 lg:flex-col lg:justify-center lg:gap-4">
+        <div className="relative h-32 w-32 shrink-0">
+          <svg viewBox="0 0 110 110" className="h-full w-full -rotate-90" aria-hidden>
+            <defs><linearGradient id="lvl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#FFFFFF" /><stop offset="1" stopColor="#FFE3A3" /></linearGradient></defs>
+            <circle cx="55" cy="55" r={R} fill="none" stroke="rgba(255,255,255,.22)" strokeWidth="9" />
+            <motion.circle cx="55" cy="55" r={R} fill="none" stroke="url(#lvl)" strokeWidth="9" strokeLinecap="round" strokeDasharray={C}
+              initial={{ strokeDashoffset: C }} animate={{ strokeDashoffset: C * (1 - frac) }} transition={{ duration: 1, ease: 'easeOut' }} />
+          </svg>
+          <div className="absolute inset-0 flex flex-col items-center justify-center" role="img" aria-label={`${G.level(g.level)} · ${G.xp(g.xp)}`}>
+            <span className="text-[10px] font-semibold text-[#fff]/80">{L2.level}</span>
+            <span className="font-display text-4xl font-black leading-none text-[#fff]">{g.level}</span>
+            <span className="mt-0.5 text-[11px] font-semibold text-[#fff] tabular">{G.xp(g.xp)}</span>
+          </div>
         </div>
-        <div className="a-stat">
-          <Fx name="gem_stone" size={44} />
-          <span className="a-num mt-1 text-2xl sm:text-3xl">{g.xp.toLocaleString()}</span>
-          <span className="text-[11px] font-bold a-muted sm:text-xs">{R.totalXp}</span>
-        </div>
-        <div className="a-stat">
-          <Fx name="trophy" size={44} />
-          <span className="a-num mt-1 text-2xl sm:text-3xl">{g.level}</span>
-          <span className="text-[11px] font-bold a-muted sm:text-xs">{R.level}</span>
-          <div className="mt-1.5 w-full px-2"><div className="a-bar h-2"><i style={{ width: `${Math.max(6, frac * 100)}%`, background: 'linear-gradient(90deg,#FFE27A,#FFB41F)' }} /></div></div>
-          <span className="mt-1 text-[10px] font-bold text-[#FFC531] sm:text-xs">{R.toNext(Math.max(0, g.levelTo - g.xp))}</span>
+        <div className="flex flex-col gap-1 lg:items-center lg:text-center">
+          <p className="flex items-center gap-1.5 font-semibold text-[#fff]"><Flame className={`h-5 w-5 ${g.streak ? 'flame-live text-[#FFE3A3]' : 'text-[#fff]/60'}`} />{G.streak(g.streak)}</p>
+          <p className="text-xs text-[#fff]/80">{g.today ? L2.todayDone : G.practiceToday}</p>
+          <p className="text-xs text-[#fff]/80">{G.toNext(g.levelTo - g.xp)}</p>
         </div>
       </div>
     </section>
   )
 }
 
-const BADGE_FX: Record<BadgeId, FxName> = { first: 'seedling', five: 'books', twenty: 'graduation_cap', perfect: 'hundred_points', perfect5: 'sports_medal', streak3: 'fire', streak7: 'high_voltage', streak30: 'volcano', live: 'video_game', podium: '3rd_place_medal', champion: 'crown', xp1000: 'gem_stone' }
 function Badges({ g }: { g: Gamify }) {
   const G = t.gamify
   const earned = g.badges.filter((b) => b.earned).length
-  // qazanılanlar əvvəl gəlir — bölmə boş/sönük görünməsin
-  const list = [...g.badges].sort((a, b) => Number(b.earned) - Number(a.earned))
   return (
     <section>
-      <div className="mb-3 flex items-center gap-3"><h2 className="a-title text-xl">{R.badges}</h2><span className="a-chip ml-auto h-7"><Fx name="sports_medal" size={18} />{L2.badgesEarned(earned, g.badges.length)}</span></div>
-      <ul className="a-rail" tabIndex={0} aria-label={R.badges}>
-        {list.map((b, i) => (
-          <motion.li key={b.id} initial={{ opacity: 0, scale: .85 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: Math.min(i, 8) * 0.04, type: 'spring', stiffness: 320, damping: 22 }}
-            className={`a-badge ${b.earned ? 'is-on' : 'is-locked'}`} title={G.names[b.id]} aria-label={`${G.names[b.id]}${b.earned ? ' ✓' : ''}`}>
-            <Fx name={BADGE_FX[b.id]} size={52} />
-            {!b.earned && <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-black/50"><Fx name="locked" size={14} className="drop-shadow-none" /></span>}
-            <span className={`text-[11px] font-bold leading-tight ${b.earned ? 'text-white' : 'a-muted'}`}>{G.names[b.id]}</span>
-          </motion.li>
+      <SectionTitle icon={Award} aside={<span className="chip chip-muted">{L2.badgesEarned(earned, g.badges.length)}</span>}>{G.badges}</SectionTitle>
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12">
+        {g.badges.map((b, bi) => (
+          <li key={b.id} title={G.names[b.id]} aria-label={`${G.names[b.id]}${b.earned ? ' ✓' : ''}`}
+            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? `border-transparent ${playTile(bi)} pop-in` : 'border-dashed border-line bg-white/[.02]'}`}>
+            <span className={`text-2xl ${b.earned ? '' : 'opacity-25 grayscale'}`}>{b.emoji}</span>
+            <span className={`text-[11px] font-medium leading-tight ${b.earned ? 'font-semibold text-fg' : 'text-muted'}`}>{G.names[b.id]}</span>
+          </li>
         ))}
       </ul>
     </section>
@@ -261,18 +225,18 @@ function MyCourses() {
   const K2 = t.course2
   return (
     <section>
-      <h2 className="a-title mb-3 text-xl">{K2.myCourses}</h2>
+      <SectionTitle icon={Layers}>{K2.myCourses}</SectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {rows.map(({ course: c, done, completed }) => {
           const total = c.items?.length || 1
           return (
-            <Link key={c.id} to={`/learn/course/${c.id}`} className="a-card a-card-hover flex items-center gap-4 p-4">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,#8B5CF6,#4C1D95)] text-3xl shadow-[0_8px_18px_-8px_rgba(124,77,255,.8)]">{c.coverEmoji ?? '📚'}</span>
+            <Link key={c.id} to={`/learn/course/${c.id}`} className="card card-hover flex items-center gap-4 p-4">
+              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-line-strong bg-white/[.05] text-2xl">{c.coverEmoji ?? '📚'}</span>
               <div className="min-w-0 flex-1">
                 <div className="truncate font-semibold">{c.title}</div>
-                <div className="mt-2 flex items-center gap-2"><div className="a-bar h-2.5 flex-1"><i style={{ width: `${Math.max(4, (done / total) * 100)}%` }} /></div><span className="text-xs font-bold tabular a-muted">{done}/{total}</span></div>
+                <div className="mt-2 flex items-center gap-2"><Progress value={(done / total) * 100} className="flex-1" /><span className="text-xs tabular text-muted">{done}/{total}</span></div>
               </div>
-              {completed ? <span className="chip chip-ok hidden shrink-0 sm:inline-flex">{K2.completedChip}</span> : <span className="chip chip-brand hidden shrink-0 sm:inline-flex"><Play className="h-3 w-3 fill-current" />{K2.continueCourse}</span>}
+              {completed ? <span className="chip chip-ok shrink-0">{K2.completedChip}</span> : <span className="chip chip-brand shrink-0"><Play className="h-3 w-3 fill-current" />{K2.continueCourse}</span>}
             </Link>
           )
         })}
