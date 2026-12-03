@@ -13,7 +13,7 @@ import { SUPER as SUPER_UID } from './rules.js'
 import { limit } from './ratelimit.js'
 import type { Doc } from './values.js'
 
-const GROQ_URL = 'https://api.groq.com/openai/v1/chat/completions'
+const GROQ_URL = process.env.GROQ_URL || 'https://api.groq.com/openai/v1/chat/completions' // test/demo mühitində lokal mock üçün
 const MODEL = process.env.GROQ_MODEL ?? 'openai/gpt-oss-120b'
 type Tier = 'free' | 'trainer' | 'pro' | 'business'
 const TIER_AI: Record<Tier, number> = { free: 5, trainer: 50, pro: 200, business: 1000 }

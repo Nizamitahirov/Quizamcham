@@ -532,6 +532,16 @@ export const en: Dict = {
     deleteFolderBody: 'Quizzes are not deleted — they are just taken out of the folder.', folderName: 'Folder name', newFolder: 'New folder', others: 'Others\' quizzes', folderExists: 'A folder with this name already exists', folderActions: 'Folder actions', created: 'Folder created', moveHint: 'Pick an existing folder or type a new name. Leave empty to remove the quiz from its folder.',
     more: 'More', count: (n: number) => `${n} quizzes`, nothing: 'No quizzes match this filter', clear: 'Clear filter', moved: 'Moved', duplicated: 'Copy created', deleted: 'Deleted',
   },
+  arena: {
+    tabHome: 'Home', tabCatalog: 'Catalog', tabPlay: 'Play', tabAvatar: 'Avatar', tabMe: 'Profile',
+    hello: (n: string) => `Hey, ${n}!`, keepGoing: "Don't break the streak — one more practice today!", startToday: 'Do your first practice today and start a streak',
+    streak: 'Streak', days: 'days', xp: 'XP', totalXp: 'total XP', level: 'Level', toNext: (n: number) => `+${n} XP to go`,
+    continueKicker: 'Continue', lastScore: (p: number) => `Best score ${p}%`, continueCta: 'Continue', exploreTitle: 'Pick your first quiz', exploreText: 'Hundreds of questions are waiting in the catalog', exploreCta: 'Open catalog',
+    goal: "Today's goal", goalText: 'Finish 1 practice today', goalDone: "Today's goal is done", reward: '+50 XP',
+    joinTitle: 'Join a live game', joinText: 'Type the PIN from the screen and jump in', joinCta: 'Join',
+    badges: 'Badges', avatarTitle: 'Build your 3D character', avatarText: 'Hair, outfit, gear — everyone sees it in the lobby', avatarCta: 'Open studio',
+    planKicker: 'Choose the plan that fits you', planSub: 'Always free for participants. Only the trainer pays.', swipe: 'Swipe',
+  },
   learn2: {
     continue: 'Continue', explore: 'Browse catalog', badgesEarned: (a: number, b: number) => `${a} / ${b} earned`, streakTitle: 'Daily streak',
     todayDone: 'You practised today ✓', level: 'Level', history: 'History', results: (n: number) => `${n} results`,

@@ -71,7 +71,7 @@ export default function Flashcards() {
     window.addEventListener('keydown', h)
     return () => window.removeEventListener('keydown', h)
   }, [know, again])
-  if (loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
+  if (loading) return <div className="theme-dark arena flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user) return <Navigate to={`/start?next=/learn/${quizId}/cards`} replace />
   const onDragEnd = (_: unknown, info: PanInfo) => { if (info.offset.x > 110) know(); else if (info.offset.x < -110) again() }
   return (

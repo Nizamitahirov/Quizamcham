@@ -7,6 +7,7 @@ import { CONTACT, loadPricing, requestLicense, useAccount, type PricePlan } from
 import { LOCALE, t } from '../../i18n/az'
 import { Logo } from '../../components/Brand'
 import { LangSwitch } from '../../components/LangSwitch'
+import { Fx, type FxName } from '../../components/Fx'
 
 const A = t.acct
 type PlanKey = 'trainer' | 'pro' | 'business' | 'institution' | 'event' | 'custom'
@@ -26,7 +27,7 @@ export default function Pricing() {
   useEffect(() => { void loadPricing().then(setPrices).catch(() => setPrices(null)); void import('../../firebase/extras').then((m) => m.track('pricing_view')) }, [])
   useEffect(() => {
     if (!profile) return
-    setF((x) => ({ ...x, name: x.name || `${profile.firstName} ${profile.lastName}`.trim(), phone: x.phone || profile.phone, organization: x.organization || profile.organization || profile.institution || '', seats: x.seats || profile.seats || '' }))
+    setF((x) => ({ ...x, name: x.name || `${profile.firstName} ${profile.lastName}`.trim(), phone: x.phone || profile.phone || '', organization: x.organization || profile.organization || profile.institution || '', seats: x.seats || profile.seats || '' }))
     if (profile.type === 'institution') setPlan('custom')
   }, [profile])
 
@@ -55,7 +56,7 @@ export default function Pricing() {
   }, [sp, canPay, quote])
 
   return (
-    <div className="relative min-h-dvh overflow-hidden bg-app text-fg">
+    <div className="theme-dark arena overflow-x-hidden">
       <header className="relative z-30 mx-auto flex w-full max-w-7xl items-center justify-between px-4 pt-5 sm:px-8">
         <Link to="/" aria-label={t.app.home}><Logo size={32} /></Link>
         <div className="flex items-center gap-2">
@@ -63,70 +64,77 @@ export default function Pricing() {
           <Link to={user ? (profile?.type === 'student' ? '/learn' : '/admin') : '/start'} className="btn btn-ghost btn-sm">{user ? '←' : A.signIn}</Link>
         </div>
       </header>
-      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-8">
+      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-8 sm:px-8 sm:py-10">
         <PayResult />
-        <div className="text-center">
-          <h1 className="text-4xl font-black sm:text-5xl">{A.pricingTitle}</h1>
-          <p className="mt-3 text-white/65">{A.pricingSub}</p>
-          <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-200"><GraduationCap className="h-4 w-4" />{P.studentsFree}</p>
+        <div className="relative flex flex-col items-center text-center">
+          <div className="relative h-32 w-32 sm:h-40 sm:w-40">
+            <div className="a-rays a-spin-slow absolute -inset-16" aria-hidden />
+            <Fx name="glowing_star" size={160} className="a-float relative h-full w-full" />
+          </div>
+          <h1 className="a-title mt-2 text-[34px] sm:text-6xl">{t.arena.planKicker}</h1>
+          <p className="a-text-2 mt-3 max-w-xl text-[15px] font-medium sm:text-lg">{A.pricingSub}</p>
+          <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-400/10 px-4 py-1.5 text-sm font-semibold text-emerald-200"><GraduationCap className="h-4 w-4" />{P.studentsFree}</p>
         </div>
         {canPay && quote && (
-          <div className="mx-auto -mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="radiogroup" aria-label={t.ux.monthly + ' / ' + t.ux.yearly}>
+          <div className="mx-auto -mb-2 inline-flex items-center gap-1 rounded-full border border-white/12 bg-white/[.06] p-1.5" role="radiogroup" aria-label={t.ux.monthly + ' / ' + t.ux.yearly}>
             {([false, true] as const).map((y) => (
               <button key={String(y)} type="button" role="radio" aria-checked={yearly === y} onClick={() => setYearly(y)}
-                className={`flex min-h-[40px] items-center gap-2 rounded-full px-5 text-sm font-semibold transition ${yearly === y ? 'bg-ink text-canvas' : 'text-white/75 hover:text-white'}`}>
-                {y ? t.ux.yearly : t.ux.monthly}{y && <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${yearly ? 'bg-[#D1FAE5] text-[#065F46]' : 'bg-emerald-500/20 text-emerald-300'}`}>{t.ux.yearlyBadge}</span>}
+                className={`flex min-h-[42px] items-center gap-2 rounded-full px-5 text-sm font-extrabold transition ${yearly === y ? 'bg-white text-[#1B0F3D] shadow-[0_4px_0_rgba(0,0,0,.35)]' : 'text-white/75 hover:text-white'}`}>
+                {y ? t.ux.yearly : t.ux.monthly}{y && <span className="rounded-full bg-[#A3E635] px-2 py-0.5 text-[11px] font-black text-[#14320A]">{t.ux.yearlyBadge}</span>}
               </button>
             ))}
           </div>
         )}
         {/* Təlimçi planları — iştirakçı sayına görə (host ödəyir, iştirakçı heç vaxt) */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <PlanRail>
           {(['free', 'trainer', 'pro', 'business'] as const).map((k) => {
-            const p = A.plans[k], pr = price(k), hot = k === 'pro'
+            const p = A.plans[k], pr = price(k), hot = k === 'pro', look = PLAN_LOOK[k]
             return (
-              <div key={k} className={`relative flex flex-col gap-4 p-6 ${hot ? 'glass-strong gradient-border' : 'glass'}`}>
-                {hot && <span className="chip absolute -top-3 left-6 bg-ink text-canvas"><Sparkles className="h-3.5 w-3.5" />{A.popular}</span>}
-                <div>
-                  <h2 className="text-2xl font-black">{p.title}</h2>
-                  <p className="text-sm text-white/60">{p.desc}</p>
+              <div key={k} data-plan={k} className={`a-card relative flex w-[84%] shrink-0 flex-col overflow-hidden sm:w-[46%] xl:w-auto ${hot ? 'border-transparent shadow-[0_0_0_2px_#FF6A2A,0_30px_60px_-24px_rgba(255,74,31,.7)]' : ''}`}>
+                <div className={`a-hero ${look.cls} rounded-none rounded-t-[23px] px-6 pb-5 pt-6`}>
+                  <Fx name={look.fx} size={84} className="a-float absolute right-3 top-3" />
+                  {hot && <span className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-[#FFC531] px-3 py-1 text-xs font-black text-[#3A2300]"><Sparkles className="h-3.5 w-3.5" />{A.popular}</span>}
+                  <h2 className="a-title text-[26px]">{p.title}</h2>
+                  <p className="max-w-[70%] text-sm font-semibold text-white/80">{p.desc}</p>
+                  <div className="a-num mt-4 text-[40px] leading-none">
+                    {yearly && k !== 'free' && quote?.prices[k as PayPlan]?.[12]
+                      ? <>{fmtAzn(quote.prices[k as PayPlan][12])}<span className="text-base font-bold text-white/70"> {t.ux.perYear}</span>
+                          <span className="mt-2 block font-sans text-xs font-bold text-white/85">{t.ux.perMonthYearly((quote.prices[k as PayPlan][12] / 12).toFixed(2).replace(/\.00$/, ''))}</span></>
+                      : pr?.price ? <>{pr.price}<span className="text-base font-bold text-white/70"> {pr.period}</span></> : <span className="text-xl">{A.priceOnRequest}</span>}
+                  </div>
                 </div>
-                <div className="font-display text-3xl font-black">
-                  {yearly && k !== 'free' && quote?.prices[k as PayPlan]?.[12]
-                    ? <>{fmtAzn(quote.prices[k as PayPlan][12])}<span className="text-base font-semibold text-white/55"> {t.ux.perYear}</span>
-                        <span className="mt-1 block font-sans text-xs font-semibold text-emerald-300">{t.ux.perMonthYearly((quote.prices[k as PayPlan][12] / 12).toFixed(2).replace(/\.00$/, ''))}</span></>
-                    : pr?.price ? <>{pr.price}<span className="text-base font-semibold text-white/55"> {pr.period}</span></> : <span className="text-xl">{A.priceOnRequest}</span>}
-                </div>
-                <ul className="flex flex-1 flex-col gap-2">
-                  {p.feats.map((x) => <li key={x} className="flex items-start gap-2 text-sm text-white/80"><Check className="mt-0.5 h-4 w-4 shrink-0 text-green-400" />{x}</li>)}
+                <ul className="flex flex-1 flex-col gap-2.5 p-6">
+                  {p.feats.map((x) => <li key={x} className="flex items-start gap-2.5 text-sm font-medium text-white/85"><span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#A3E635] text-[#14320A]"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>{x}</li>)}
                 </ul>
-                {/* hər kartda bir düymə: kartla ödəniş aktivdirsə — abunə dialoqu, deyilsə — müraciət forması */}
-                {k === 'free'
-                  ? <Link to={user ? '/admin' : '/start'} className="btn btn-ghost w-full">{A.start}</Link>
-                  : canPay
-                    ? (user
-                      ? <button type="button" onClick={() => setPayFor(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`} data-pay={k}>{Y.cta}</button>
-                      : <Link to="/start?next=/pricing" className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{Y.cta}</Link>)
-                    : <a href="#request" onClick={() => setPlan(k)} className={`btn w-full ${hot ? 'btn-primary' : 'btn-ghost'}`}>{A.getLicense}</a>}
-                {k !== 'free' && (!user || profile?.type === 'student') && <p className="text-center text-xs text-white/50">{A.freeTrial}</p>}
+                <div className="px-6 pb-6">
+                  {/* hər kartda bir düymə: kartla ödəniş aktivdirsə — abunə dialoqu, deyilsə — müraciət forması */}
+                  {k === 'free'
+                    ? <Link to={user ? '/admin' : '/start'} className="a-btn a-btn-ghost a-btn-block">{A.start}</Link>
+                    : canPay
+                      ? (user
+                        ? <button type="button" onClick={() => setPayFor(k)} className={`a-btn a-btn-block ${hot ? '' : 'a-btn-white'}`} data-pay={k}>{Y.cta}</button>
+                        : <Link to="/start?next=/pricing" className={`a-btn a-btn-block ${hot ? '' : 'a-btn-white'}`}>{Y.cta}</Link>)
+                      : <a href="#request" onClick={() => setPlan(k)} className={`a-btn a-btn-block ${hot ? '' : 'a-btn-white'}`}>{A.getLicense}</a>}
+                  {k !== 'free' && (!user || profile?.type === 'student') && <p className="mt-3 text-center text-xs font-semibold text-white/55">{A.freeTrial}</p>}
+                </div>
               </div>
             )
           })}
-        </section>
+        </PlanRail>
         <ComparePlans />
         {/* Qalan hər şey — fərdi paket (məktəb, şirkət, tədbir, böyük auditoriya) */}
-        <section className="card hairline-top relative grid items-center gap-6 overflow-hidden p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
+        <section className="a-hero a-violet grid items-center gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
           <div className="relative">
-            <h2 className="flex items-center gap-2.5 text-2xl font-extrabold"><span className="icon-tile h-9 w-9"><Building2 className="h-[18px] w-[18px]" /></span>{P.customTitle}</h2>
-            <p className="mt-2 max-w-2xl text-fg2">{P.customText}</p>
-            <div className="mt-4 flex flex-wrap gap-2">{P.customTags.map((x) => <span key={x} className="chip chip-muted py-1">{x}</span>)}</div>
+            <h2 className="a-title flex items-center gap-3 text-2xl sm:text-3xl"><Fx name="briefcase" size={48} />{P.customTitle}</h2>
+            <p className="mt-2 max-w-2xl font-medium text-white/85">{P.customText}</p>
+            <div className="mt-4 flex flex-wrap gap-2">{P.customTags.map((x) => <span key={x} className="a-chip border-white/20 bg-white/15 text-white">{x}</span>)}</div>
           </div>
-          <a href="#request" onClick={() => setPlan('custom')} className="btn btn-primary btn-lg relative">{P.customCta}<ArrowRight /></a>
+          <a href="#request" onClick={() => setPlan('custom')} className="a-btn a-btn-white a-btn-lg">{P.customCta}<ArrowRight /></a>
         </section>
 
         <section id="request" className="grid scroll-mt-6 gap-4 lg:grid-cols-[1.4fr_1fr]">
-          <div className="glass-strong p-6 sm:p-8">
-            <h2 className="text-2xl font-black">{A.requestTitle}</h2>
+          <div className="a-card p-6 sm:p-8">
+            <h2 className="a-title text-2xl">{A.requestTitle}</h2>
             <p className="mb-5 text-sm text-white/60">{A.requestSub}</p>
             {!user && !done && (
               <ol className="mb-6 grid gap-3 sm:grid-cols-3">
@@ -159,12 +167,12 @@ export default function Pricing() {
                   </div>
                   <div><label className="label-dark" htmlFor="rm">{A.message}</label><textarea id="rm" className="input-dark min-h-24 py-3" maxLength={1000} value={f.message} onChange={(e) => setF({ ...f, message: e.target.value })} /></div>
                   {err && <p className="rounded-xl bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-200" role="alert">{err}</p>}
-                  <button className="btn btn-primary btn-lg" disabled={busy}><Send />{A.send}</button>
+                  <button className="a-btn a-btn-lg" disabled={busy}><Send />{A.send}</button>
                 </form>
               )}
           </div>
-          <div className="glass flex flex-col gap-3 p-6 sm:p-8">
-            <h2 className="text-xl font-black">{A.contactUs}</h2>
+          <div className="a-card flex flex-col gap-3 p-6 sm:p-8">
+            <h2 className="a-title text-xl">{A.contactUs}</h2>
             <a href={`tel:${CONTACT.phone}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 hover:bg-white/10"><span className="flex h-10 w-10 items-center justify-center rounded-xl" style={{ background: 'var(--grad)' }}><Phone className="h-5 w-5" /></span><span><span className="block text-xs text-white/55">{A.call}</span><span className="font-bold">{CONTACT.phoneLabel}</span></span></a>
             <a href={CONTACT.whatsapp} target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 hover:bg-white/10"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-600"><MessageCircle className="h-5 w-5" /></span><span><span className="block text-xs text-white/55">{A.whatsapp}</span><span className="font-bold">{CONTACT.phoneLabel}</span></span></a>
             <a href={`mailto:${CONTACT.email}?subject=${encodeURIComponent('Jabr lisenziya')}`} className="flex items-center gap-3 rounded-2xl bg-white/5 p-4 hover:bg-white/10"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/15"><Mail className="h-5 w-5" /></span><span className="min-w-0"><span className="block text-xs text-white/55">{A.mail}</span><span className="block truncate font-bold">{CONTACT.email}</span></span></a>
@@ -191,10 +199,10 @@ function PayDialog({ plan, prices, initial = 1, onClose, onInvoice }: { plan: Pa
   const fmt = (n: number) => `${n.toFixed(2).replace(/\.00$/, '')} ₼`
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/60 backdrop-blur-sm sm:items-center sm:p-4" onClick={() => !busy && onClose()} role="dialog" aria-modal="true" aria-labelledby="pay-title">
-      <div className="glass-strong w-full max-w-md rounded-t-3xl p-6 sm:rounded-3xl" onClick={(e) => e.stopPropagation()}>
+      <div className="theme-dark arena-sheet w-full max-w-md rounded-t-[28px] p-6 sm:rounded-[28px]" onClick={(e) => e.stopPropagation()}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <div>
-            <h2 id="pay-title" className="text-xl font-black">{Y.title}</h2>
+            <h2 id="pay-title" className="a-title flex items-center gap-2 text-2xl"><Fx name="coin" size={34} />{Y.title}</h2>
             <p className="text-sm text-white/60">{A.plans[plan].title}</p>
           </div>
           <button type="button" onClick={onClose} disabled={busy} className="btn btn-ghost btn-sm" aria-label={t.app.close}><X /></button>
@@ -215,9 +223,9 @@ function PayDialog({ plan, prices, initial = 1, onClose, onInvoice }: { plan: Pa
           <span className="font-display text-3xl font-black">{fmt(prices[months])}</span>
         </div>
         {err && <p className="mt-3 rounded-xl bg-red-500/15 px-3 py-2 text-sm font-semibold text-red-200" role="alert">{err}</p>}
-        <button type="button" onClick={go} disabled={busy} className="btn btn-primary btn-lg mt-4 w-full">{busy ? <Loader2 className="animate-spin" /> : <CreditCard />}{Y.go}</button>
+        <button type="button" onClick={go} disabled={busy} className="a-btn a-btn-lg a-btn-block mt-5">{busy ? <Loader2 className="animate-spin" /> : <CreditCard />}{Y.go}</button>
         <p className="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-white/50"><Lock className="h-3.5 w-3.5" />{Y.secure}</p>
-        <button type="button" onClick={onInvoice} disabled={busy} className="btn btn-ghost mt-2 w-full text-sm"><Building2 className="h-4 w-4" />{Y.invoice}</button>
+        <button type="button" onClick={onInvoice} disabled={busy} className="btn btn-ghost mt-2 h-auto w-full whitespace-normal py-2.5 text-sm"><Building2 className="h-4 w-4 shrink-0" />{Y.invoice}</button>
       </div>
     </div>
   )
@@ -265,9 +273,9 @@ const CMP_MIN: (Tier | null)[] = [null, null, 'free', 'free', 'trainer', 'traine
 function ComparePlans() {
   const tiers = TIER_ORDER
   return (
-    <section className="glass overflow-hidden p-0" aria-labelledby="cmp-h">
-      <h2 id="cmp-h" className="px-6 pt-6 text-2xl font-black">{t.ux.compareTitle}</h2>
-      <div className="mt-4 overflow-x-auto">
+    <section className="a-card overflow-hidden p-0" aria-labelledby="cmp-h">
+      <h2 id="cmp-h" className="a-title px-6 pt-6 text-2xl">{t.ux.compareTitle}</h2>
+      <div className="mt-4 overflow-x-auto" tabIndex={0} aria-label={t.ux.compareTitle}>
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead>
             <tr className="border-b border-white/10 text-white/60">
@@ -292,6 +300,30 @@ function ComparePlans() {
           </tbody>
         </table>
       </div>
+    </section>
+  )
+}
+
+const PLAN_LOOK: Record<'free' | 'trainer' | 'pro' | 'business', { cls: string; fx: FxName }> = {
+  free: { cls: 'a-cyan', fx: 'seedling' }, trainer: { cls: 'a-lime', fx: 'rocket' }, pro: { cls: 'a-brand', fx: 'crown' }, business: { cls: 'a-violet', fx: 'gem_stone' },
+}
+/** Mobil — sürüşdürülən karusel (Pro mərkəzdə açılır) + nöqtələr; masaüstü — 4 sütun. */
+function PlanRail({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [idx, setIdx] = useState(2)
+  useEffect(() => {
+    const el = ref.current
+    if (!el || el.scrollWidth <= el.clientWidth + 4) return
+    const pro = el.querySelector<HTMLElement>('[data-plan="pro"]')
+    if (pro) el.scrollLeft += pro.getBoundingClientRect().left - el.getBoundingClientRect().left - (el.clientWidth - pro.clientWidth) / 2
+    const on = () => { const kids = [...el.children] as HTMLElement[]; const r = el.getBoundingClientRect(), c = r.left + r.width / 2; let best = 0, d = 1e9; kids.forEach((k, i) => { const b = k.getBoundingClientRect(), m = Math.abs(b.left + b.width / 2 - c); if (m < d) { d = m; best = i } }); setIdx(best) }
+    on(); el.addEventListener('scroll', on, { passive: true })
+    return () => el.removeEventListener('scroll', on)
+  }, [])
+  return (
+    <section>
+      <div ref={ref} tabIndex={0} aria-label={t.arena.planKicker} className="a-rail items-stretch xl:mx-0 xl:grid xl:grid-cols-4 xl:gap-5 xl:overflow-visible xl:px-0">{children}</div>
+      <div className="flex justify-center gap-2 xl:hidden" aria-hidden>{[0, 1, 2, 3].map((i) => <span key={i} className={`h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-2 bg-white/25'}`} />)}</div>
     </section>
   )
 }
