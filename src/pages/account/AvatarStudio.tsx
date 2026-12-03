@@ -4,7 +4,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { ContactShadows, Environment, Lightformer, OrbitControls } from '@react-three/drei'
 import { Bloom, EffectComposer, N8AO, SMAA } from '@react-three/postprocessing'
 import * as THREE from 'three'
-import { Check, Dices, Download, Glasses, Loader2, Palette, Redo2, RotateCcw, RotateCw, Save, Shirt, Smile, Sparkles, Undo2, UserRound, Crown, Scissors, Move3d, Wand2 } from 'lucide-react'
+import { Check, Dices, Download, Glasses, Loader2, Palette, Redo2, RotateCcw, RotateCw, Save, Shirt, Smile, Undo2, UserRound, Crown, Scissors, Move3d, Wand2 } from 'lucide-react'
 import { t } from '../../i18n/az'
 import { useAccount } from '../../lib/account'
 import { BACKGROUNDS, DEFAULT_AVATAR, EYE_COLORS, HAIR_COLORS, label, loadAvatar, OPTIONS, PALETTE, randomAvatar, saveAvatar, SKIN, type AvatarConfig, type Key, type Opt } from '../../lib/avatar3d'
@@ -13,6 +13,8 @@ import { Spinner } from '../../components/ui'
 import { toast } from '../../components/dialogs'
 import { StudentShell } from '../../components/StudentShell'
 import { Switch } from '../../components/kit'
+import { Backdrop } from '../../components/avatar3d/Backdrop'
+import { Fx } from '../../components/Fx'
 
 const V = t.av
 type Cat = keyof typeof V.cats
@@ -22,7 +24,7 @@ const CAT_ICON: Record<Cat, typeof Smile> = { presets: Wand2, body: UserRound, f
 /** Kamera baxışları: bölməyə görə kadr özü yaxınlaşır (üz/saç/papaq — baş, geyim — bədən). */
 type View = 'full' | 'head' | 'body'
 const VIEWS: Record<View, { pos: [number, number, number]; target: [number, number, number] }> = {
-  full: { pos: [0, 1.25, 6.3], target: [0, 1.0, 0] },
+  full: { pos: [0, 1.3, 7.9], target: [0, 0.92, 0] },
   head: { pos: [0.5, HEAD_Y + 0.12, 3.5], target: [0, HEAD_Y + 0.02, 0] },
   body: { pos: [0, 0.95, 4.7], target: [0, 0.72, 0] },
 }
@@ -81,20 +83,31 @@ function Rig({ view }: { view: View }) {
   })
   return null
 }
-/** Döşəmədə yumşaq işıq ləkəsi (kənarlara doğru əriyir). */
-function useSpot() {
-  return useMemo(() => {
-    const cv = document.createElement('canvas'); cv.width = cv.height = 256
-    const g = cv.getContext('2d')!, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128)
-    gr.addColorStop(0, 'rgba(255,255,255,.2)'); gr.addColorStop(0.55, 'rgba(255,255,255,.07)'); gr.addColorStop(1, 'rgba(255,255,255,0)')
-    g.fillStyle = gr; g.fillRect(0, 0, 256, 256)
-    return new THREE.CanvasTexture(cv)
-  }, [])
+/** Personajın dayandığı səkkizbucaqlı daş postament + ətrafında suda dalğa halqaları. */
+function Pedestal() {
+  const stone = useMemo(() => new THREE.MeshStandardMaterial({ color: '#80889C', roughness: 0.93, metalness: 0, flatShading: true }), [])
+  const rim = useMemo(() => new THREE.MeshStandardMaterial({ color: '#5E6578', roughness: 0.95, flatShading: true }), [])
+  const rings = useRef<THREE.Group>(null)
+  useFrame(({ clock }) => {
+    rings.current?.children.forEach((m, i) => {
+      const k = ((clock.elapsedTime * 0.35 + i / 3) % 1)
+      m.scale.setScalar(1 + k * 0.45)
+      ;((m as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.28 * (1 - k)
+    })
+  })
+  return (
+    <group>
+      <mesh position={[0, -0.15, 0]} rotation-y={Math.PI / 8} receiveShadow castShadow material={stone}><cylinderGeometry args={[0.98, 1.06, 0.3, 8, 1]} /></mesh>
+      <mesh position={[0, -0.36, 0]} rotation-y={Math.PI / 8} receiveShadow material={rim}><cylinderGeometry args={[1.08, 1.2, 0.14, 8, 1]} /></mesh>
+      <group ref={rings} position={[0, -0.42, 0]} rotation-x={-Math.PI / 2}>
+        {[0, 1, 2].map((i) => <mesh key={i}><ringGeometry args={[1.25, 1.3, 64]} /><meshBasicMaterial color="#FFFFFF" transparent opacity={0.25} depthWrite={false} toneMapped={false} /></mesh>)}
+      </group>
+    </group>
+  )
 }
 
 /** Studiya: yumşaq üç nöqtəli işıq, prosedur mühit xəritəsi (şəbəkəsiz), döşəmədə kölgə və işıq ləkəsi. */
 function Stage({ cfg, capRef, hq, view, spin }: { cfg: AvatarConfig; capRef: React.RefObject<CaptureApi | null>; hq: boolean; view: View; spin: boolean }) {
-  const spot = useSpot()
   return (
     <Canvas shadows dpr={[1, 2]} camera={{ position: VIEWS.full.pos, fov: 30 }} gl={{ preserveDrawingBuffer: true, alpha: true, antialias: !hq, powerPreference: 'high-performance' }} role="img" aria-label={V.title}>
       <hemisphereLight args={['#FFFFFF', '#5A5F86', 0.75]} />
@@ -109,9 +122,9 @@ function Stage({ cfg, capRef, hq, view, spin }: { cfg: AvatarConfig; capRef: Rea
         <Lightformer form="rect" intensity={0.6} color="#FFFFFF" position={[0, -1, 0]} rotation-x={Math.PI / 2} scale={[6, 6, 1]} />
       </Environment>
       <Suspense fallback={null}><Character cfg={cfg} interactive /></Suspense>
-      <mesh position={[0, 0.001, 0]} rotation={[-Math.PI / 2, 0, 0]}><circleGeometry args={[2.4, 64]} /><meshBasicMaterial map={spot} transparent depthWrite={false} toneMapped={false} /></mesh>
-      <ContactShadows position={[0, 0.004, 0]} opacity={0.5} scale={4} blur={2.6} far={1.8} resolution={512} />
-      <OrbitControls makeDefault target={VIEWS.full.target} enablePan={false} minDistance={2.6} maxDistance={8} minPolarAngle={0.8} maxPolarAngle={1.72} enableDamping autoRotate={spin} autoRotateSpeed={2.2} />
+      <Pedestal />
+      <ContactShadows position={[0, 0.004, 0]} opacity={0.55} scale={2.1} blur={2.2} far={1.8} resolution={512} />
+      <OrbitControls makeDefault target={VIEWS.full.target} enablePan={false} minDistance={2.6} maxDistance={9.5} minPolarAngle={0.8} maxPolarAngle={1.72} enableDamping autoRotate={spin} autoRotateSpeed={2.2} />
       <Rig view={view} />
       <Capturer ref={capRef} />
       {hq && (
@@ -127,15 +140,14 @@ function Stage({ cfg, capRef, hq, view, spin }: { cfg: AvatarConfig; capRef: Rea
 
 function Tiles({ k, value, onPick }: { k: Key; value: string; onPick: (v: string) => void }) {
   return (
-    <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="radiogroup">
+    <div className="grid grid-cols-3 gap-3 sm:grid-cols-4" role="radiogroup">
       {(OPTIONS[k] as readonly Opt[]).map((x) => {
         const on = x.id === value
         return (
-          <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => onPick(x.id)}
-            className={`relative flex flex-col items-center gap-1 rounded-xl border px-1.5 py-2.5 text-center transition ${on ? 'border-brand/60 bg-brand/10 shadow-[0_0_0_3px_rgba(227,38,46,.12)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.05]'}`}>
-            <span className="text-2xl leading-none" aria-hidden>{x.e}</span>
-            <span className="line-clamp-2 text-[11px] font-medium leading-tight text-fg2">{label(x)}</span>
-            {on && <Check className="absolute right-1.5 top-1.5 h-3.5 w-3.5 text-accent" />}
+          <button key={x.id} type="button" role="radio" aria-checked={on} onClick={() => onPick(x.id)} className="a-tile">
+            <span className="em" aria-hidden>{x.e}</span>
+            <span className="line-clamp-2 text-[11px] font-bold leading-tight text-[#C9D2FF]">{label(x)}</span>
+            {on && <span className="ok"><Check className="h-3.5 w-3.5" strokeWidth={3.2} /></span>}
           </button>
         )
       })}
@@ -148,7 +160,7 @@ function Swatches({ colors, value, onPick, name }: { colors: readonly string[]; 
     <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label={name}>
       {colors.map((c) => (
         <button key={c} type="button" role="radio" aria-checked={value.toLowerCase() === c.toLowerCase()} aria-label={c} onClick={() => onPick(c)}
-          className={`h-8 w-8 rounded-full border transition hover:scale-110 ${value.toLowerCase() === c.toLowerCase() ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/15'}`} style={{ background: c }} />
+          className={`h-8 w-8 rounded-full border transition hover:scale-110 ${value.toLowerCase() === c.toLowerCase() ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#161A3C]' : 'border-white/15'}`} style={{ background: c }} />
       ))}
       <label className="relative flex h-8 items-center gap-1.5 rounded-full border border-dashed border-line-strong px-2.5 text-xs text-muted hover:text-fg" title={V.custom}>
         <Palette className="h-3.5 w-3.5" />{V.custom}
@@ -159,12 +171,12 @@ function Swatches({ colors, value, onPick, name }: { colors: readonly string[]; 
 }
 
 function Group({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="flex flex-col gap-2.5"><h3 className="label mb-0">{title}</h3>{children}</section>
+  return <section className="flex flex-col gap-3"><h3 className="a-kicker text-[#9DA8E8]">{title}</h3>{children}</section>
 }
 
 /** Avatar studiyası: 3D personajı qurmaq, saxlamaq. */
 export default function AvatarStudio() {
-  const { loading, user } = useAccount()
+  const { loading, user, profile } = useAccount()
   // geri al / təkrarla: eyni sahənin ardıcıl dəyişiklikləri (məs. rəng seçicini sürüşdürmək) bir addım sayılır
   const [st, setSt] = useState<{ cfg: AvatarConfig; past: AvatarConfig[]; future: AvatarConfig[] }>({ cfg: DEFAULT_AVATAR, past: [], future: [] })
   const cfg = st.cfg
@@ -224,7 +236,7 @@ export default function AvatarStudio() {
           const c = { ...DEFAULT_AVATAR, glasses: 'none', hat: 'none', back: 'none', neck: 'none', hand: 'none', facial: 'none', ...p.c } as AvatarConfig
           return (
             <button key={p.id} type="button" onClick={() => change({ ...c, skin: cfg.skin })}
-              className="group flex items-center gap-3 rounded-2xl border border-line bg-white/[.02] p-3 text-left transition hover:border-brand/50 hover:bg-white/[.05]">
+              className="a-tile aspect-auto flex-row justify-start gap-3 p-3 text-left">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-2xl" style={{ background: `linear-gradient(135deg, ${BACKGROUNDS[c.bg][0]}, ${BACKGROUNDS[c.bg][1]})` }} aria-hidden>{p.e}</span>
               <span className="min-w-0">
                 <span className="block truncate text-sm font-semibold">{V.presets[p.id]}</span>
@@ -234,7 +246,7 @@ export default function AvatarStudio() {
           )
         })}
       </div>
-      <button type="button" className="btn btn-secondary" onClick={() => change(randomAvatar())}><Dices />{V.random}</button>
+      <button type="button" className="a-btn a-btn-violet" onClick={() => change(randomAvatar())}><Dices />{V.random}</button>
     </>,
     body: <>
       <Group title={V.f.skin}><Swatches name={V.f.skin} colors={SKIN} value={cfg.skin} onPick={(v) => set('skin', v)} /></Group>
@@ -287,7 +299,7 @@ export default function AvatarStudio() {
         <div className="grid grid-cols-4 gap-2">
           {BACKGROUNDS.map((b, i) => (
             <button key={i} type="button" aria-label={`${V.f.bg} ${i + 1}`} aria-pressed={cfg.bg === i} onClick={() => set('bg', i)}
-              className={`aspect-square rounded-xl border transition hover:scale-105 ${cfg.bg === i ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#171A33]' : 'border-white/10'}`} style={{ background: `linear-gradient(135deg, ${b[0]}, ${b[1]})` }} />
+              className={`aspect-square rounded-xl border transition hover:scale-105 ${cfg.bg === i ? 'border-[#fff] ring-2 ring-brand ring-offset-2 ring-offset-[#161A3C]' : 'border-white/10'}`} style={{ background: `linear-gradient(135deg, ${b[0]}, ${b[1]})` }} />
           ))}
         </div>
       </Group>
@@ -295,7 +307,7 @@ export default function AvatarStudio() {
     </>,
   }), [cfg, set, change])
 
-  if (loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
+  if (loading) return <div className="theme-dark arena flex min-h-dvh items-center justify-center"><Spinner /></div>
   if (!user || user.isAnonymous) return <Navigate to={`/start?next=/avatar`} replace />
   const canUndo = st.past.length > 0, canRedo = st.future.length > 0
   const tool = 'btn btn-sm border-white/15 bg-black/30 text-[#fff] backdrop-blur hover:bg-black/45 disabled:opacity-40'
@@ -304,10 +316,10 @@ export default function AvatarStudio() {
       <button className="btn btn-primary btn-sm" disabled={busy || !dirty} onClick={() => void save()} aria-label={busy ? V.saving : V.save}>{busy ? <Loader2 className="animate-spin" /> : <Save />}<span className="hidden sm:inline">{busy ? V.saving : V.save}</span></button>
     }>
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_460px]">
-        <section className="theme-dark relative overflow-hidden rounded-[var(--radius)] border border-line lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]"
-          style={{ background: `radial-gradient(85% 65% at 50% 38%, color-mix(in srgb, ${bg[0]} 72%, #fff) 0%, ${bg[0]} 45%, ${bg[1]} 100%)` }}>
-          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_40%,transparent_55%,rgba(8,9,20,.16)_100%)]" />
-          <div className="h-[56dvh] min-h-80 lg:h-full">{ready ? <Stage cfg={cfg} capRef={capRef} hq={hq} view={CAT_VIEW[cat]} spin={spin} /> : <div className="flex h-full items-center justify-center"><Spinner /></div>}</div>
+        <section className="theme-dark relative overflow-hidden rounded-[28px] border border-white/10 shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)] lg:sticky lg:top-20 lg:h-[calc(100dvh-7rem)]">
+          <Backdrop bg={bg} />
+          {profile?.firstName && <p className="a-title pointer-events-none absolute inset-x-0 top-12 z-[1] text-center text-2xl text-white drop-shadow-[0_4px_10px_rgba(0,0,0,.45)] sm:top-16 sm:text-5xl">{profile.firstName}</p>}
+          <div className="relative h-[58dvh] min-h-80 lg:h-full">{ready ? <Stage cfg={cfg} capRef={capRef} hq={hq} view={CAT_VIEW[cat]} spin={spin} /> : <div className="flex h-full items-center justify-center"><Spinner /></div>}</div>
           <div className="absolute left-3 top-3 flex flex-wrap gap-2">
             <button className={tool} onClick={() => change(randomAvatar())} aria-label={V.random} title={V.random}><Dices /><span className="hidden sm:inline">{V.random}</span></button>
             <button className={`${tool} btn-icon`} disabled={!canUndo} onClick={undo} aria-label={V.undo} title={V.undo}><Undo2 /></button>
@@ -330,26 +342,22 @@ export default function AvatarStudio() {
           </div>
         </section>
 
-        <section className="card flex min-h-0 flex-col overflow-hidden lg:h-[calc(100dvh-7rem)]">
-          <div className="border-b border-line p-3">
-            <h1 className="flex items-center gap-2 px-1 font-sans text-lg font-semibold"><Sparkles className="h-4 w-4 text-accent" />{V.title}</h1>
-            <p className="mb-3 px-1 text-xs text-muted">{V.sub}</p>
-            <div className="grid grid-cols-4 gap-1" role="tablist">
+        <section className="flex min-h-0 flex-col overflow-hidden rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,#1E2457,#121536)] shadow-[0_30px_60px_-30px_rgba(0,0,0,.9)] lg:h-[calc(100dvh-7rem)]">
+          <div className="border-b border-white/[.07] px-3 pb-2 pt-4">
+            <h1 className="a-title flex items-center gap-2 px-2 text-xl"><Fx name="artist_palette" size={30} />{V.title}</h1>
+            <p className="mb-2 px-2 text-xs font-medium text-[#9DA8E8]">{V.sub}</p>
+            <div className="-mx-1 flex items-center gap-1.5 overflow-x-auto px-3 py-3 [scrollbar-width:none]" role="tablist">
               {CATS.map((k) => {
                 const Icon = CAT_ICON[k], on = cat === k
-                return (
-                  <button key={k} type="button" role="tab" aria-selected={on} onClick={() => setCat(k)} title={V.cats[k]}
-                    className={`flex flex-col items-center gap-1 rounded-xl px-1 py-2 text-[10.5px] font-semibold transition ${on ? 'bg-white/[.08] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
-                    <Icon className={`h-[18px] w-[18px] ${on ? 'text-accent' : ''}`} /><span className="max-w-full truncate">{V.cats[k]}</span>
-                  </button>
-                )
+                return <button key={k} type="button" role="tab" aria-selected={on} aria-label={V.cats[k]} onClick={() => setCat(k)} title={V.cats[k]} className="a-dia"><Icon /></button>
               })}
             </div>
+            <p className="a-title px-2 pb-1 text-base text-white">{V.cats[cat]}</p>
           </div>
           <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4 scrollbar-thin" role="tabpanel">{panels[cat]}</div>
-          <div className="flex items-center gap-2 border-t border-line p-3">
-            <span className={`mr-auto text-xs ${dirty ? 'text-amber-300' : 'text-muted'}`}>{dirty ? V.unsaved : V.savedHint}</span>
-            <button className="btn btn-primary" disabled={busy || !dirty} onClick={() => void save()}>{busy ? <Loader2 className="animate-spin" /> : <Save />}{busy ? V.saving : V.save}</button>
+          <div className="flex items-center gap-2 border-t border-white/[.07] p-3">
+            <span className={`mr-auto text-xs font-semibold ${dirty ? 'text-amber-300' : 'text-[#9DA8E8]'}`}>{dirty ? V.unsaved : V.savedHint}</span>
+            <button className="a-btn" disabled={busy || !dirty} onClick={() => void save()}>{busy ? <Loader2 className="animate-spin" /> : <Save />}{busy ? V.saving : V.save}</button>
           </div>
         </section>
       </div>
