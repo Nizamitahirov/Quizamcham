@@ -18,8 +18,8 @@ export const HAIR_COLORS = ['#1C1714', '#3B2A20', '#5B3A24', '#8A5A32', '#B98445
 export const PALETTE = ['#F0262F', '#FF7A1A', '#FFC531', '#3CCB7F', '#14B8A6', '#3B82F6', '#6366F1', '#A855F7', '#EC4899', '#F5F5F7', '#9CA3AF', '#374151', '#111827', '#7C4A2D', '#C2B280', '#1E3A5F']
 export const EYE_COLORS = ['#2B1B12', '#5B3A24', '#3B82F6', '#14B8A6', '#3CCB7F', '#9CA3AF', '#A855F7', '#F59E0B']
 export const BACKGROUNDS = [
-  // 0 — standart: meşə səhnəsi (arena üslubu); qalanları istifadəçinin seçimi
-  ['#4FB39A', '#0F2E3D'], ['#6366F1', '#EC4899'], ['#0EA5E9', '#14B8A6'], ['#22C55E', '#A3E635'], ['#F59E0B', '#EF4444'], ['#111827', '#374151'], ['#A855F7', '#3B82F6'], ['#FDE68A', '#F9A8D4'],
+  // 0 — standart: sakit kağız tonu (yeni dizayn konsepsiyası); qalanları istifadəçinin seçimi
+  ['#EFEDE7', '#DCD8CF'], ['#6366F1', '#EC4899'], ['#0EA5E9', '#14B8A6'], ['#22C55E', '#A3E635'], ['#F59E0B', '#EF4444'], ['#111827', '#374151'], ['#A855F7', '#3B82F6'], ['#FDE68A', '#F9A8D4'],
 ] as const
 
 export const OPTIONS = {
