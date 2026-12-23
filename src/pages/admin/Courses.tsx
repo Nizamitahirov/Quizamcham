@@ -192,7 +192,7 @@ function CourseEditor({ initial, ownerName, me, onClose, onSaved }: { initial: P
             <div className="flex flex-wrap gap-1.5">
               {EMOJIS.map((e) => (
                 <button key={e} type="button" onClick={() => setEmoji(e)} aria-pressed={emoji === e} aria-label={e}
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-xl transition ${emoji === e ? 'border-brand/60 bg-brand/10 shadow-[0_0_0_3px_rgba(227,38,46,.15)]' : 'border-line bg-white/[.03] hover:border-line-strong'}`}>{e}</button>
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border text-xl transition ${emoji === e ? 'border-brand/60 bg-brand/10 shadow-[0_0_0_3px_rgba(232,22,79,.15)]' : 'border-line bg-white/[.03] hover:border-line-strong'}`}>{e}</button>
               ))}
             </div>
           </Field>

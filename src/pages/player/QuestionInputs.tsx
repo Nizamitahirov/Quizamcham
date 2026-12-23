@@ -66,7 +66,7 @@ export function SliderInput({ q, disabled, onSubmit }: Props) {
   return (
     <div className="glass flex flex-col gap-5 p-6">
       <div className="text-center"><span className="label-dark">{t.game.sliderValue}</span><div className="font-display text-grad text-7xl font-black">{v.toLocaleString(LOCALE)}</div></div>
-      <input type="range" min={s.min} max={s.max} step={s.step} value={v} disabled={disabled} onChange={(e) => setV(Number(e.target.value))} className="h-10 w-full accent-[#E3262E]" aria-label={t.game.sliderValue} />
+      <input type="range" min={s.min} max={s.max} step={s.step} value={v} disabled={disabled} onChange={(e) => setV(Number(e.target.value))} className="h-10 w-full accent-[#E8164F]" aria-label={t.game.sliderValue} />
       <div className="flex justify-between text-sm font-bold text-white/50"><span>{s.min}</span><span>{s.max}</span></div>
       <button type="button" className="btn btn-primary btn-lg" disabled={disabled} onClick={() => onSubmit(v)}>{t.game.submit}</button>
     </div>

@@ -932,7 +932,7 @@ export const az = {
     empty: 'Cavab yazın və ya fayl əlavə edin', pts: (p: number) => `${p} bal`, back: 'Siniflərə qayıt', notFound: 'Tapşırıq tapılmadı', teacher: 'Müəllim', remove: 'Sil',
   },
   mailTest: { btn: 'Test məktubu', ok: (to: string) => `Test məktubu göndərildi: ${to} — gələn qutusunu yoxlayın`, fail: (e: string) => `Göndərilmədi: ${e}` },
-  shell: { content: 'Məzmun', teaching: 'Tədris', manage: 'İdarəetmə', more: 'Daha çox', plan: 'Plan', upgrade: 'Yüksəlt', menu: 'Menyu' },
+  shell: { content: 'Məzmun', teaching: 'Tədris', manage: 'İdarəetmə', more: 'Daha çox', plan: 'Plan', upgrade: 'Yüksəlt', menu: 'Menyu', collapse: 'Menyunu yığ', expand: 'Menyunu genişlət' },
   dlg: { ok: 'Təsdiq et', cancel: 'Ləğv et', save: 'Yadda saxla', delete: 'Sil' },
   premium: { requires: (p: string) => `${p} planında`, locked: (p: string) => `Bu imkan ${p} və daha yüksək planlarda mövcuddur.`, upgrade: 'Planı yüksəlt', yourPlan: 'Planınız' },
   mod: { unlisted: 'Yalnız link ilə', unlistedHint: 'Kataloqda göstərilmir — yalnız sinif, kurs və ya link vasitəsilə açılır', 

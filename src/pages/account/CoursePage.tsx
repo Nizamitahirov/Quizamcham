@@ -75,7 +75,7 @@ export default function CoursePage() {
               const isNext = next?.quizId === it.quizId
               const locked = !!course.sequential && !ok && !isNext
               return (
-                <li key={it.quizId} className={`card relative flex items-center gap-4 p-4 ${isNext ? 'border-brand/40 shadow-[0_0_0_3px_rgba(227,38,46,.10)]' : ''} ${locked ? 'opacity-60' : ''}`}>
+                <li key={it.quizId} className={`card relative flex items-center gap-4 p-4 ${isNext ? 'border-brand/40 shadow-[0_0_0_3px_rgba(232,22,79,.10)]' : ''} ${locked ? 'opacity-60' : ''}`}>
                   <span className={`relative z-[1] flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold tabular ${ok ? 'bg-emerald-500 text-[#fff]' : isNext ? 'text-[#fff]' : 'border border-line-strong bg-panel text-muted'}`} style={isNext && !ok ? { background: 'var(--grad)' } : undefined}>
                     {ok ? <Check className="h-4 w-4" strokeWidth={3} /> : i + 1}
                   </span>

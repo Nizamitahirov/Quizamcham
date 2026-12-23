@@ -131,11 +131,11 @@ const L = {
 function page(reply: FastifyReply, code: number, body: string) {
   return reply.code(code).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(`<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Sertifikatın yoxlanması · Jabr</title><link rel="icon" type="image/png" href="/icons/favicon-64.png">
-<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#F6F5F1;font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#46464E}
-.c{width:100%;max-width:520px;background:#fff;border:1px solid #E6E4DE;border-radius:18px;padding:28px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.l{font:800 26px/1 Inter,system-ui,sans-serif;color:#16161A;letter-spacing:-1px;text-decoration:none}.l span{color:#E3262E}
-.sep{width:1px;height:26px;background:#E6E4DE}.org{max-height:30px;max-width:160px;object-fit:contain}.orgn{color:#16161A;font-weight:700}
-.st{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em;color:#16161A;margin:0 0 4px}.ok{width:30px;height:30px;border-radius:50%;background:#16A34A;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}.no{background:#DC2626}
-dl{display:grid;grid-template-columns:110px 1fr;gap:10px 14px;margin:20px 0 0}dt{color:#76757E;font-size:13px}dd{margin:0;color:#16161A;font-weight:600;word-break:break-word}.m{color:#76757E;font-size:13px;margin-top:20px}code{color:#C81F27}</style></head><body><div class="c">${body}</div></body></html>`)
+<style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#F5F4F6;font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#50504C}
+.c{width:100%;max-width:520px;background:#fff;border:1px solid #E6E3E8;border-radius:18px;padding:28px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.l{font:800 26px/1 Inter,system-ui,sans-serif;color:#3A3A37;letter-spacing:-1px;text-decoration:none}.l span{color:#E8164F}
+.sep{width:1px;height:26px;background:#E6E3E8}.org{max-height:30px;max-width:160px;object-fit:contain}.orgn{color:#3A3A37;font-weight:700}
+.st{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;letter-spacing:-.02em;color:#3A3A37;margin:0 0 4px}.ok{width:30px;height:30px;border-radius:50%;background:#16A34A;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px}.no{background:#DC2626}
+dl{display:grid;grid-template-columns:110px 1fr;gap:10px 14px;margin:20px 0 0}dt{color:#6E6E67;font-size:13px}dd{margin:0;color:#3A3A37;font-weight:600;word-break:break-word}.m{color:#6E6E67;font-size:13px;margin-top:20px}code{color:#BB1141}</style></head><body><div class="c">${body}</div></body></html>`)
 }
 
 export function certRoutes(app: FastifyInstance) {

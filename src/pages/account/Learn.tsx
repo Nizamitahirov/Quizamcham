@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useState } from 'react'
-import { playTile } from '../../components/PlayShapes'
 import { Link, Navigate } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { Award, BookOpen, Flame, History, Layers, Play, Search, Sparkles, Star, Target, Trophy } from 'lucide-react'
@@ -54,7 +53,7 @@ export default function Learn() {
   return (
     <StudentShell>
       <Hero name={profile.firstName} g={g} stats={[{ icon: History, label: A.attempts, v: String(attempts.length) }, { icon: Target, label: A.avg, v: `${avg}%` }, { icon: Award, label: A.best, v: `${top}%` }]}
-        cta={last ? <Link to={`/learn/${last.quizId}`} className="btn btn-primary"><Play className="fill-current" />{L2.continue}: <span className="max-w-48 truncate">{last.quizTitle}</span></Link>
+        cta={last ? <Link to={`/learn/${last.quizId}`} className="btn btn-primary max-w-full"><Play className="fill-current" />{L2.continue}: <span className="min-w-0 max-w-48 truncate">{last.quizTitle}</span></Link>
           : <a href="#catalog" className="btn btn-primary"><Sparkles />{L2.explore}</a>} />
 
       <Badges g={g} />
@@ -88,7 +87,7 @@ export default function Learn() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {shown.map((i, n) => {
                 const r = ratings.get(i.id)
-                const color = i.coverColor ?? '#F0262F'
+                const color = i.coverColor ?? '#E8164F'
                 return (
                   <motion.article key={i.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: Math.min(n, 9) * 0.03 }} className="card card-hover group flex flex-col overflow-hidden">
                     <Link to={`/learn/${i.id}`} className="relative flex h-24 items-center gap-3 overflow-hidden px-5" style={{ background: `${color}12` }}>
@@ -158,7 +157,7 @@ function Hero({ name, g, stats, cta }: { name: string; g: Gamify; stats: { icon:
   const frac = Math.min(1, (g.xp - g.levelFrom) / Math.max(1, g.levelTo - g.levelFrom))
   const R = 46, C = 2 * Math.PI * R
   return (
-    <section className="brand-banner relative grid gap-6 p-6 sm:p-8 lg:grid-cols-[1fr_auto]">
+    <section className="brand-banner relative grid gap-6 p-6 [&>*]:min-w-0 sm:p-8 lg:grid-cols-[1fr_auto]">
       <div className="relative flex flex-col gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-tight text-[#fff] sm:text-4xl">{A.learnHello(name)}</h1>
@@ -205,9 +204,9 @@ function Badges({ g }: { g: Gamify }) {
     <section>
       <SectionTitle icon={Award} aside={<span className="chip chip-muted">{L2.badgesEarned(earned, g.badges.length)}</span>}>{G.badges}</SectionTitle>
       <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-6 xl:grid-cols-12">
-        {g.badges.map((b, bi) => (
+        {g.badges.map((b) => (
           <li key={b.id} title={G.names[b.id]} aria-label={`${G.names[b.id]}${b.earned ? ' ✓' : ''}`}
-            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? `border-transparent ${playTile(bi)} pop-in` : 'border-dashed border-line bg-white/[.02]'}`}>
+            className={`flex flex-col items-center gap-1.5 rounded-2xl border p-3 text-center transition ${b.earned ? `border-line bg-panel shadow-[var(--shadow)] pop-in` : 'border-dashed border-line bg-white/[.02]'}`}>
             <span className={`text-2xl ${b.earned ? '' : 'opacity-25 grayscale'}`}>{b.emoji}</span>
             <span className={`text-[11px] font-medium leading-tight ${b.earned ? 'font-semibold text-fg' : 'text-muted'}`}>{G.names[b.id]}</span>
           </li>

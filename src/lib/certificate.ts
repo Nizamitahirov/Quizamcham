@@ -79,10 +79,10 @@ export async function renderCertificate(d: CertView): Promise<Blob> {
   const ink = '#0F1129', soft = '#6B6F8A'
   const grad = (x0: number, y0: number, x1: number, y1: number) => {
     const gr = g.createLinearGradient(x0, y0, x1, y1)
-    if (accent) { gr.addColorStop(0, mix(accent, -0.12)); gr.addColorStop(1, mix(accent, 0.22)) } else { gr.addColorStop(0, '#E3262E'); gr.addColorStop(1, '#E3262E') }
+    if (accent) { gr.addColorStop(0, mix(accent, -0.12)); gr.addColorStop(1, mix(accent, 0.22)) } else { gr.addColorStop(0, '#E8164F'); gr.addColorStop(1, '#E8164F') }
     return gr
   }
-  const solid = accent || '#E3262E'
+  const solid = accent || '#E8164F'
 
   // ───────── fon və çərçivə (şablona görə)
   const L = tpl === 'modern' ? 300 : 0 // modern: sol tərəfdə rəngli zolaq

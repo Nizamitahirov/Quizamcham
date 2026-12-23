@@ -47,7 +47,7 @@ export function OptionCards<T extends string | number>({ value, options, onChang
         const on = o.value === value
         return (
           <motion.button key={String(o.value)} type="button" role="radio" aria-checked={on} whileTap={{ scale: 0.98 }} onClick={() => onChange(o.value)}
-            className={`relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition ${on ? 'border-brand/60 bg-brand/[.07] shadow-[0_0_0_3px_rgba(227,38,46,.15)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.04]'}`}>
+            className={`relative flex flex-col items-start gap-2 rounded-2xl border p-4 text-left transition ${on ? 'border-brand/60 bg-brand/[.07] shadow-[0_0_0_3px_rgba(232,22,79,.15)]' : 'border-line bg-white/[.02] hover:border-line-strong hover:bg-white/[.04]'}`}>
             <span className={on ? 'icon-tile-solid' : 'icon-tile'}>{o.icon ? <o.icon className="h-5 w-5" /> : <span className="text-lg">{o.emoji}</span>}</span>
             <span className="text-sm font-semibold">{o.title}</span>
             {o.desc && <span className="text-xs leading-relaxed text-muted">{o.desc}</span>}
