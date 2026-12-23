@@ -61,17 +61,17 @@ function shareLinks(url: string, title: string, label: string) {
   return `<p class="share">${esc(label)}: ${links.map(([n, h]) => `<a href="${esc(h)}" target="_blank" rel="noopener nofollow">${n}</a>`).join(' · ')}</p>`
 }
 
-const CSS = `*{box-sizing:border-box}body{margin:0;background:#F6F5F1;color:#46464E;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
-a{color:#C81F27}main{max-width:860px;margin:0 auto;padding:28px 18px 64px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-.logo{font-weight:800;font-size:22px;color:#16161A;text-decoration:none;letter-spacing:-.03em}.logo span{color:#E3262E}
-h1{color:#16161A;font-size:clamp(26px,5vw,40px);line-height:1.1;letter-spacing:-.03em;margin:.2em 0 .4em}h2{color:#16161A;font-size:20px;letter-spacing:-.02em;margin:32px 0 12px}
+const CSS = `*{box-sizing:border-box}body{margin:0;background:#F5F4F6;color:#50504C;font:16px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:#BB1141}main{max-width:860px;margin:0 auto;padding:28px 18px 64px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
+.logo{font-weight:800;font-size:22px;color:#3A3A37;text-decoration:none;letter-spacing:-.03em}.logo span{color:#E8164F}
+h1{color:#3A3A37;font-size:clamp(26px,5vw,40px);line-height:1.1;letter-spacing:-.03em;margin:.2em 0 .4em}h2{color:#3A3A37;font-size:20px;letter-spacing:-.02em;margin:32px 0 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;padding:0;list-style:none}.chips li{background:rgba(22,22,26,.055);border-radius:999px;padding:3px 12px;font-size:13px}
 .cta{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0}.btn{display:inline-block;padding:12px 20px;border-radius:10px;font-weight:600;text-decoration:none}
-.btn-p{background:#E3262E;color:#fff}.btn-s{border:1px solid #D9D7D0;background:#fff;color:#16161A}
-ol.qs{padding-left:22px}ol.qs li{margin:0 0 14px}ol.qs ul{margin:6px 0 0;padding-left:18px;color:#76757E;font-size:15px}
+.btn-p{background:#E8164F;color:#fff}.btn-s{border:1px solid #D9D5DC;background:#fff;color:#3A3A37}
+ol.qs{padding-left:22px}ol.qs li{margin:0 0 14px}ol.qs ul{margin:6px 0 0;padding-left:18px;color:#6E6E67;font-size:15px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;list-style:none;padding:0}
-.card{display:block;height:100%;border:1px solid #E6E4DE;border-radius:14px;padding:14px 16px;background:#fff;text-decoration:none;color:#46464E}
-.share{font-size:14px;color:#76757E}.card b{display:block;color:#16161A;font-size:16px;margin-bottom:4px}.card small{color:#76757E}footer{margin-top:48px;font-size:14px;color:#76757E}`
+.card{display:block;height:100%;border:1px solid #E6E3E8;border-radius:14px;padding:14px 16px;background:#fff;text-decoration:none;color:#50504C}
+.share{font-size:14px;color:#6E6E67}.card b{display:block;color:#3A3A37;font-size:16px;margin-bottom:4px}.card small{color:#6E6E67}footer{margin-top:48px;font-size:14px;color:#6E6E67}`
 
 
 function page(lang: Lang, o: { title: string; desc: string; url: string; body: string; jsonLd?: unknown; noindex?: boolean }) {
@@ -81,7 +81,7 @@ function page(lang: Lang, o: { title: string; desc: string; url: string; body: s
 <meta name="robots" content="${o.noindex ? 'noindex' : 'index, follow, max-image-preview:large'}"><link rel="canonical" href="${o.url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Jabr"><meta property="og:url" content="${o.url}">
 <meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:image" content="${SITE}/og-image.png">
-<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F6F5F1">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F5F4F6">
 <link rel="icon" type="image/png" href="/icons/favicon-64.png"><style>${CSS}</style>${ld}</head>
 <body><main><header><a class="logo" href="/">Jabr<span>.</span></a><a href="/quizzes">${esc(T[lang].catalog)}</a></header>${o.body}
 <footer><a href="/">${esc(T[lang].home)}</a> · <a href="/quizzes">${esc(T[lang].catalog)}</a> · <a href="/pricing">Jabr</a></footer></main></body></html>`

@@ -11,7 +11,7 @@ import { LockedCard } from './Premium'
 import { toast } from './dialogs'
 
 const C = t.certd
-const COLORS = ['', '#F0262F', '#E3262E', '#B45309', '#16A34A', '#0D9488', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
+const COLORS = ['', '#E8164F', '#E8164F', '#B45309', '#16A34A', '#0D9488', '#2563EB', '#4F46E5', '#7C3AED', '#DB2777', '#0F172A']
 
 /**
  * Sertifikat dizayneri: şablon, rəng, başlıq, imza edən şəxs və imza şəkli; canlı önizləmə.

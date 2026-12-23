@@ -151,7 +151,7 @@ function WeeklyColumns({ weeks }: { weeks: { start: Date; value: number; games: 
         {weeks.map((w, i) => (
           <div key={i} className="relative flex flex-1 items-end justify-center" onMouseEnter={() => setHover(i)} onMouseLeave={() => setHover(null)} onFocus={() => setHover(i)} onBlur={() => setHover(null)} tabIndex={0}
             aria-label={`${A.weekOf(fmt(w.start))}: ${w.value} ${A.people}, ${w.games} ${A.runs}`}>
-            <div className="w-full max-w-7 rounded-t-[4px] transition-opacity" style={{ height: `${(w.value / max) * 100}%`, minHeight: w.value ? 3 : 0, background: '#E3262E', opacity: hover === null || hover === i ? 1 : 0.45 }} />
+            <div className="w-full max-w-7 rounded-t-[4px] transition-opacity" style={{ height: `${(w.value / max) * 100}%`, minHeight: w.value ? 3 : 0, background: '#E8164F', opacity: hover === null || hover === i ? 1 : 0.45 }} />
             {hover === i && (
               <div className="pointer-events-none absolute bottom-full z-10 mb-2 whitespace-nowrap rounded-lg border border-line-strong bg-raised2 px-3 py-2 text-xs shadow-lg text-[#fff] shadow-lg">
                 <div className="font-bold">{A.weekOf(fmt(w.start))}</div>

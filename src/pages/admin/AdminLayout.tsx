@@ -1,6 +1,6 @@
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
-import { Ban, Crown, Megaphone, Menu, BarChart3, BookOpen, Building2, Gauge, GraduationCap, Sparkles, History, LayoutDashboard, ListChecks, LogOut, Music2, ScrollText, Settings, UserRound, Users } from 'lucide-react'
+import { Ban, ChevronRight, CreditCard, Crown, Megaphone, Menu, PanelLeftClose, PanelLeftOpen, BarChart3, BookOpen, Building2, Gauge, GraduationCap, Sparkles, History, LayoutDashboard, ListChecks, LogOut, Music2, ScrollText, Settings, UserRound, Users } from 'lucide-react'
 import { ForcePasswordChange } from '../../components/ForcePasswordChange'
 import type { PermKey } from '../../lib/roles'
 import { useCallback, useEffect, useState } from 'react'
@@ -11,7 +11,8 @@ import type { TrainerProfile } from '../../types'
 import { logout, useAdmin, type AdminState } from '../../firebase/auth'
 import { LOCALE, t } from '../../i18n/az'
 import { Spinner } from '../../components/ui'
-import { Logo } from '../../components/Brand'
+import { Logo, LogoMark } from '../../components/Brand'
+import { LangSwitch } from '../../components/LangSwitch'
 import { AccountMenu, type MenuLink } from '../../components/AccountMenu'
 
 type NavItem = { to: string; end?: boolean; icon: typeof Settings; label: string; perm?: PermKey }
@@ -41,24 +42,37 @@ function useNav(admin: AdminState) {
   const extra: NavItem[] = [
     ...(admin.role === 'super' ? [{ to: '/admin/campaigns', icon: Megaphone, label: t.camp.nav }] : []),
     ...(admin.org.role === 'owner' ? [{ to: '/admin/org', icon: Building2, label: t.acct.org.nav }] : []),
-    ...(admin.plan.selfServe && admin.org.role !== 'member' ? [{ to: '/account', icon: UserRound, label: t.acct.myAccount }] : []),
+    ...(admin.plan.selfServe && admin.org.role !== 'member' ? [{ to: '/account', icon: CreditCard, label: t.acct.myAccount }] : []),
   ]
   const ok = (n: NavItem) => !n.perm || admin.perms[n.perm]
   return GROUPS.map((g, i) => ({ ...g, items: [...g.items, ...(i === 2 ? extra : [])].filter(ok) }))
 }
 
-function NavItemLink({ n, onClick }: { n: NavItem; onClick?: () => void }) {
+/** Rels elementi (hron üslubu): 44px kvadrat ikon; aktiv — albalı dolğu. Yığılmış halda ad — sağda açılan ipucu. */
+function RailItem({ n }: { n: NavItem }) {
   return (
-    <NavLink end={n.end} to={n.to} onClick={onClick}
-      className={({ isActive }) => `group relative flex items-center gap-3 rounded-xl px-3 py-2 text-[13.5px] font-medium transition ${isActive ? 'bg-white/[.07] text-fg' : 'text-muted hover:bg-white/[.04] hover:text-fg'}`}>
-      {({ isActive }) => (
-        <>
-          {/* əsas naviqasiya gündə yüzlərlə dəfə: aktiv göstərici animasiyasız */}{isActive && <span className="absolute -left-3 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-brand" />}
-          <n.icon className={`h-[18px] w-[18px] shrink-0 ${isActive ? 'text-accent' : ''}`} />{n.label}
-        </>
-      )}
+    <NavLink end={n.end} to={n.to} className={({ isActive }) => `hr-rail-item ${isActive ? 'is-active' : ''}`} aria-label={n.label} onMouseEnter={placeTip} onFocus={placeTip}>
+      <n.icon className="h-[19px] w-[19px] shrink-0" strokeWidth={1.9} />
+      <span className="hr-rail-label">{n.label}</span>
+      <span className="hr-rail-tip" aria-hidden>{n.label}</span>
     </NavLink>
   )
+}
+/** İpucu relsin sürüşən siyahısında kəsilməsin deyə ekrana bağlıdır (fixed) — yuxarı məsafəsi elementdən götürülür. */
+function placeTip(e: { currentTarget: HTMLElement }) {
+  const r = e.currentTarget.getBoundingClientRect()
+  e.currentTarget.style.setProperty('--tip-y', `${r.top + r.height / 2}px`)
+}
+
+/** Cari səhifənin bölməsi və adı (breadcrumb üçün): redaktor / hesabat kimi alt səhifələr öz siyahısına bağlanır. */
+function useCrumb(groups: { label: string; items: NavItem[] }[], path: string) {
+  const alias = path.startsWith('/admin/quiz/') ? '/admin/quizzes' : path
+  let best: { g: string; n: NavItem } | null = null
+  for (const g of groups) for (const n of g.items) {
+    const hit = n.end ? alias === n.to : alias === n.to || alias.startsWith(n.to + '/')
+    if (hit && (!best || n.to.length > best.n.to.length)) best = { g: g.label, n }
+  }
+  return { best, sub: !!best && alias !== best.n.to || path !== alias }
 }
 
 function PlanCard({ admin }: { admin: AdminState }) {
@@ -112,6 +126,9 @@ export default function AdminLayout() {
   useEffect(() => { if (uid) void loadProfile(uid).then(setProf) }, [uid])
   useEffect(() => { setSheet(false) }, [loc.pathname])
   const groups = useNav(admin)
+  const crumb = useCrumb(groups, loc.pathname)
+  const [wide, setWide] = useState(() => { try { return localStorage.getItem('jabr.rail') === 'wide' } catch { return false } })
+  const toggleWide = () => setWide((w) => { try { localStorage.setItem('jabr.rail', w ? 'rail' : 'wide') } catch { /* noop */ } return !w })
   const menu = useAdminMenu(admin, prof)
   const notices = useCallback(() => trainerNotices(admin), [admin])
   if (admin.loading) return <div className="bg-app flex min-h-dvh items-center justify-center"><Spinner /></div>
@@ -128,31 +145,53 @@ export default function AdminLayout() {
   if (!admin.isAdmin) return <Navigate to="/admin/login" replace />
   const all = groups.flatMap((g) => g.items)
   return (
-    <div className="bg-app min-h-dvh">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-line bg-canvas/90 px-3 py-4 backdrop-blur-xl lg:flex">
-        <div className="flex items-start justify-between px-3 py-2"><Link to="/admin"><Logo size={30} dark /></Link><NotificationBell load={notices} align="left" /></div>
-        <nav className="mt-6 flex flex-1 flex-col gap-5 overflow-y-auto px-3 scrollbar-thin">
-          {groups.filter((g) => g.items.length).map((g) => (
-            <div key={g.label}>
-              <p className="mb-1.5 px-3 text-[10.5px] font-semibold text-muted/70">{g.label}</p>
-              <div className="flex flex-col gap-0.5">{g.items.map((n) => <NavItemLink key={n.to} n={n} />)}</div>
+    <div className={`hr-ws bg-app min-h-dvh ${wide ? 'is-wide' : ''}`}>
+      <aside className="hr-rail hidden lg:flex" aria-label={t.shell.menu}>
+        <Link to="/admin" className="hr-rail-brand" aria-label="Jabr"><LogoMark size={34} className="!bg-[#E8164F]" />{wide && <span className="hr-rail-name">Jabr</span>}</Link>
+        <nav className="hr-rail-nav">
+          {groups.filter((g) => g.items.length).map((g, gi) => (
+            <div key={g.label} className="hr-rail-group">
+              {gi > 0 && <span className="hr-rail-sep" aria-hidden />}
+              {wide && <p className="hr-rail-title">{g.label}</p>}
+              {g.items.map((n) => <RailItem key={n.to} n={n} />)}
             </div>
           ))}
         </nav>
-        <div className="px-0 pt-3">
-          <PlanCard admin={admin} />
-          <AccountMenu uid={uid} {...menu} wide placement="up" />
+        <div className="hr-rail-foot">
+          {admin.plan.selfServe && (
+            <Link to="/pricing" className="hr-rail-item" aria-label={`${t.shell.plan}: ${t.acct.plans[admin.plan.tier]?.title ?? admin.plan.tier}`} onMouseEnter={placeTip} onFocus={placeTip}>
+              <Crown className="h-[19px] w-[19px] shrink-0 text-[#FFA32B]" strokeWidth={1.9} />
+              <span className="hr-rail-label">{t.acct.plans[admin.plan.tier]?.title ?? admin.plan.tier}{admin.plan.tier !== 'business' && <span className="ml-auto rounded-full bg-[#E8164F] px-2 py-0.5 text-[10px] font-semibold text-[#fff]">{t.shell.upgrade}</span>}</span>
+              <span className="hr-rail-tip" aria-hidden>{t.shell.plan}: {t.acct.plans[admin.plan.tier]?.title ?? admin.plan.tier}</span>
+            </Link>
+          )}
+          <button type="button" className="hr-rail-item" onMouseEnter={placeTip} onFocus={placeTip} onClick={toggleWide} aria-label={wide ? t.shell.collapse : t.shell.expand} aria-pressed={wide}>
+            {wide ? <PanelLeftClose className="h-[19px] w-[19px] shrink-0" strokeWidth={1.9} /> : <PanelLeftOpen className="h-[19px] w-[19px] shrink-0" strokeWidth={1.9} />}
+            <span className="hr-rail-label">{t.shell.collapse}</span>
+            {!wide && <span className="hr-rail-tip" aria-hidden>{t.shell.expand}</span>}
+          </button>
         </div>
       </aside>
 
-      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-canvas/85 px-4 py-2.5 backdrop-blur-xl lg:hidden">
+      <header className="sticky top-0 z-30 flex items-center gap-2 border-b border-line bg-canvas/90 px-4 py-2.5 backdrop-blur-xl lg:hidden">
         <Link to="/admin"><Logo size={26} dark /></Link>
         <div className="ml-auto flex items-center gap-2"><NotificationBell load={notices} /><AccountMenu uid={uid} {...menu} compact /></div>
       </header>
 
-      <div className="pb-24 lg:pb-0 lg:pl-64">
-        {admin.plan.selfServe && <PlanBanner plan={admin.plan} />}
-        <main className="fade-up" key={loc.pathname.split('/').slice(0, 3).join('/')}><Outlet context={admin} /></main>
+      <div className="hr-sheet-wrap pb-24 lg:pb-0">
+        <div className="hr-sheet">
+          <div className="hr-bar hidden lg:flex">
+            <nav className="hr-crumbs" aria-label="breadcrumb">
+              {crumb.best ? <>
+                <span className="truncate">{crumb.best.g}</span><ChevronRight className="h-3 w-3 shrink-0 opacity-60" />
+                {crumb.sub ? <Link to={crumb.best.n.to} className="hr-crumb-link">{crumb.best.n.label}</Link> : <span className="hr-crumb-page">{crumb.best.n.label}</span>}
+              </> : <span className="hr-crumb-page">Jabr</span>}
+            </nav>
+            <div className="ml-auto flex items-center gap-1.5"><LangSwitch /><NotificationBell load={notices} /><AccountMenu uid={uid} {...menu} /></div>
+          </div>
+          {admin.plan.selfServe && <PlanBanner plan={admin.plan} />}
+          <main className="fade-up" key={loc.pathname.split('/').slice(0, 3).join('/')}><Outlet context={admin} /></main>
+        </div>
         {admin.mustChangePassword && admin.user && <ForcePasswordChange user={admin.user} />}
       </div>
 

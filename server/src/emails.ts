@@ -7,8 +7,8 @@ export type Lang = 'az' | 'ru' | 'en'
 export const pickLang = (v: unknown): Lang => (v === 'ru' || v === 'en' ? v : 'az')
 
 const C = {
-  canvas: '#F6F5F1', panel: '#FFFFFF', raised: '#F3F2EE', line: '#E6E4DE', fg: '#16161A', fg2: '#46464E', muted: '#76757E',
-  brand: '#E3262E', brand2: '#C81F27', gradient: 'none',
+  canvas: '#F5F4F6', panel: '#FFFFFF', raised: '#FAF9FB', line: '#E6E3E8', fg: '#3A3A37', fg2: '#50504C', muted: '#6E6E67',
+  brand: '#E8164F', brand2: '#BB1141', gradient: 'none',
 }
 const FONT = "'Inter','Segoe UI',Roboto,Helvetica,Arial,sans-serif"
 const DISPLAY = "'Inter','Segoe UI',Helvetica,Arial,sans-serif"

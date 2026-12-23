@@ -27,11 +27,11 @@ export function A11yMenu({ readNow, className = '' }: { readNow?: () => string[]
   return (
     <div ref={box} className={`relative ${className}`}>
       <button type="button" aria-label={A.title} aria-expanded={open} aria-haspopup="menu" onClick={() => setOpen((x) => !x)}
-        className={`relative flex h-11 w-11 items-center justify-center rounded-full border border-white/12 text-[#fff] backdrop-blur transition hover:bg-white/15 ${on ? 'bg-brand/30' : 'bg-white/8'}`}>
+        className={`relative flex h-11 w-11 items-center justify-center rounded-full border border-white/12 text-fg backdrop-blur transition hover:bg-white/15 ${on ? 'bg-brand/30' : 'bg-white/8'}`}>
         <Accessibility className="h-5 w-5" />
       </button>
       {open && (
-        <div role="menu" aria-label={A.title} className="theme-dark absolute right-0 top-12 z-50 w-72 rounded-2xl border border-white/12 bg-[#151831] p-2 text-[#fff] shadow-2xl">
+        <div role="menu" aria-label={A.title} className="theme-dark absolute right-0 top-12 z-50 w-72 rounded-2xl border border-white/12 bg-[#221A23] p-2 text-[#fff] shadow-2xl">
           <p className="px-3 pb-1 pt-2 text-[11px] font-bold text-white/50">{A.title}</p>
           {ttsSupported() && row(A.tts, a.tts, () => setA11y({ tts: !a.tts }), A.ttsHint)}
           {ttsSupported() && readNow && <button type="button" className="mx-3 mb-1 flex items-center gap-2 text-xs font-semibold text-accent hover:underline" onClick={() => speak(readNow())}><Volume2 className="h-3.5 w-3.5" />{A.readNow}</button>}

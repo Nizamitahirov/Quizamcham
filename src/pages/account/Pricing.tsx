@@ -68,7 +68,7 @@ export default function Pricing() {
         <div className="text-center">
           <h1 className="text-4xl font-black sm:text-5xl">{A.pricingTitle}</h1>
           <p className="mt-3 text-white/65">{A.pricingSub}</p>
-          <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-200"><GraduationCap className="h-4 w-4" />{P.studentsFree}</p>
+          <p className="mx-auto mt-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/25 bg-emerald-500/10 px-4 py-1.5 text-sm font-medium text-emerald-200"><GraduationCap className="h-4 w-4 shrink-0" />{P.studentsFree}</p>
         </div>
         {canPay && quote && (
           <div className="mx-auto -mb-2 inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 p-1" role="radiogroup" aria-label={t.ux.monthly + ' / ' + t.ux.yearly}>

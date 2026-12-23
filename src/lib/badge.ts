@@ -39,7 +39,7 @@ export function placeBadgeSvg(place: Place, opts: { withText?: boolean; label?: 
   const text = opts.withText !== false
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 260" width="200" height="260">
   <defs>
-    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E3262E"/><stop offset="1" stop-color="#E3262E"/></linearGradient>
+    <linearGradient id="${id}r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E8164F"/><stop offset="1" stop-color="#E8164F"/></linearGradient>
     <linearGradient id="${id}m" x1="0.15" y1="0.05" x2="0.85" y2="0.95"><stop offset="0" stop-color="${m.hi}"/><stop offset=".45" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.lo}"/></linearGradient>
     <linearGradient id="${id}e" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${m.mid}"/><stop offset="1" stop-color="${m.edge}"/></linearGradient>
     <radialGradient id="${id}s" cx=".32" cy=".26" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>

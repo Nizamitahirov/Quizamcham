@@ -1,0 +1,62 @@
+/* ═══════════ Panel karkası — hron_hrm "workspace" xətti ═══════════
+   Sol: tünd gavalı ikon-rels (64px; genişləndiriləndə 248px, adlarla). Aktiv bölmə — albalı kvadrat (relsdə yeganə rəngli şey).
+   Sağ: açıq boz kətan üzərində qalxmış ağ "vərəq"; yuxarı zolağı (breadcrumb + dil + bildiriş + hesab) səhifə sürüşəndə görünür qalır.
+   Rels rəngləri temadan asılı deyil (hron: Plum Graphite). */
+@layer components {
+  .hr-ws { --rail-w: 64px; --rail-bg: #221A23; --rail-hover: #322833; --rail-line: #352C36; --rail-ink: #fff; --rail-muted: #D6CDD7; --rail-faint: #C4B9C5; }
+  .hr-ws.is-wide { --rail-w: 248px; }
+  html[data-theme="dark"] .hr-ws, .hr-ws:where(.theme-dark) { --rail-bg: #151116; --rail-hover: #221C23; --rail-line: #2A232B; }
+
+  .hr-rail { position: fixed; inset: 0 auto 0 0; z-index: 30; width: var(--rail-w); flex-direction: column; gap: 8px; padding: 12px 10px; background: var(--rail-bg); color: var(--rail-muted);
+    box-shadow: inset -1px 0 0 var(--rail-line); transition: width 180ms cubic-bezier(.2, 0, 0, 1); overflow: visible; }
+  .hr-rail-brand { display: flex; align-items: center; gap: 10px; height: 44px; padding-left: 5px; margin-bottom: 6px; color: #fff; text-decoration: none; flex: none; }
+  .hr-rail-name { font: 800 19px/1 "Figtree", "Montserrat", sans-serif; letter-spacing: -.02em; }
+  .hr-rail-nav { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; overflow-x: visible; scrollbar-width: none; }
+  .hr-rail-nav::-webkit-scrollbar { display: none; }
+  .hr-rail-group { display: flex; flex-direction: column; gap: 4px; }
+  .hr-rail-sep { display: block; height: 1px; margin: 6px 8px; background: var(--rail-line); }
+  .hr-rail-title { margin: 8px 10px 2px; font-size: 11px; font-weight: 600; letter-spacing: .02em; color: var(--rail-faint); white-space: nowrap; }
+  .hr-rail-item { position: relative; display: flex; align-items: center; gap: 12px; width: 44px; height: 44px; flex: none; padding: 0 12.5px; border-radius: 12px; border: 0; background: transparent;
+    color: var(--rail-muted); text-decoration: none; cursor: pointer; transition: background .14s cubic-bezier(.4, 0, .2, 1), color .14s; -webkit-tap-highlight-color: transparent; }
+  .is-wide .hr-rail-item { width: 100%; }
+  .hr-rail-item:hover { background: var(--rail-hover); color: var(--rail-ink); }
+  .hr-rail-item.is-active { background: #E8164F; color: #fff; box-shadow: 0 6px 14px -6px rgba(232, 22, 79, .7); }
+  .hr-rail-item:active { transform: scale(.96); }
+  .hr-rail-item:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .hr-rail-label { display: none; flex: 1; min-width: 0; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 13.5px; font-weight: 500; }
+  .is-wide .hr-rail-label { display: flex; }
+  .hr-rail-item.is-active .hr-rail-label { font-weight: 600; }
+  /* yığılmış relsdə ad: sağda kiçik tünd ipucu (hover / fokus) */
+  .hr-rail-tip { position: fixed; left: calc(var(--rail-w) + 8px); top: var(--tip-y, 50%); z-index: 60; transform: translate(-4px, -50%); opacity: 0; pointer-events: none; white-space: nowrap;
+    padding: 6px 10px; border-radius: 8px; background: #221A23; color: #fff; font-size: 12.5px; font-weight: 500; box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); transition: opacity .12s, transform .12s; }
+  .hr-rail-item:hover .hr-rail-tip, .hr-rail-item:focus-visible .hr-rail-tip { opacity: 1; transform: translate(0, -50%); }
+  .is-wide .hr-rail-tip { display: none; }
+  .hr-rail-foot { display: flex; flex-direction: column; gap: 4px; padding-top: 10px; border-top: 1px solid var(--rail-line); }
+
+  /* vərəq */
+  @media (min-width: 1024px) {
+    .hr-sheet-wrap { padding: 8px 8px 8px calc(var(--rail-w) + 8px); transition: padding-left 180ms cubic-bezier(.2, 0, 0, 1); }
+    .hr-sheet { min-height: calc(100dvh - 16px); background: var(--panel); border-radius: 20px; box-shadow: 0 1px 2px rgba(18, 16, 24, .04), 0 10px 30px -18px rgba(18, 16, 24, .22); }
+    :where(html[data-theme="dark"]) .hr-sheet { box-shadow: 0 0 0 1px rgba(255, 255, 255, .06), 0 8px 24px -14px rgba(0, 0, 0, .8); }
+  }
+  .hr-bar { position: sticky; top: 8px; z-index: 20; align-items: center; gap: 8px; min-height: 56px; padding: 10px clamp(20px, 2.6vw, 40px) 8px; background: var(--panel); border-radius: 20px 20px 0 0; }
+  .hr-bar::before { content: ""; position: absolute; left: 0; right: 0; top: -8px; height: 8px; background: var(--canvas); }
+  .hr-crumbs { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: 13px; color: var(--muted); }
+  .hr-crumb-page { color: var(--fg); font-weight: 500; white-space: nowrap; }
+  .hr-crumb-link { color: var(--fg-2); font-weight: 500; text-decoration: none; white-space: nowrap; }
+  .hr-crumb-link:hover { color: var(--accent-ink); text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (prefers-reduced-motion: reduce) { .hr-rail, .hr-sheet-wrap { transition: none; } }
+/* hron tipoqrafiyası sakitdir: başlıqlar 600, rəqəmlər 700 — çox qalın (800/900) çəkilər yumşaldılır */
+.font-black { font-weight: 700; }
+.font-extrabold { font-weight: 700; }
+/* masaüstü: səhifə məzmunu breadcrumb ilə eyni sol xətdən başlayır və vərəqi doldurur (formalar öz enində qalır) */
+@media (min-width: 1024px) {
+  .hr-sheet > main > .mx-auto { margin-inline: 0; padding: 12px clamp(20px, 2.6vw, 40px) 48px; }
+  .hr-sheet > main > :is(.max-w-6xl, .max-w-7xl) { max-width: 1760px; }
+}
+/* albalı dolğulu hər səthdə mətn/ikon ağdır (açıq rejimdə "white" utilitləri mürəkkəbə çevrilir — burada geri qaytarılır) */
+html [style*="var(--grad)"] { color: #fff; --color-white: #fff; }
+html[data-theme="light"] [style*="var(--grad)"] [class*="text-white"] { color: #fff; }
+/* tünd banner üstündə açılan ipucu fonla birləşməsin */
+.hr-rail-tip { border: 1px solid rgba(255, 255, 255, .16); }

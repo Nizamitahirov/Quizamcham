@@ -42,7 +42,7 @@ function Shell({ children, title, report }: { children: React.ReactNode; title?:
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden bg-app text-fg">
       <header className="relative z-30 mx-auto flex w-full max-w-3xl items-center gap-3 px-4 pt-5">
-        <Link to="/learn" className="btn btn-ghost btn-icon" aria-label={A.toCatalog}><ArrowLeft className="h-4 w-4" /></Link>
+        <Link to="/learn" className="btn btn-ghost btn-icon shrink-0" aria-label={A.toCatalog}><ArrowLeft className="h-4 w-4" /></Link>
         <Logo size={28} />
         {title && <span className="ml-2 truncate text-sm font-semibold text-white/65">{title}</span>}
         <span className="ml-auto flex items-center gap-2">{report}<A11yMenu /></span>

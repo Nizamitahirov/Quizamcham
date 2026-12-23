@@ -18,7 +18,7 @@ export async function renderShareCard(d: CardData): Promise<Blob> {
   g.fillStyle = '#0A0B16'; g.fillRect(0, 0, W, H)
   const glow = (x: number, y: number, r: number, col: string) => { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, col); rg.addColorStop(1, 'transparent'); g.fillStyle = rg; g.fillRect(0, 0, W, H) }
   glow(1000, 80, 700, 'rgba(255,122,26,.55)'); glow(60, 1300, 760, 'rgba(232,32,42,.55)')
-  const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#E3262E'); grad.addColorStop(1, '#E3262E')
+  const grad = g.createLinearGradient(0, 0, W, 0); grad.addColorStop(0, '#E8164F'); grad.addColorStop(1, '#E8164F')
   // loqo
   g.textBaseline = 'alphabetic'
   drawWordmark(g, 80, 150, 72, '#ffffff', 'left')
@@ -65,7 +65,7 @@ export function drawWordmark(g: CanvasRenderingContext2D, x: number, y: number, 
   chars.forEach((c, i) => { g.fillText(c, cx, y); cx += widths[i] + track })
   const dx = cx + gap + r, dy = y - r
   const grad = g.createLinearGradient(dx - r, dy - r, dx + r, dy + r)
-  grad.addColorStop(0, '#E3262E'); grad.addColorStop(1, '#E3262E')
+  grad.addColorStop(0, '#E8164F'); grad.addColorStop(1, '#E8164F')
   g.fillStyle = grad
   g.beginPath(); g.arc(dx, dy, r, 0, Math.PI * 2); g.fill()
   g.restore()

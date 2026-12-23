@@ -33,7 +33,7 @@ export const initials = (s: string) => {
   if (/\d/.test(w[0] ?? '')) return w[0].replace(/[^\p{L}\p{N}]/gu, '').slice(0, 3).toUpperCase() || '?'
   return w.slice(0, 2).map((x) => x[0]?.toUpperCase() ?? '').join('') || '?'
 }
-const HUES = ['#F0262F', '#E3262E', '#8B5CF6', '#0EA5E9', '#10B981', '#EC4899', '#F59E0B']
+const HUES = ['#E8164F', '#E8164F', '#8B5CF6', '#0EA5E9', '#10B981', '#EC4899', '#F59E0B']
 export const hue = (s: string) => HUES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length]
 const KIND_ICON = { practice: ClipboardList, course: BookOpen, game: Gamepad2, assignment: FileText } as const
 const A = t.asg
