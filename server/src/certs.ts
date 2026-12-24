@@ -130,7 +130,7 @@ const L = {
 }
 function page(reply: FastifyReply, code: number, body: string) {
   return reply.code(code).type('text/html; charset=utf-8').header('cache-control', 'no-store').send(`<!doctype html><html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
-<title>Sertifikatın yoxlanması · Jabr</title><link rel="icon" type="image/png" href="/icons/favicon-64.png">
+<title>Sertifikatın yoxlanması · Jabr</title><link rel="icon" type="image/png" href="/icons/favicon-64.png?v=2">
 <style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;background:#F5F4F6;font:15px/1.6 Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#50504C}
 .c{width:100%;max-width:520px;background:#fff;border:1px solid #E6E3E8;border-radius:18px;padding:28px}.top{display:flex;align-items:center;gap:12px;margin-bottom:22px}.l{font:800 26px/1 Inter,system-ui,sans-serif;color:#3A3A37;letter-spacing:-1px;text-decoration:none}.l span{color:#E8164F}
 .sep{width:1px;height:26px;background:#E6E3E8}.org{max-height:30px;max-width:160px;object-fit:contain}.orgn{color:#3A3A37;font-weight:700}

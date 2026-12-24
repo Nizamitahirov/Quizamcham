@@ -80,9 +80,9 @@ function page(lang: Lang, o: { title: string; desc: string; url: string; body: s
 <title>${esc(o.title)}</title><meta name="description" content="${esc(o.desc)}">
 <meta name="robots" content="${o.noindex ? 'noindex' : 'index, follow, max-image-preview:large'}"><link rel="canonical" href="${o.url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Jabr"><meta property="og:url" content="${o.url}">
-<meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:image" content="${SITE}/og-image.png">
+<meta property="og:title" content="${esc(o.title)}"><meta property="og:description" content="${esc(o.desc)}"><meta property="og:image" content="${SITE}/og-image.png?v=2">
 <meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#F5F4F6">
-<link rel="icon" type="image/png" href="/icons/favicon-64.png"><style>${CSS}</style>${ld}</head>
+<link rel="icon" type="image/png" href="/icons/favicon-64.png?v=2"><style>${CSS}</style>${ld}</head>
 <body><main><header><a class="logo" href="/">Jabr<span>.</span></a><a href="/quizzes">${esc(T[lang].catalog)}</a></header>${o.body}
 <footer><a href="/">${esc(T[lang].home)}</a> · <a href="/quizzes">${esc(T[lang].catalog)}</a> · <a href="/pricing">Jabr</a></footer></main></body></html>`
 }

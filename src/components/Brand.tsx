@@ -22,11 +22,11 @@ export function Logo({ size = 40, dark = true, sub, mono }: { size?: number; dar
 }
 
 /** Yığcam nişan (ikonlar üçün): tünd kvadratda "J" + brend qradiyentli nöqtə. */
-export function LogoMark({ size = 40, className = '' }: { size?: number; className?: string }) {
+export function LogoMark({ size = 40, className = '', mono }: { size?: number; className?: string; mono?: boolean }) {
   return (
-    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-[28%] bg-night text-[#fff] ${className}`} style={{ width: size, height: size }} aria-hidden>
+    <span className={`relative inline-flex shrink-0 items-center justify-center rounded-[28%] bg-[#221A23] text-[#fff] ${className}`} style={{ width: size, height: size }} aria-hidden>
       <span className="inline-flex items-baseline" style={{ fontFamily: LOGO_FONT, fontSize: size * 0.56, fontWeight: 800, lineHeight: 1 }}>
-        J<span className="ml-[0.08em] inline-block rounded-full" style={{ width: size * 0.15, height: size * 0.15, background: LOGO_DOT }} />
+        J<span className="ml-[0.08em] inline-block rounded-full" style={{ width: size * 0.15, height: size * 0.15, background: mono ? '#fff' : LOGO_DOT }} />
       </span>
     </span>
   )

@@ -147,7 +147,7 @@ export default function AdminLayout() {
   return (
     <div className={`hr-ws bg-app min-h-dvh ${wide ? 'is-wide' : ''}`}>
       <aside className="hr-rail hidden lg:flex" aria-label={t.shell.menu}>
-        <Link to="/admin" className="hr-rail-brand" aria-label="Jabr"><LogoMark size={34} className="!bg-[#E8164F]" />{wide && <span className="hr-rail-name">Jabr</span>}</Link>
+        <Link to="/admin" className="hr-rail-brand" aria-label="Jabr"><LogoMark mono size={34} className="!bg-[#E8164F]" />{wide && <span className="hr-rail-name">Jabr</span>}</Link>
         <nav className="hr-rail-nav">
           {groups.filter((g) => g.items.length).map((g, gi) => (
             <div key={g.label} className="hr-rail-group">
